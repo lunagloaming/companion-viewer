@@ -102,6 +102,7 @@ FSPanelRadar::FSPanelRadar()
     mColumnBits["seen"] = 128;
     mColumnBits["range"] = 256;
     mColumnBits["has_notes"] = 512;
+    mColumnBits["height"] = 2048; // <FS:Luna Witch/>
 }
 
 FSPanelRadar::~FSPanelRadar()
@@ -395,6 +396,9 @@ void FSPanelRadar::updateList(const std::vector<LLSD>& entries, const LLSD& stat
 
         row_data["columns"][10]["column"] = "seen_sort";
         row_data["columns"][10]["value"] = entry["seen"].asString() + "_" + entry["name"].asString();
+
+        row_data["columns"][11]["column"] = "height"; // <FS:Luna Witch/>
+        row_data["columns"][11]["value"] = entry["height"];
 
         LLScrollListItem* row = mRadarList->addElement(row_data);
 
