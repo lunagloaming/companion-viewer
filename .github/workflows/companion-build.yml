@@ -15,6 +15,8 @@
 #     and builds it (nothing happens if that commit already has its tag);
 #   - gh workflow run companion-build.yml -f kind=nightly
 #   - the same with -f tag=<existing tag> to build and publish that tag again.
+# Add -f publish=false (or untick "Publish" on the Run workflow form) to only build: no tag is
+# pushed and nothing is published; the packages are kept as the run's artifacts for 7 days.
 #
 # The builds are ReleaseFS_open (OpenSim support, no Havok, no KDU), sound through OpenAL
 # (no FMOD), not code-signed. Global Accountant (tools/slmoney) is built first so each
@@ -38,6 +40,10 @@ on:
         description: An existing Companion_Nightly_/Companion_Release_ tag to build and publish again (optional)
         required: false
         default: ""
+      publish:
+        description: Publish a release (untick to only build; no tag is pushed and nothing is published)
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -66,6 +72,7 @@ jobs:
       channel_args: ${{ steps.plan.outputs.channel_args }}
       file_label: ${{ steps.plan.outputs.file_label }}
       app_name: ${{ steps.plan.outputs.app_name }}
+      publish: ${{ steps.plan.outputs.publish }}
     steps:
       - name: Check out what to build
         uses: actions/checkout@v7
@@ -81,9 +88,13 @@ jobs:
           PUSHED_TAG: ${{ github.ref_name }}
           INPUT_KIND: ${{ inputs.kind }}
           INPUT_TAG: ${{ inputs.tag }}
+          # Empty for a pushed tag, which always publishes
+          INPUT_PUBLISH: ${{ inputs.publish }}
         run: |
           set -euo pipefail
           fail() { echo "::error::$*"; exit 1; }
+          publish=true
+          if [ "$INPUT_PUBLISH" = false ]; then publish=false; fi
           if [ "$EVENT" = push ]; then
             tag="$PUSHED_TAG"; mode=pushed
           elif [ -n "$INPUT_TAG" ]; then
@@ -108,6 +119,9 @@ jobs:
             if [ "$mode" = pushed ] && gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               fail "$tag is already published; to publish it again, run the workflow with tag=$tag"
             fi
+          elif [ "$publish" = false ]; then
+            # Build only: name the files as the tag would, but push no tag
+            tag="$expected"
           else
             tag="$expected"
             if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
@@ -128,6 +142,7 @@ jobs:
           fi
           {
             echo "skip=false"
+            echo "publish=$publish"
             echo "kind=$kind"
             echo "tag=$tag"
             echo "version=$version"
@@ -137,6 +152,7 @@ jobs:
             echo "app_name=$app_name"
           } >> "$GITHUB_OUTPUT"
           echo "### Building $tag ($commit)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$publish" = false ]; then echo "Build only: no tag pushed, nothing published." >> "$GITHUB_STEP_SUMMARY"; fi
 
   linux:
     needs: prepare
@@ -461,7 +477,7 @@ jobs:
 
   publish:
     needs: [prepare, linux, macos, windows]
-    if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.skip != 'true'
+    if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.skip != 'true' && needs.prepare.outputs.publish == 'true'
     runs-on: ubuntu-latest
     env:
       KIND: ${{ needs.prepare.outputs.kind }}
