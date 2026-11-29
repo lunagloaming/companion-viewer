@@ -339,6 +339,15 @@ void FSRadar::updateRadarList()
     // settle, whoever is within chat range was already there.
     if (regionSelf.notNull() && (regionSelf != mArrivalRegion || gAgent.getTeleportState() != LLAgent::TELEPORT_NONE))
     {
+        // The first arrival after logging in, in the region the saved state comes from, is a return:
+        // people on the saved list keep the time they were first seen, and anyone else within chat
+        // range came while we were away. Any other arrival starts afresh.
+        mReturning = mArrivalRegion.isNull() && regionSelf == mSavedRegion && !mSavedFirstSeen.empty();
+        if (!mReturning)
+        {
+            mSavedFirstSeen.clear();
+            mSavedInChatRange.clear();
+        }
         mArrivalRegion = regionSelf;
         mArrivalTime = now;
         mAlreadyHere.clear();
@@ -352,7 +361,11 @@ void FSRadar::updateRadarList()
         {
             place += " / " + parcel->getName();
         }
-        logGreeting("I arrived", LLUUID::null, {}, llformat("%s; %d already within chat range", place.c_str(), (S32)mAlreadyHere.size()));
+        logGreeting(mReturning ? "I came back" : "I arrived", LLUUID::null, {},
+            llformat("%s; %d already within chat range", place.c_str(), (S32)mAlreadyHere.size()));
+        mReturning = false;
+        mSavedFirstSeen.clear();
+        mSavedInChatRange.clear();
         for (const LLUUID& id : mAlreadyHere)
         {
             logGreetingAbout("already here", id);
@@ -509,6 +522,13 @@ void FSRadar::updateRadarList()
             continue;
         }
 
+        if (mReturning)
+        {
+            if (auto saved = mSavedFirstSeen.find(avId); saved != mSavedFirstSeen.end())
+            {
+                ent->mFirstSeen = saved->second;
+            }
+        }
         updateArrivals(avId, avRange, chat_range_say, now);
 
         //
@@ -937,7 +957,7 @@ void FSRadar::updateRadarList()
     }
 
     if (mGreetingStateLoaded && (mGreetingStateDirty
-        || ((!mGreetedAvatars.empty() || !mArrivedAvatars.empty() || !mTippers.empty())
+        || ((!mGreetedAvatars.empty() || !mArrivedAvatars.empty() || !mTippers.empty() || !mEntryList.empty())
             && difftime(now, mGreetingStateSaved) > GREETING_STATE_SAVE_SECONDS)))
     {
         saveGreetingState();
@@ -1229,6 +1249,17 @@ void FSRadar::updateArrivals(const LLUUID& avatar_id, F32 range, F32 chat_range,
     }
     if (difftime(now, mArrivalTime) <= ARRIVAL_SETTLE_SECONDS)
     {
+        // Back after logging out: whoever wasn't within chat range then came while we were away
+        if (mReturning && !mSavedInChatRange.contains(avatar_id))
+        {
+            if (mArrivedAvatars.insert(avatar_id).second)
+            {
+                greetingStateChanged();
+                logGreetingAbout(isGreeted(avatar_id) ? "came into chat range while I was away, already ticked" : "came into chat range while I was away",
+                    avatar_id, llformat("%.1f m", range));
+            }
+            return;
+        }
         mAlreadyHere.insert(avatar_id);
         return;
     }
@@ -1480,8 +1511,19 @@ void FSRadar::loadGreetingState()
     {
         mAwaitingThanks.insert(id.asUUID());
     }
-    logGreeting("earlier marks brought back", LLUUID::null, {}, llformat("saved %.1f hours ago; %d ticked, %d arrivals, %d tippers",
-        age / 3600.0, (S32)mGreetedAvatars.size(), (S32)mArrivedAvatars.size(), (S32)mTippers.size()));
+    mSavedRegion = state["region"].asUUID();
+    const LLSD& first_seen = state["first_seen"];
+    for (LLSD::map_const_iterator it = first_seen.beginMap(); it != first_seen.endMap(); ++it)
+    {
+        mSavedFirstSeen[LLUUID(it->first)] = (time_t)it->second.asDate().secondsSinceEpoch();
+    }
+    for (const LLSD& id : llsd::inArray(state["in_chat_range"]))
+    {
+        mSavedInChatRange.insert(id.asUUID());
+    }
+    logGreeting("earlier marks brought back", LLUUID::null, {}, llformat("saved %.1f hours ago; %d ticked, %d arrivals, %d tippers; %d were nearby, %d within chat range",
+        age / 3600.0, (S32)mGreetedAvatars.size(), (S32)mArrivedAvatars.size(), (S32)mTippers.size(),
+        (S32)mSavedFirstSeen.size(), (S32)mSavedInChatRange.size()));
     refreshSoon();
 }
 
@@ -1517,6 +1559,19 @@ void FSRadar::saveGreetingState()
     for (const LLUUID& id : mAwaitingThanks)
     {
         awaiting.append(id);
+    }
+    // Who is here now, for telling them apart from newcomers if we log out and come back
+    state["region"] = mArrivalRegion;
+    LLSD& first_seen = state["first_seen"] = LLSD::emptyMap();
+    LLSD& in_chat_range = state["in_chat_range"] = LLSD::emptyArray();
+    const F32 chat_range = (F32)LFSimFeatureHandler::instance().sayRange();
+    for (const auto& [id, entry] : mEntryList)
+    {
+        first_seen[id.asString()] = LLDate((F64)entry->mFirstSeen);
+        if (entry->mRange > AVATAR_UNKNOWN_RANGE && entry->mRange <= chat_range)
+        {
+            in_chat_range.append(id);
+        }
     }
 
     const std::string file = gDirUtilp->getExpandedFilename(LL_PATH_PER_SL_ACCOUNT, GREETING_STATE_FILE);
