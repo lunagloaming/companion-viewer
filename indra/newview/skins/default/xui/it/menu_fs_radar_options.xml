@@ -10,6 +10,7 @@
 		<menu_item_check label="Nome Utente (Nome Visualizzato)" name="radarFmtUNDN"/>
 	</context_menu>
 	<context_menu label="Colonne visualizzate" name="visible_columns">
+		<menu_item_check label="Salutato" name="greeted"/>
 		<menu_item_check label="Voce" name="voice_level"/>
 		<menu_item_check label="Stessa regione" name="in_region"/>
 		<menu_item_check label="Sta scrivendo" name="typing_status"/>
@@ -36,4 +37,8 @@
 	<menu_item_check label="Mostra notifiche sugli script in uscita" name="RadarLeaveChannelAlert"/>
 	<menu_item_check label="Potenzia il radar utilizzando il Bridge di Companion Viewer" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Apri la lista dei residenti e degli oggetti bloccati" name="show_blocked_list"/>
+	<menu_item_check label="Evidenzia chi arriva dopo di me" name="radarHighlightArrivals"/>
+	<menu_item_check label="Spunta chi accolgo in chat" name="radarTickWelcomed"/>
+	<menu_item_check label="Tieni traccia di chi ha dato la mancia" name="radarTrackTippers"/>
+	<menu_item_call label="Saluti..." name="radarGreetings"/>
 </toggleable_menu>

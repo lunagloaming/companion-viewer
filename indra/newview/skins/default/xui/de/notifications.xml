@@ -6139,4 +6139,6 @@ Ordner-Namen dürfen kein  / oder \ enthalten.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 
+	<notification name="GlobalAccountantMissing">Die App Global Accountant gehört zu Companion Viewer, wurde in dieser Installation aber nicht gefunden. Installieren Sie den Viewer neu oder geben Sie in der Debug-Einstellung FSGlobalAccountantPath an, wo Global Accountant liegt.<usetemplate name="okbutton" yestext="OK"/></notification>
+	<notification name="GlobalAccountantFailed">Global Accountant konnte nicht gestartet werden ([PATH]).<usetemplate name="okbutton" yestext="OK"/></notification>
 </notifications>

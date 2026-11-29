@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_greetings" title="問候">
+	<string name="bad_patterns">這些模式不是有效的正規表示式，已略過：
+[ERRORS]</string>
+	<string name="not_a_welcome">不是歡迎。</string>
+	<string name="welcome_no_names">是歡迎，但沒有要找的名字。</string>
+	<string name="welcome_names">是歡迎。在附近的人名中尋找的詞：[NAMES]</string>
+	<string name="not_a_tip">不是小費。</string>
+	<string name="tip_from">來自「[NAME]」的小費。附近恰好只有一人叫這個名字時才算數。</string>
+	<string name="not_thanks">不是道謝。</string>
+	<string name="thanks_no_names">是道謝，但沒有要找的名字。</string>
+	<string name="thanks_names">是道謝。在等待道謝的給小費者名字中尋找的詞：[NAMES]</string>
+	<tab_container name="greetings_tabs">
+		<panel label="歡迎" name="welcome_panel">
+			<text name="welcome_help">你在附近聊天中說的一行，若符合其中任一模式即視為歡迎。該行其餘部分提到的附近的人會被勾選為已問候。每行一個正規表示式，不分大小寫。</text>
+			<text name="not_welcome_help">絕不視為歡迎：符合這些模式的部分會先被去除，例如「you're welcome」。</text>
+			<text name="welcome_test_label">試試一行：</text>
+		</panel>
+		<panel label="小費" name="tip_panel">
+			<text name="tip_help">小費箱的聊天或 IM 若符合其中任一模式即視為小費。括號中的第一個擷取群組是給小費者的全名：顯示名稱、名 姓或使用者名稱。此人會被標上 T、取消勾選並以綠色顯示，直到你向其道謝。每行一個正規表示式，不分大小寫。</text>
+			<text name="tip_test_label">試試一行：</text>
+		</panel>
+		<panel label="道謝" name="thanks_panel">
+			<text name="thanks_help">你在附近聊天中說的一行，若符合其中任一模式即視為道謝。該行其餘部分提到、正在等待道謝的給小費者會標記為已道謝，並再次勾選為已問候。每行一個正規表示式，不分大小寫。</text>
+			<text name="thanks_test_label">試試一行：</text>
+		</panel>
+	</tab_container>
+</floater>

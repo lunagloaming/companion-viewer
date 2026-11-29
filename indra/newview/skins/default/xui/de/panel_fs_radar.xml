@@ -25,6 +25,7 @@
 					<layout_panel name="radarlayout">
 						<radar_list name="radar_list">
 							<radar_list.columns label="Name" tool_tip="[TOTAL] Avatare, [IN_REGION] in derselben Region, [IN_CHAT_RANGE] in Chat-Reichweite" name="name"/>
+							<radar_list.columns name="greeted" tool_tip="Begrüßt: Ihre eigene Liste, wen Sie begrüßt haben. Sie bleibt nach dem Abmelden 3 Stunden erhalten (FSRadarGreetingMemoryHours)."/>
 							<radar_list.columns tool_tip="Spricht via Voice" name="voice_level"/>
 							<radar_list.columns tool_tip="Ist in derselben Region (grün) oder auf derselben Parzelle (grün/gelb)" name="in_region"/>
 							<radar_list.columns tool_tip="Schreibt gerade" name="typing_status"/>

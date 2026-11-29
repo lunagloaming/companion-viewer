@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_greetings" title="Begrüßungen">
+	<string name="bad_patterns">Diese Muster sind keine gültigen regulären Ausdrücke und werden übergangen:
+[ERRORS]</string>
+	<string name="not_a_welcome">Keine Begrüßung.</string>
+	<string name="welcome_no_names">Eine Begrüßung, aber ohne Namen zum Suchen.</string>
+	<string name="welcome_names">Eine Begrüßung. In den Namen der Personen in der Nähe gesuchte Wörter: [NAMES]</string>
+	<string name="not_a_tip">Kein Trinkgeld.</string>
+	<string name="tip_from">Ein Trinkgeld von „[NAME]“. Es zählt, wenn genau eine Person in der Nähe diesen Namen hat.</string>
+	<string name="not_thanks">Kein Dank.</string>
+	<string name="thanks_no_names">Ein Dank, aber ohne Namen zum Suchen.</string>
+	<string name="thanks_names">Ein Dank. In den Namen der Trinkgeldgeber, die auf Dank warten, gesuchte Wörter: [NAMES]</string>
+	<tab_container name="greetings_tabs">
+		<panel label="Begrüßung" name="welcome_panel">
+			<text name="welcome_help">Eine Zeile, die Sie im Chat in der Nähe sagen, ist eine Begrüßung, wenn eines dieser Muster darauf passt. Personen in der Nähe, die im Rest der Zeile genannt werden, werden als begrüßt abgehakt. Ein regulärer Ausdruck pro Zeile; Groß- und Kleinschreibung wird ignoriert.</text>
+			<text name="not_welcome_help">Nie eine Begrüßung: Teile einer Zeile, auf die diese Muster passen, werden zuerst entfernt, etwa „you're welcome“.</text>
+			<text name="welcome_test_label">Zeile testen:</text>
+		</panel>
+		<panel label="Trinkgeld" name="tip_panel">
+			<text name="tip_help">Chat oder IM eines Trinkgeldglases ist ein Trinkgeld, wenn eines dieser Muster darauf passt. Die erste Erfassungsgruppe in Klammern ist der vollständige Name des Trinkgeldgebers: ein Anzeigename, Vorname Nachname oder ein Benutzername. Der Trinkgeldgeber wird mit T markiert, nicht mehr abgehakt und grün angezeigt, bis Sie sich bedankt haben. Ein regulärer Ausdruck pro Zeile; Groß- und Kleinschreibung wird ignoriert.</text>
+			<text name="tip_test_label">Zeile testen:</text>
+		</panel>
+		<panel label="Dank" name="thanks_panel">
+			<text name="thanks_help">Eine Zeile, die Sie im Chat in der Nähe sagen, ist ein Dank, wenn eines dieser Muster darauf passt. Trinkgeldgeber, die auf Dank warten und im Rest der Zeile genannt werden, gelten als bedankt und werden wieder als begrüßt abgehakt. Ein regulärer Ausdruck pro Zeile; Groß- und Kleinschreibung wird ignoriert.</text>
+			<text name="thanks_test_label">Zeile testen:</text>
+		</panel>
+	</tab_container>
+</floater>

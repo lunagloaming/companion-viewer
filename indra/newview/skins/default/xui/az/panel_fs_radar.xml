@@ -17,6 +17,7 @@
 					<layout_panel name="radarlayout">
 						<radar_list name="radar_list">
 							<radar_list.columns label="Ad" name="name" tool_tip="[TOTAL] avatar, [IN_REGION] bu bölgədə, [IN_CHAT_RANGE] söhbət radiusunda"/>
+							<radar_list.columns name="greeted" tool_tip="Salamlanıb: salamladığınız adamların öz siyahınız. Çıxışdan sonra 3 saat saxlanılır (FSRadarGreetingMemoryHours)."/>
 							<radar_list.columns name="voice_level" tool_tip="Danışır"/>
 							<radar_list.columns name="in_region" tool_tip="Bu bölgədə"/>
 							<radar_list.columns name="typing_status" tool_tip="Mətn yazır"/>
