@@ -203,6 +203,12 @@ private:
     bool                    mGreetingStateLoaded{ false };
     bool                    mGreetingStateDirty{ false };
     time_t                  mGreetingStateSaved{ 0 };
+    // From the saved state: who was on the list and who was within chat range when it was
+    // saved, to tell them apart from people who came while we were logged out
+    LLUUID                  mSavedRegion;
+    std::unordered_map<LLUUID, time_t> mSavedFirstSeen;
+    std::unordered_set<LLUUID> mSavedInChatRange;
+    bool                    mReturning{ false };    // back in the saved region after logging in again
     LLSD                    mAvatarStats;
 
     radar_update_callback_t mUpdateSignal;
