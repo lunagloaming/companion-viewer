@@ -3885,12 +3885,12 @@ Le bouton sera affiché quand il y aura suffisamment de place.
 	</notification>
 	<notification name="MeshUploadErrorDetails">
 		[LABEL] n&apos;a pas pu être téléchargé : [MESSAGE]
-[DETAILS]Voir SecondLife.log pour plus de détails
+[DETAILS]Voir CompanionViewer.log pour plus de détails
 	</notification>
 	<notification name="MeshUploadError">
 		Échec de chargement de [LABEL] : [MESSAGE]
 
-Voir SecondLife.log pour plus de détails.
+Voir CompanionViewer.log pour plus de détails.
 	</notification>
 	<notification name="MeshUploadPermError">
 		Erreur lors de la demande des autorisations de chargement de maillage.

@@ -122,7 +122,7 @@
 			<check_box label="トラフィックインジケータを画面の右上に表示する" tool_tip="ステータスオーバーレイにトラフィックインジケータを表示します。" name="ShowNetStats"/>
 			<check_box label="トラフィックインジケータは１秒当りの平均周期を表示する（クラシックな表示方法）" tool_tip="ここにチェックを入れると、Companion Viewer は現在測定されている値でなく、１秒当りの平均周期をラグメータに表示するクラシックな表示方法を使用します。" name="FSStatbarLegacyMeanPerSec"/>
 			<check_box label="トラフィックインジケータをクリックしたときにラグメーターでなく統計情報を表示する" name="FSUseStatsInsteadOfLagMeter"/>
-			<check_box label="メディアコントロールをトップメニューに表示する" tool_tip="ここにチェックを入れると、ファイアーストームの画面右上にメディアコントロール（音量、メディア、ストリーム）が表示されるようになります。既に独自の場所にコントロールが配置されている場合にこのチェックを外しておくと便利です。" name="FSEnableVolumeControls"/>
+			<check_box label="メディアコントロールをトップメニューに表示する" tool_tip="ここにチェックを入れると、Companion Viewer の画面右上にメディアコントロール（音量、メディア、ストリーム）が表示されるようになります。既に独自の場所にコントロールが配置されている場合にこのチェックを外しておくと便利です。" name="FSEnableVolumeControls"/>
 			<check_box label="ステータスバーにシミュレータのチャンネルを表示する" tool_tip="Ｖ１形式のステータスバーに現在のシミュレータのチャンネル（RC Magnum, RC Le Tigre, RC BlueSteel等）を表示します。" name="FSStatusbarShowSimulatorVersion"/>
 			<!-- <FS:MJR> [FIRE-36776] - Add omnifilter to the top status bar -->
 			<check_box label="包括フィルタのコントロールを表示" tool_tip="コントロールには、包括フィルターの有効化／無効化、包括フィルタのルールエディタの表示切り替え、アクティブなルールセットの変更が含まれます。" name="show_omnifilter_controls_check"/>
