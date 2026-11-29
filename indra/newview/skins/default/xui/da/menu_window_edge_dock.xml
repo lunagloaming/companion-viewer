@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<context_menu name="Window Edge Dock Menu">
+	<menu_item_call label="Fastgør øverst" name="dock_top"/>
+	<menu_item_call label="Fastgør til venstre" name="dock_left"/>
+	<menu_item_call label="Fastgør til højre" name="dock_right"/>
+	<menu_item_call label="Fastgør nederst" name="dock_bottom"/>
+	<menu_item_call label="Frigør" name="undock"/>
+	<menu_item_call label="Udelad fra fastgørelse" name="exclude"/>
+</context_menu>

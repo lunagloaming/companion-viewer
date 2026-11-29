@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<context_menu name="Window Edge Dock Menu">
+	<menu_item_call label="Oben andocken" name="dock_top"/>
+	<menu_item_call label="Links andocken" name="dock_left"/>
+	<menu_item_call label="Rechts andocken" name="dock_right"/>
+	<menu_item_call label="Unten andocken" name="dock_bottom"/>
+	<menu_item_call label="Abdocken" name="undock"/>
+	<menu_item_call label="Vom Andocken ausschließen" name="exclude"/>
+</context_menu>

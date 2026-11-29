@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<context_menu name="Window Edge Dock Menu">
+	<menu_item_call label="Прикрепить сверху" name="dock_top"/>
+	<menu_item_call label="Прикрепить слева" name="dock_left"/>
+	<menu_item_call label="Прикрепить справа" name="dock_right"/>
+	<menu_item_call label="Прикрепить снизу" name="dock_bottom"/>
+	<menu_item_call label="Открепить" name="undock"/>
+	<menu_item_call label="Исключить из прикрепления" name="exclude"/>
+</context_menu>

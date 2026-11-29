@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<context_menu name="Window Edge Dock Menu">
+	<menu_item_call label="Aggancia in alto" name="dock_top"/>
+	<menu_item_call label="Aggancia a sinistra" name="dock_left"/>
+	<menu_item_call label="Aggancia a destra" name="dock_right"/>
+	<menu_item_call label="Aggancia in basso" name="dock_bottom"/>
+	<menu_item_call label="Sgancia" name="undock"/>
+	<menu_item_call label="Escludi dall'aggancio" name="exclude"/>
+</context_menu>

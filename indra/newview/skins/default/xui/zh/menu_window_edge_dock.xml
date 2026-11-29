@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<context_menu name="Window Edge Dock Menu">
+	<menu_item_call label="停靠到頂端" name="dock_top"/>
+	<menu_item_call label="停靠到左側" name="dock_left"/>
+	<menu_item_call label="停靠到右側" name="dock_right"/>
+	<menu_item_call label="停靠到底端" name="dock_bottom"/>
+	<menu_item_call label="取消停靠" name="undock"/>
+	<menu_item_call label="不參與停靠" name="exclude"/>
+</context_menu>
