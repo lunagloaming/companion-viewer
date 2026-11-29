@@ -18,6 +18,7 @@
 		<menu_item_check label="Состояние платежной информации" name="flags"/>
 		<menu_item_check label="Заметки" name="has_notes"/>
 		<menu_item_check label="Возраст" name="age"/>
+		<menu_item_check label="Рост" name="height"/>
 		<menu_item_check label="Время" name="seen"/>
 	</context_menu>
 	<menu_item_check label="Цвета имен основанны на расстоянии" name="radarColorNamesBasedOnDistance"/>

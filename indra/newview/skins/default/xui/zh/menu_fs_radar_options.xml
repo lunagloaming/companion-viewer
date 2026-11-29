@@ -18,6 +18,7 @@
 		<menu_item_check label="支付資訊狀態" name="flags" />
 		<menu_item_check label="備註狀態" name="has_notes" />
 		<menu_item_check label="年齡" name="age" />
+		<menu_item_check label="身高" name="height"/>
 		<menu_item_check label="上線時間" name="seen" />
 	</context_menu>
 	<menu_item_check label="根據距離著色名字" name="radarColorNamesBasedOnDistance" />
