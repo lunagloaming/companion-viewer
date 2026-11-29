@@ -1258,6 +1258,25 @@ S32 FSRadar::listGroup(const LLUUID& avatar_id) const
 
 LLUUID FSRadar::findNamed(const std::string& name, std::string* complete_name) const
 {
+    // A tip jar may name the tipper with a link, "secondlife:///app/agent/<id>/about",
+    // which chat shows as their name: the id says who it is.
+    static const boost::regex agent_link("secondlife:///app/agent/([0-9a-fA-F-]{36})/", boost::regex::perl);
+    boost::smatch link;
+    if (boost::regex_search(name, link, agent_link))
+    {
+        const LLUUID id(link[1].str());
+        LLAvatarName av_name;
+        if (id.isNull() || !mEntryList.contains(id) || !LLAvatarNameCache::get(id, &av_name))
+        {
+            return LLUUID::null;
+        }
+        if (complete_name)
+        {
+            *complete_name = av_name.getCompleteName();
+        }
+        return id;
+    }
+
     static const LLWString resident = utf8str_to_wstring("resident");
     const std::vector<LLWString> wanted = FSGreetingNames::chatWords(name);
     if (wanted.empty())
@@ -1275,7 +1294,7 @@ LLUUID FSRadar::findNamed(const std::string& name, std::string* complete_name) c
         std::string account = av_name.getAccountName();
         LLStringUtil::replaceChar(account, '.', ' ');
         bool match = false;
-        for (const std::string& form : { av_name.getDisplayName(true), av_name.getUserName(), account })
+        for (const std::string& form : { av_name.getDisplayName(true), av_name.getUserName(), account, av_name.getCompleteName() })
         {
             std::vector<LLWString> words = FSGreetingNames::chatWords(form);
             if (words.size() > 1 && words.back() == resident)
