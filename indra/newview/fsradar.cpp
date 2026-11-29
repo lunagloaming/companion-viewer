@@ -1136,7 +1136,21 @@ void FSRadar::onOwnNearbyChat(std::string_view text)
     // taken as more of that person's name: "Juniper Fox", or "Clover, another
     // Ashdown", where Ashdown must not tick the other Ashdown nearby. Repeat until
     // nothing more can be settled, so the order of the words doesn't matter.
+    // A word that still fits more than one person then ticks the ones not greeted
+    // yet: "Welcome Thistle" with one Thistle already ticked ticks the other, and with
+    // two still waiting ticks both. One that fits only people already ticked ticks
+    // no one.
     std::unordered_set<LLUUID> ticked_now;
+    auto tick = [&](const Match& match, const Word& word, const std::string& why)
+    {
+        const LLUUID id = match.mCandidate->mID;
+        const std::string how = word.mWhole ? std::string("whole word") : "start of \"" + wstring_to_utf8str(match.mKey) + "\"";
+        const bool was_greeted = isGreeted(id);
+        ticked_now.insert(id);
+        setGreeted(id, true, false);
+        logGreeting(was_greeted ? "welcomed again, already ticked" : "ticked by welcome", id, match.mCandidate->mName,
+            llformat("\"%s\" matched by %s%s", word.mText.c_str(), how.c_str(), why.c_str()));
+    };
     for (bool progress = true; progress; )
     {
         progress = false;
@@ -1155,16 +1169,39 @@ void FSRadar::onOwnNearbyChat(std::string_view text)
                 continue;
             }
 
-            const Match& match = it->mMatches.front();
-            const LLUUID id = match.mCandidate->mID;
-            const std::string how = it->mWhole ? std::string("whole word") : "start of \"" + wstring_to_utf8str(match.mKey) + "\"";
-            const bool was_greeted = isGreeted(id);
-            ticked_now.insert(id);
-            setGreeted(id, true, false);
-            logGreeting(was_greeted ? "welcomed again, already ticked" : "ticked by welcome", id, match.mCandidate->mName,
-                llformat("\"%s\" matched by %s", it->mText.c_str(), how.c_str()));
+            tick(it->mMatches.front(), *it, {});
             it = pending.erase(it);
             progress = true;
+        }
+        if (progress)
+        {
+            continue;
+        }
+
+        // Nothing more settles by name alone: let one word that fits several people
+        // tick those of them not greeted yet, then try the rest again.
+        for (auto it = pending.begin(); it != pending.end(); ++it)
+        {
+            std::vector<const Match*> ungreeted;
+            for (const Match& match : it->mMatches)
+            {
+                if (!isGreeted(match.mCandidate->mID))
+                {
+                    ungreeted.push_back(&match);
+                }
+            }
+            if (it->mMatches.size() < 2 || ungreeted.empty())
+            {
+                continue;
+            }
+            const std::string why = llformat("; %d of the %d it fits not greeted yet", (S32)ungreeted.size(), (S32)it->mMatches.size());
+            for (const Match* match : ungreeted)
+            {
+                tick(*match, *it, why);
+            }
+            pending.erase(it);
+            progress = true;
+            break;
         }
     }
 
@@ -1180,7 +1217,7 @@ void FSRadar::onOwnNearbyChat(std::string_view text)
         {
             names += (names.empty() ? "" : ", ") + match.mCandidate->mName;
         }
-        logGreeting("more than one matched, none ticked", LLUUID::null, {}, llformat("\"%s\": %s", word.mText.c_str(), names.c_str()));
+        logGreeting("more than one matched, all already ticked", LLUUID::null, {}, llformat("\"%s\": %s", word.mText.c_str(), names.c_str()));
     }
 }
 
