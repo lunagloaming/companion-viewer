@@ -21,9 +21,12 @@
 			<text name="friends_logon_label">
 				Anzeigen, wenn meine Freunden sich an- oder abmelden:
 			</text>
-			<check_box label="Als Toasts" name="friends_online_notify_checkbox"/>
-			<check_box name="OnlineOfflinetoNearbyChat" label="In lokalem Chat &amp; Konsole"/>
-			<check_box label="Nur in lokalem Chat" name="OnlineOfflinetoNearbyChatHistory"/>
+			<check_box label="Anmelden" name="FSFriendLogInNotice"/>
+			<check_box label="Abmelden" name="FSFriendLogOutNotice"/>
+			<radio_group name="FSFriendStatusNoticeWhere">
+				<radio_item label="Als Toasts" name="as_toasts"/>
+				<radio_item label="In Konsole" name="in_console"/>
+			</radio_group>
 		</panel>
 
 		<!-- Objects & Scripts -->

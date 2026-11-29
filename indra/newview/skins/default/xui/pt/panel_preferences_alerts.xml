@@ -21,9 +21,12 @@
 			<text name="friends_logon_label">
 				Notificar quando meus amigos entram ou saem:
 			</text>
-			<check_box label="Como notificações" name="friends_online_notify_checkbox"/>
-			<check_box name="OnlineOfflinetoNearbyChat" label="No chat local e no console"/>
-			<check_box label="Apenas no chat local" name="OnlineOfflinetoNearbyChatHistory"/>
+			<check_box label="Entrada" name="FSFriendLogInNotice"/>
+			<check_box label="Saída" name="FSFriendLogOutNotice"/>
+			<radio_group name="FSFriendStatusNoticeWhere">
+				<radio_item label="Como notificações" name="as_toasts"/>
+				<radio_item label="No console" name="in_console"/>
+			</radio_group>
 		</panel>
 
 		<!-- Objects & Scripts -->

@@ -18,9 +18,12 @@
 	<text name="friends_logon_label">
 		Avisarme: Mostrar cuando mis amigos se conecten/desconecten:
 	</text>
-	<check_box name="friends_online_notify_checkbox" label="En tostadas" width="95"/>
-	<check_box name="OnlineOfflinetoNearbyChat" label="En el chat local y en la consola" width="195"/>
-	<check_box label="Sólo en el chat local" name="OnlineOfflinetoNearbyChatHistory"/>
+	<check_box label="Conexión" name="FSFriendLogInNotice"/>
+	<check_box label="Desconexión" name="FSFriendLogOutNotice"/>
+	<radio_group name="FSFriendStatusNoticeWhere">
+		<radio_item label="En tostadas" name="as_toasts"/>
+		<radio_item label="En la consola" name="in_console"/>
+	</radio_group>
     </panel>
 
     <!-- Objects & Scripts -->

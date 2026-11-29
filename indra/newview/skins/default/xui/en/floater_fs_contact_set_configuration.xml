@@ -174,29 +174,13 @@ Online notifications:
     <check_box
      top_pad="8"
      follows="left|top"
-     height="12"
-     label="Show Online Notices for ALL friends as toasts"
      left_delta="5"
-     name="ChatOnlineNotification"
-     width="270"
-     control_name="ChatOnlineNotification"/>
-    <check_box
-     follows="left|top"
-     height="12"
-     label="Show Online Notices for ALL friends in nearby chat"
-     name="OnlineOfflinetoNearbyChat"
-     width="270"
-     control_name="OnlineOfflinetoNearbyChat"/>
-    <check_box
-     disabled_control="ChatOnlineNotification"
-     follows="left|top"
      height="12"
      label="Show Online Notices for certain Sets as toast"
      name="FSContactSetsNotificationToast"
      width="270"
      control_name="FSContactSetsNotificationToast"/>
     <check_box
-     disabled_control="OnlineOffLinetoNearbyChat"
      follows="left|top"
      height="12"
      label="Show Online Notices for certain Sets in nearby chat"

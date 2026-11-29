@@ -18,9 +18,12 @@
 		<text name="friends_logon_label">
 			Mənim dostlarım şəbəkəyə daxil olub çıxdığı zaman:
 		</text>
-		<check_box label="Çıxan pəncərə kimi" width="170" name="friends_online_notify_checkbox"/>
-		<check_box name="OnlineOfflinetoNearbyChat" label="Ümumi söhbət konsolesinə"/>
-		<check_box label="Sadəcə Ümumi söhbətə" name="OnlineOfflinetoNearbyChatHistory"/>
+		<check_box label="Daxil olma" name="FSFriendLogInNotice"/>
+		<check_box label="Çıxış" name="FSFriendLogOutNotice"/>
+		<radio_group name="FSFriendStatusNoticeWhere">
+			<radio_item label="Çıxan pəncərə kimi" name="as_toasts"/>
+			<radio_item label="Konsolda" name="in_console"/>
+		</radio_group>
 	</panel>
 	<panel label="Obyektlər və skriptlər" name="tab-objects">
 		<check_box label="[APP_NAME] minimallaşdırılıbsa, skript dialoqları alındığında tətbiq nişanını yanıb-söndürün" name="FSFlashOnScriptDialog"/>
