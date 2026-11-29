@@ -1595,6 +1595,7 @@
             <string>LLSD</string>
         <key>Value</key>
             <array>
+                <string>^You received a L\$ ?\d+ tip from (.+?)\s*\.?$</string>
                 <string>^(.+?) has just (tipped|donated)\b</string>
                 <string>^(.+?) has (tipped|donated)\b</string>
                 <string>^(.+?) just (tipped|donated)\b</string>

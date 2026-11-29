@@ -339,6 +339,15 @@ void FSRadar::updateRadarList()
     // settle, whoever is within chat range was already there.
     if (regionSelf.notNull() && (regionSelf != mArrivalRegion || gAgent.getTeleportState() != LLAgent::TELEPORT_NONE))
     {
+        // The first arrival after logging in, in the region the saved state comes from, is a return:
+        // people on the saved list keep the time they were first seen, and anyone else within chat
+        // range came while we were away. Any other arrival starts afresh.
+        mReturning = mArrivalRegion.isNull() && regionSelf == mSavedRegion && !mSavedFirstSeen.empty();
+        if (!mReturning)
+        {
+            mSavedFirstSeen.clear();
+            mSavedInChatRange.clear();
+        }
         mArrivalRegion = regionSelf;
         mArrivalTime = now;
         mAlreadyHere.clear();
@@ -352,7 +361,11 @@ void FSRadar::updateRadarList()
         {
             place += " / " + parcel->getName();
         }
-        logGreeting("I arrived", LLUUID::null, {}, llformat("%s; %d already within chat range", place.c_str(), (S32)mAlreadyHere.size()));
+        logGreeting(mReturning ? "I came back" : "I arrived", LLUUID::null, {},
+            llformat("%s; %d already within chat range", place.c_str(), (S32)mAlreadyHere.size()));
+        mReturning = false;
+        mSavedFirstSeen.clear();
+        mSavedInChatRange.clear();
         for (const LLUUID& id : mAlreadyHere)
         {
             logGreetingAbout("already here", id);
@@ -521,6 +534,13 @@ void FSRadar::updateRadarList()
             continue;
         }
 
+        if (mReturning)
+        {
+            if (auto saved = mSavedFirstSeen.find(avId); saved != mSavedFirstSeen.end())
+            {
+                ent->mFirstSeen = saved->second;
+            }
+        }
         updateArrivals(avId, avRange, chat_range_say, now);
 
         //
@@ -960,7 +980,7 @@ void FSRadar::updateRadarList()
     }
 
     if (mGreetingStateLoaded && (mGreetingStateDirty
-        || ((!mGreetedAvatars.empty() || !mArrivedAvatars.empty() || !mTippers.empty())
+        || ((!mGreetedAvatars.empty() || !mArrivedAvatars.empty() || !mTippers.empty() || !mEntryList.empty())
             && difftime(now, mGreetingStateSaved) > GREETING_STATE_SAVE_SECONDS)))
     {
         saveGreetingState();
@@ -1159,7 +1179,21 @@ void FSRadar::onOwnNearbyChat(std::string_view text)
     // taken as more of that person's name: "Juniper Fox", or "Clover, another
     // Ashdown", where Ashdown must not tick the other Ashdown nearby. Repeat until
     // nothing more can be settled, so the order of the words doesn't matter.
+    // A word that still fits more than one person then ticks the ones not greeted
+    // yet: "Welcome Thistle" with one Thistle already ticked ticks the other, and with
+    // two still waiting ticks both. One that fits only people already ticked ticks
+    // no one.
     std::unordered_set<LLUUID> ticked_now;
+    auto tick = [&](const Match& match, const Word& word, const std::string& why)
+    {
+        const LLUUID id = match.mCandidate->mID;
+        const std::string how = word.mWhole ? std::string("whole word") : "start of \"" + wstring_to_utf8str(match.mKey) + "\"";
+        const bool was_greeted = isGreeted(id);
+        ticked_now.insert(id);
+        setGreeted(id, true, false);
+        logGreeting(was_greeted ? "welcomed again, already ticked" : "ticked by welcome", id, match.mCandidate->mName,
+            llformat("\"%s\" matched by %s%s", word.mText.c_str(), how.c_str(), why.c_str()));
+    };
     for (bool progress = true; progress; )
     {
         progress = false;
@@ -1178,16 +1212,39 @@ void FSRadar::onOwnNearbyChat(std::string_view text)
                 continue;
             }
 
-            const Match& match = it->mMatches.front();
-            const LLUUID id = match.mCandidate->mID;
-            const std::string how = it->mWhole ? std::string("whole word") : "start of \"" + wstring_to_utf8str(match.mKey) + "\"";
-            const bool was_greeted = isGreeted(id);
-            ticked_now.insert(id);
-            setGreeted(id, true, false);
-            logGreeting(was_greeted ? "welcomed again, already ticked" : "ticked by welcome", id, match.mCandidate->mName,
-                llformat("\"%s\" matched by %s", it->mText.c_str(), how.c_str()));
+            tick(it->mMatches.front(), *it, {});
             it = pending.erase(it);
             progress = true;
+        }
+        if (progress)
+        {
+            continue;
+        }
+
+        // Nothing more settles by name alone: let one word that fits several people
+        // tick those of them not greeted yet, then try the rest again.
+        for (auto it = pending.begin(); it != pending.end(); ++it)
+        {
+            std::vector<const Match*> ungreeted;
+            for (const Match& match : it->mMatches)
+            {
+                if (!isGreeted(match.mCandidate->mID))
+                {
+                    ungreeted.push_back(&match);
+                }
+            }
+            if (it->mMatches.size() < 2 || ungreeted.empty())
+            {
+                continue;
+            }
+            const std::string why = llformat("; %d of the %d it fits not greeted yet", (S32)ungreeted.size(), (S32)it->mMatches.size());
+            for (const Match* match : ungreeted)
+            {
+                tick(*match, *it, why);
+            }
+            pending.erase(it);
+            progress = true;
+            break;
         }
     }
 
@@ -1203,7 +1260,7 @@ void FSRadar::onOwnNearbyChat(std::string_view text)
         {
             names += (names.empty() ? "" : ", ") + match.mCandidate->mName;
         }
-        logGreeting("more than one matched, none ticked", LLUUID::null, {}, llformat("\"%s\": %s", word.mText.c_str(), names.c_str()));
+        logGreeting("more than one matched, all already ticked", LLUUID::null, {}, llformat("\"%s\": %s", word.mText.c_str(), names.c_str()));
     }
 }
 
@@ -1215,6 +1272,17 @@ void FSRadar::updateArrivals(const LLUUID& avatar_id, F32 range, F32 chat_range,
     }
     if (difftime(now, mArrivalTime) <= ARRIVAL_SETTLE_SECONDS)
     {
+        // Back after logging out: whoever wasn't within chat range then came while we were away
+        if (mReturning && !mSavedInChatRange.contains(avatar_id))
+        {
+            if (mArrivedAvatars.insert(avatar_id).second)
+            {
+                greetingStateChanged();
+                logGreetingAbout(isGreeted(avatar_id) ? "came into chat range while I was away, already ticked" : "came into chat range while I was away",
+                    avatar_id, llformat("%.1f m", range));
+            }
+            return;
+        }
         mAlreadyHere.insert(avatar_id);
         return;
     }
@@ -1244,6 +1312,25 @@ S32 FSRadar::listGroup(const LLUUID& avatar_id) const
 
 LLUUID FSRadar::findNamed(const std::string& name, std::string* complete_name) const
 {
+    // A tip jar may name the tipper with a link, "secondlife:///app/agent/<id>/about",
+    // which chat shows as their name: the id says who it is.
+    static const boost::regex agent_link("secondlife:///app/agent/([0-9a-fA-F-]{36})/", boost::regex::perl);
+    boost::smatch link;
+    if (boost::regex_search(name, link, agent_link))
+    {
+        const LLUUID id(link[1].str());
+        LLAvatarName av_name;
+        if (id.isNull() || !mEntryList.contains(id) || !LLAvatarNameCache::get(id, &av_name))
+        {
+            return LLUUID::null;
+        }
+        if (complete_name)
+        {
+            *complete_name = av_name.getCompleteName();
+        }
+        return id;
+    }
+
     static const LLWString resident = utf8str_to_wstring("resident");
     const std::vector<LLWString> wanted = FSGreetingNames::chatWords(name);
     if (wanted.empty())
@@ -1261,7 +1348,7 @@ LLUUID FSRadar::findNamed(const std::string& name, std::string* complete_name) c
         std::string account = av_name.getAccountName();
         LLStringUtil::replaceChar(account, '.', ' ');
         bool match = false;
-        for (const std::string& form : { av_name.getDisplayName(true), av_name.getUserName(), account })
+        for (const std::string& form : { av_name.getDisplayName(true), av_name.getUserName(), account, av_name.getCompleteName() })
         {
             std::vector<LLWString> words = FSGreetingNames::chatWords(form);
             if (words.size() > 1 && words.back() == resident)
@@ -1447,8 +1534,19 @@ void FSRadar::loadGreetingState()
     {
         mAwaitingThanks.insert(id.asUUID());
     }
-    logGreeting("earlier marks brought back", LLUUID::null, {}, llformat("saved %.1f hours ago; %d ticked, %d arrivals, %d tippers",
-        age / 3600.0, (S32)mGreetedAvatars.size(), (S32)mArrivedAvatars.size(), (S32)mTippers.size()));
+    mSavedRegion = state["region"].asUUID();
+    const LLSD& first_seen = state["first_seen"];
+    for (LLSD::map_const_iterator it = first_seen.beginMap(); it != first_seen.endMap(); ++it)
+    {
+        mSavedFirstSeen[LLUUID(it->first)] = (time_t)it->second.asDate().secondsSinceEpoch();
+    }
+    for (const LLSD& id : llsd::inArray(state["in_chat_range"]))
+    {
+        mSavedInChatRange.insert(id.asUUID());
+    }
+    logGreeting("earlier marks brought back", LLUUID::null, {}, llformat("saved %.1f hours ago; %d ticked, %d arrivals, %d tippers; %d were nearby, %d within chat range",
+        age / 3600.0, (S32)mGreetedAvatars.size(), (S32)mArrivedAvatars.size(), (S32)mTippers.size(),
+        (S32)mSavedFirstSeen.size(), (S32)mSavedInChatRange.size()));
     refreshSoon();
 }
 
@@ -1484,6 +1582,19 @@ void FSRadar::saveGreetingState()
     for (const LLUUID& id : mAwaitingThanks)
     {
         awaiting.append(id);
+    }
+    // Who is here now, for telling them apart from newcomers if we log out and come back
+    state["region"] = mArrivalRegion;
+    LLSD& first_seen = state["first_seen"] = LLSD::emptyMap();
+    LLSD& in_chat_range = state["in_chat_range"] = LLSD::emptyArray();
+    const F32 chat_range = (F32)LFSimFeatureHandler::instance().sayRange();
+    for (const auto& [id, entry] : mEntryList)
+    {
+        first_seen[id.asString()] = LLDate((F64)entry->mFirstSeen);
+        if (entry->mRange > AVATAR_UNKNOWN_RANGE && entry->mRange <= chat_range)
+        {
+            in_chat_range.append(id);
+        }
     }
 
     const std::string file = gDirUtilp->getExpandedFilename(LL_PATH_PER_SL_ACCOUNT, GREETING_STATE_FILE);
