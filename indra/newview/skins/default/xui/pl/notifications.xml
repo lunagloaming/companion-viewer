@@ -5934,4 +5934,6 @@ Nazwy folderów nie mogą zawierać znaków / ani \.
 		Ustawić zakładkę kamery "[NAME]" na bieżący widok kamery? Jej poprzedni widok zostanie zastąpiony.
 		<usetemplate name="okcancelbuttons" notext="Anuluj" yestext="Zastąp" />
 	</notification>
+	<notification name="GlobalAccountantMissing">Aplikacja Global Accountant jest dołączona do Companion Viewer, ale nie znaleziono jej w tej instalacji. Zainstaluj przeglądarkę ponownie albo wpisz w ustawieniu debugowania FSGlobalAccountantPath, gdzie jest Global Accountant.<usetemplate name="okbutton" yestext="Wyjdź"/></notification>
+	<notification name="GlobalAccountantFailed">Nie udało się uruchomić Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="Wyjdź"/></notification>
 </notifications>

@@ -179,7 +179,7 @@
 							<radar_list.columns
 							 label=""
 							 name="greeted"
-							 tool_tip="Greeted: your own checklist of who you have greeted. Cleared at every login."
+							 tool_tip="Greeted: your own checklist of who you have greeted. It is kept for 3 hours after you log out (FSRadarGreetingMemoryHours)."
 							 width="20"/>
 							<radar_list.columns
 							 label="Name"

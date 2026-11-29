@@ -25,6 +25,7 @@
 					<layout_panel name="radarlayout">
 						<radar_list name="radar_list">
 							<radar_list.columns label="Nome" tool_tip="[TOTAL] avatares, [IN_REGION] na mesma região, [IN_CHAT_RANGE] no alcance do chat" name="name"/>
+							<radar_list.columns name="greeted" tool_tip="Cumprimentado: sua própria lista de quem você cumprimentou. Ela fica guardada por 3 horas depois que você sai (FSRadarGreetingMemoryHours)."/>
 							<radar_list.columns tool_tip="Está falando no voice" name="voice_level"/>
 							<radar_list.columns tool_tip="Está na mesma região (verde) ou na mesma parcela (verde/amarelo)" name="in_region"/>
 							<radar_list.columns tool_tip="Está digitando" name="typing_status"/>

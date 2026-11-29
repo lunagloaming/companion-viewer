@@ -10,6 +10,7 @@
 		<menu_item_check label="Benutzername (Anzeigename)" name="radarFmtUNDN"/>
 	</context_menu>
 	<context_menu label="Angezeigte Spalten" name="visible_columns">
+		<menu_item_check label="Begrüßt" name="greeted"/>
 		<menu_item_check label="Voice" name="voice_level"/>
 		<menu_item_check label="Selbe Region" name="in_region"/>
 		<menu_item_check label="Status Schreiben" name="typing_status"/>
@@ -36,4 +37,8 @@
 	<menu_item_check label="Austrittsmeldungen an Skripte senden" name="RadarLeaveChannelAlert"/>
 	<menu_item_check label="LSL-Brücke zur Verbesserung der Genauigkeit verwenden" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Liste ignorierter Einwohner &amp; Objekte öffnen" name="show_blocked_list"/>
+	<menu_item_check label="Personen hervorheben, die nach mir ankommen" name="radarHighlightArrivals"/>
+	<menu_item_check label="Personen abhaken, die ich im Chat begrüße" name="radarTickWelcomed"/>
+	<menu_item_check label="Trinkgeldgeber verfolgen" name="radarTrackTippers"/>
+	<menu_item_call label="Begrüßungen..." name="radarGreetings"/>
 </toggleable_menu>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_greetings" title="Powitania">
+	<string name="bad_patterns">Te wzorce nie są poprawnymi wyrażeniami regularnymi i są pomijane:
+[ERRORS]</string>
+	<string name="not_a_welcome">To nie powitanie.</string>
+	<string name="welcome_no_names">Powitanie, ale bez imion do szukania.</string>
+	<string name="welcome_names">Powitanie. Słowa szukane w imionach osób w pobliżu: [NAMES]</string>
+	<string name="not_a_tip">To nie napiwek.</string>
+	<string name="tip_from">Napiwek od „[NAME]”. Liczy się, jeśli dokładnie jedna osoba w pobliżu ma to imię.</string>
+	<string name="not_thanks">To nie podziękowanie.</string>
+	<string name="thanks_no_names">Podziękowanie, ale bez imion do szukania.</string>
+	<string name="thanks_names">Podziękowanie. Słowa szukane w imionach osób, które dały napiwek i czekają na podziękowanie: [NAMES]</string>
+	<tab_container name="greetings_tabs">
+		<panel label="Powitanie" name="welcome_panel">
+			<text name="welcome_help">Linia, którą mówisz na czacie w pobliżu, jest powitaniem, gdy pasuje do niej jeden z tych wzorców. Osoby w pobliżu wymienione w reszcie linii są zaznaczane jako powitane. Jedno wyrażenie regularne na linię; wielkość liter jest ignorowana.</text>
+			<text name="not_welcome_help">Nigdy powitanie: części linii pasujące do tych wzorców są najpierw pomijane, np. „you're welcome”.</text>
+			<text name="welcome_test_label">Wypróbuj linię:</text>
+		</panel>
+		<panel label="Napiwki" name="tip_panel">
+			<text name="tip_help">Czat lub IM słoika na napiwki jest napiwkiem, gdy pasuje do niego jeden z tych wzorców. Pierwsza grupa przechwytująca, w nawiasach, to pełne imię osoby dającej napiwek: wyświetlana nazwa, Imię Nazwisko lub nazwa użytkownika. Ta osoba jest oznaczana literą T, odznaczana i pokazywana na zielono, dopóki jej nie podziękujesz. Jedno wyrażenie regularne na linię; wielkość liter jest ignorowana.</text>
+			<text name="tip_test_label">Wypróbuj linię:</text>
+		</panel>
+		<panel label="Podziękowania" name="thanks_panel">
+			<text name="thanks_help">Linia, którą mówisz na czacie w pobliżu, jest podziękowaniem, gdy pasuje do niej jeden z tych wzorców. Osoby czekające na podziękowanie za napiwek, wymienione w reszcie linii, są oznaczane jako te, którym podziękowano, i znów zaznaczane jako powitane. Jedno wyrażenie regularne na linię; wielkość liter jest ignorowana.</text>
+			<text name="thanks_test_label">Wypróbuj linię:</text>
+		</panel>
+	</tab_container>
+</floater>

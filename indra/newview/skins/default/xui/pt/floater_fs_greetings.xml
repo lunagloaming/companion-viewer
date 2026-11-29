@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_greetings" title="Cumprimentos">
+	<string name="bad_patterns">Estes padrões não são expressões regulares válidas e foram ignorados:
+[ERRORS]</string>
+	<string name="not_a_welcome">Não são boas-vindas.</string>
+	<string name="welcome_no_names">Boas-vindas, mas sem nomes para procurar.</string>
+	<string name="welcome_names">Boas-vindas. Palavras procuradas nos nomes das pessoas próximas: [NAMES]</string>
+	<string name="not_a_tip">Não é uma gorjeta.</string>
+	<string name="tip_from">Uma gorjeta de "[NAME]". Conta se exatamente uma pessoa próxima tiver esse nome.</string>
+	<string name="not_thanks">Não é um agradecimento.</string>
+	<string name="thanks_no_names">Um agradecimento, mas sem nomes para procurar.</string>
+	<string name="thanks_names">Um agradecimento. Palavras procuradas nos nomes de quem deu gorjeta e espera agradecimento: [NAMES]</string>
+	<tab_container name="greetings_tabs">
+		<panel label="Boas-vindas" name="welcome_panel">
+			<text name="welcome_help">Uma linha que você diz no chat local conta como boas-vindas quando um destes padrões corresponde a ela. As pessoas próximas citadas no resto da linha são marcadas como cumprimentadas. Uma expressão regular por linha; maiúsculas e minúsculas são ignoradas.</text>
+			<text name="not_welcome_help">Nunca boas-vindas: as partes de uma linha que correspondem a estes padrões são removidas primeiro, como "you're welcome".</text>
+			<text name="welcome_test_label">Testar uma linha:</text>
+		</panel>
+		<panel label="Gorjetas" name="tip_panel">
+			<text name="tip_help">O chat ou MI de um pote de gorjetas é uma gorjeta quando um destes padrões corresponde a ele. O primeiro grupo de captura, entre parênteses, é o nome completo de quem deu a gorjeta: um nome de exibição, Nome Sobrenome ou um nome de usuário. Essa pessoa é marcada com um T, desmarcada e mostrada em verde até você agradecer. Uma expressão regular por linha; maiúsculas e minúsculas são ignoradas.</text>
+			<text name="tip_test_label">Testar uma linha:</text>
+		</panel>
+		<panel label="Agradecimentos" name="thanks_panel">
+			<text name="thanks_help">Uma linha que você diz no chat local é um agradecimento quando um destes padrões corresponde a ela. Quem deu gorjeta, espera agradecimento e é citado no resto da linha fica como agradecido e é marcado de novo como cumprimentado. Uma expressão regular por linha; maiúsculas e minúsculas são ignoradas.</text>
+			<text name="thanks_test_label">Testar uma linha:</text>
+		</panel>
+	</tab_container>
+</floater>

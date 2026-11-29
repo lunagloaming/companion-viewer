@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_greetings" title="Salutations">
+	<string name="bad_patterns">Ces motifs ne sont pas des expressions régulières valides et sont ignorés :
+[ERRORS]</string>
+	<string name="not_a_welcome">Pas un accueil.</string>
+	<string name="welcome_no_names">Un accueil, mais aucun nom à chercher.</string>
+	<string name="welcome_names">Un accueil. Mots cherchés dans les noms des personnes à proximité : [NAMES]</string>
+	<string name="not_a_tip">Pas un pourboire.</string>
+	<string name="tip_from">Un pourboire de « [NAME] ». Il compte si exactement une personne à proximité porte ce nom.</string>
+	<string name="not_thanks">Pas un remerciement.</string>
+	<string name="thanks_no_names">Un remerciement, mais aucun nom à chercher.</string>
+	<string name="thanks_names">Un remerciement. Mots cherchés dans les noms des donateurs en attente de remerciement : [NAMES]</string>
+	<tab_container name="greetings_tabs">
+		<panel label="Accueil" name="welcome_panel">
+			<text name="welcome_help">Une ligne que vous dites dans le chat local est un accueil quand l'un de ces motifs y correspond. Les personnes à proximité nommées dans le reste de la ligne sont cochées comme saluées. Une expression régulière par ligne ; la casse est ignorée.</text>
+			<text name="not_welcome_help">Jamais un accueil : les parties d'une ligne correspondant à ces motifs sont d'abord retirées, comme « you're welcome ».</text>
+			<text name="welcome_test_label">Essayer une ligne :</text>
+		</panel>
+		<panel label="Pourboires" name="tip_panel">
+			<text name="tip_help">Le chat ou l'IM d'une boîte à pourboires est un pourboire quand l'un de ces motifs y correspond. Le premier groupe de capture, entre parenthèses, est le nom complet du donateur : un nom d'affichage, Prénom Nom ou un nom d'utilisateur. Le donateur est marqué d'un T, décoché et affiché en vert jusqu'à ce que vous le remerciiez. Une expression régulière par ligne ; la casse est ignorée.</text>
+			<text name="tip_test_label">Essayer une ligne :</text>
+		</panel>
+		<panel label="Remerciements" name="thanks_panel">
+			<text name="thanks_help">Une ligne que vous dites dans le chat local est un remerciement quand l'un de ces motifs y correspond. Les donateurs en attente de remerciement nommés dans le reste de la ligne sont marqués comme remerciés et de nouveau cochés comme salués. Une expression régulière par ligne ; la casse est ignorée.</text>
+			<text name="thanks_test_label">Essayer une ligne :</text>
+		</panel>
+	</tab_container>
+</floater>

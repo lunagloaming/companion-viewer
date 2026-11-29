@@ -10,6 +10,7 @@
 		<menu_item_check label="Nome de usuário (nome de exibição)" name="radarFmtUNDN"/>
 	</context_menu>
 	<context_menu label="Colunas exibidas" name="visible_columns">
+		<menu_item_check label="Cumprimentado" name="greeted"/>
 		<menu_item_check label="Voice" name="voice_level"/>
 		<menu_item_check label="Mesma região" name="in_region"/>
 		<menu_item_check label="Status de digitação" name="typing_status"/>
@@ -36,4 +37,8 @@
 	<menu_item_check label="Enviar alertas de saída para scripts" name="RadarLeaveChannelAlert"/>
 	<menu_item_check label="Aprimorar Radar com ponte LSL-cliente" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Abrir lista de residentes e objetos bloqueados" name="show_blocked_list"/>
+	<menu_item_check label="Destacar quem chegar depois de mim" name="radarHighlightArrivals"/>
+	<menu_item_check label="Marcar quem eu receber com boas-vindas no chat" name="radarTickWelcomed"/>
+	<menu_item_check label="Acompanhar quem deu gorjeta" name="radarTrackTippers"/>
+	<menu_item_call label="Cumprimentos..." name="radarGreetings"/>
 </toggleable_menu>

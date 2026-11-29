@@ -16,6 +16,7 @@
 					<layout_panel name="radarlayout">
 						<radar_list name="radar_list">
 							<radar_list.columns label="名前" tool_tip="[TOTAL]人のアバター（同じリージョンに[IN_REGION]人、チャットレンジ内に[IN_CHAT_RANGE]人）がいます。" name="name"/>
+							<radar_list.columns name="greeted" tool_tip="挨拶済み：あなたが挨拶した人の自分用チェックリスト。ログアウト後 3 時間保持されます（FSRadarGreetingMemoryHours）。"/>
 							<radar_list.columns tool_tip="ボイスで会話しています。" name="voice_level"/>
 							<radar_list.columns tool_tip="同じリージョンにいる（緑）か同じ土地（緑・黄色）にいます。" name="in_region"/>
 							<radar_list.columns tool_tip="入力しています。" name="typing_status"/>
