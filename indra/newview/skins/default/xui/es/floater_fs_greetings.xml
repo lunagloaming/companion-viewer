@@ -12,16 +12,16 @@
 	<string name="thanks_names">Un agradecimiento. Palabras buscadas en los nombres de quienes dieron propina y esperan agradecimiento: [NAMES]</string>
 	<tab_container name="greetings_tabs">
 		<panel label="Bienvenida" name="welcome_panel">
-			<text name="welcome_help">Una línea que usted dice en el chat local es una bienvenida cuando uno de estos patrones coincide con ella. Las personas cercanas nombradas en el resto de la línea se marcan como saludadas. Una expresión regular por línea; no se distinguen mayúsculas y minúsculas.</text>
+			<text name="welcome_help">Una línea que dices en el chat local es una bienvenida cuando uno de estos patrones coincide con ella. Las personas cercanas nombradas en el resto de la línea se marcan como saludadas. Una expresión regular por línea; no se distinguen mayúsculas y minúsculas.</text>
 			<text name="not_welcome_help">Nunca una bienvenida: las partes de una línea que coinciden con estos patrones se quitan primero, como «you're welcome».</text>
 			<text name="welcome_test_label">Probar una línea:</text>
 		</panel>
 		<panel label="Propinas" name="tip_panel">
-			<text name="tip_help">El chat o MI de un bote de propinas es una propina cuando uno de estos patrones coincide con él. El primer grupo de captura, entre paréntesis, es el nombre completo de quien da la propina: un nombre mostrado, Nombre Apellido o un nombre de usuario. Esa persona se marca con una T, se desmarca y se muestra en verde hasta que usted le dé las gracias. Una expresión regular por línea; no se distinguen mayúsculas y minúsculas.</text>
+			<text name="tip_help">El chat o MI de un bote de propinas es una propina cuando uno de estos patrones coincide con él. El primer grupo de captura, entre paréntesis, es el nombre completo de quien da la propina: un nombre mostrado, Nombre Apellido o un nombre de usuario. Esa persona se marca con una T, se desmarca y se muestra en verde hasta que le des las gracias. Una expresión regular por línea; no se distinguen mayúsculas y minúsculas.</text>
 			<text name="tip_test_label">Probar una línea:</text>
 		</panel>
 		<panel label="Agradecimientos" name="thanks_panel">
-			<text name="thanks_help">Una línea que usted dice en el chat local es un agradecimiento cuando uno de estos patrones coincide con ella. Quienes dieron propina, esperan agradecimiento y aparecen nombrados en el resto de la línea quedan como agradecidos y se marcan de nuevo como saludados. Una expresión regular por línea; no se distinguen mayúsculas y minúsculas.</text>
+			<text name="thanks_help">Una línea que dices en el chat local es un agradecimiento cuando uno de estos patrones coincide con ella. Quienes dieron propina, esperan agradecimiento y aparecen nombrados en el resto de la línea quedan como agradecidos y se marcan de nuevo como saludados. Una expresión regular por línea; no se distinguen mayúsculas y minúsculas.</text>
 			<text name="thanks_test_label">Probar una línea:</text>
 		</panel>
 	</tab_container>
