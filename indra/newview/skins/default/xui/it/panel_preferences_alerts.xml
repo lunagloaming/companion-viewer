@@ -18,9 +18,12 @@
 		<text name="friends_logon_label">
 			Avvisami quando gli amici entrano o escono da SL:
 		</text>
-		<check_box label="Con un avviso" name="friends_online_notify_checkbox"/>
-		<check_box name="OnlineOfflinetoNearbyChat" label="Nella chat locale e nella console"/>
-		<check_box label="Solo nella chat locale" left_pad="10" name="OnlineOfflinetoNearbyChatHistory"/>
+		<check_box label="Entrata" name="FSFriendLogInNotice"/>
+		<check_box label="Uscita" name="FSFriendLogOutNotice"/>
+		<radio_group name="FSFriendStatusNoticeWhere">
+			<radio_item label="Con un avviso" name="as_toasts"/>
+			<radio_item label="Nella console" name="in_console"/>
+		</radio_group>
 	</panel>
 	<panel label="Oggetti e Script" name="tab-objects">
 		<check_box label="Lampeggia l'icona se ricevo un messaggio da un oggetto e [APP_NAME] non è in primo piano" name="FSFlashOnScriptDialog"/>

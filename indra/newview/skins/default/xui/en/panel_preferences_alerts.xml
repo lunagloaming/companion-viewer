@@ -160,35 +160,48 @@
         Notify me when my friends log in or out:
     </text>
     <check_box
-    control_name="ChatOnlineNotification"
-    height="16"
-    label="As toasts"
-    layout="topleft"
-    name="friends_online_notify_checkbox"
-    top_pad="5"
-    left_delta="5"
-    width="100" />
+     control_name="FSFriendLogInNotice"
+     height="16"
+     label="Log In"
+     layout="topleft"
+     left_delta="5"
+     name="FSFriendLogInNotice"
+     top_pad="5"
+     width="100" />
     <check_box
-      control_name="OnlineOfflinetoNearbyChat"
-      name="OnlineOfflinetoNearbyChat"
-      label="In nearby chat and console"
-      layout="topleft"
-      left_pad="0"
-      height="18"
-      width="190">
-      <check_box.commit_callback
-      function="Pref.Online_Notices" />
-    </check_box>
-    <check_box
-      enabled="false"
-      control_name="OnlineOfflinetoNearbyChatHistory"
-      follows="left|top"
-      height="18"
-      label="In nearby chat only"
-      layout="topleft"
-      left_pad="0"
-      name="OnlineOfflinetoNearbyChatHistory"
-      width="180" />
+     control_name="FSFriendLogOutNotice"
+     height="16"
+     label="Log Out"
+     layout="topleft"
+     left_pad="0"
+     name="FSFriendLogOutNotice"
+     width="100" />
+    <radio_group
+     control_name="FSFriendStatusNoticeWhere"
+     height="16"
+     layout="topleft"
+     left_pad="10"
+     name="FSFriendStatusNoticeWhere"
+     width="240">
+      <radio_item
+       height="16"
+       label="as Toasts"
+       layout="topleft"
+       left="0"
+       name="as_toasts"
+       top="0"
+       value="0"
+       width="110" />
+      <radio_item
+       height="16"
+       label="in Console"
+       layout="topleft"
+       left_delta="110"
+       name="in_console"
+       top_delta="0"
+       value="1"
+       width="120" />
+    </radio_group>
 
 	</panel>
 

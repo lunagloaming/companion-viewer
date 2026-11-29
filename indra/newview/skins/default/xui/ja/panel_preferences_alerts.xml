@@ -20,9 +20,12 @@
 			<text name="friends_logon_label">
 				フレンドがログインまたはログアウトしたときの通知：
 			</text>
-			<check_box label="トーストで" name="friends_online_notify_checkbox" />
-			<check_box label="近くのチャットとコンソールで" name="OnlineOfflinetoNearbyChat"/>
-			<check_box label="近くのチャットのみ" name="OnlineOfflinetoNearbyChatHistory"/>
+			<check_box label="ログイン" name="FSFriendLogInNotice"/>
+			<check_box label="ログアウト" name="FSFriendLogOutNotice"/>
+			<radio_group name="FSFriendStatusNoticeWhere">
+				<radio_item label="トーストで" name="as_toasts"/>
+				<radio_item label="コンソールで" name="in_console"/>
+			</radio_group>
 		</panel>
 		<!-- Objects & Scripts -->
 		<panel label="オブジェクト／スクリプト" name="tab-objects">
