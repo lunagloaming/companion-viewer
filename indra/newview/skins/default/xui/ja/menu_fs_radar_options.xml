@@ -18,6 +18,7 @@
 		<menu_item_check label="支払情報" name="flags"/>
 		<menu_item_check label="ノート" name="has_notes"/>
 		<menu_item_check label="年齢" name="age"/>
+		<menu_item_check label="チップ" name="tipper"/>
 		<menu_item_check label="身長" name="height"/>
 		<menu_item_check label="表示時間" name="seen"/>
 	</context_menu>

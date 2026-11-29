@@ -105,6 +105,7 @@ FSPanelRadar::FSPanelRadar()
     mColumnBits["has_notes"] = 512;
     mColumnBits["greeted"] = 1024;
     mColumnBits["height"] = 2048; // <FS:Luna Witch/>
+    mColumnBits["tipper"] = 4096; // <FS:Luna Witch/>
 }
 
 FSPanelRadar::~FSPanelRadar()
@@ -391,11 +392,7 @@ void FSPanelRadar::updateList(const std::vector<LLSD>& entries, const LLSD& stat
         row_data["columns"][4]["value"] = (entry["sitting"].asBoolean() ? sittingColumnIcon : "");
 
         row_data["columns"][5]["column"] = "flags";
-        // <FS:Luna Witch> A tipper's flags are text even where they are icons: a coin (see below)
-        //row_data["columns"][5]["type"] = flagsColumnType;
-        const bool tipper_coin = entry["tipper"].asBoolean() && flagsColumnType != "text";
-        row_data["columns"][5]["type"] = tipper_coin ? std::string("text") : flagsColumnType;
-        // </FS:Luna Witch>
+        row_data["columns"][5]["type"] = flagsColumnType;
 
         row_data["columns"][6]["column"] = "has_notes";
         row_data["columns"][6]["type"] = "icon";
@@ -427,6 +424,13 @@ void FSPanelRadar::updateList(const std::vector<LLSD>& entries, const LLSD& stat
 
         row_data["columns"][12]["column"] = "height"; // <FS:Luna Witch/>
         row_data["columns"][12]["value"] = entry["height"];
+
+        // <FS:Luna Witch> A coin for someone who has tipped (FSRadar::isTipper), the same in every language
+        row_data["columns"][13]["column"] = "tipper";
+        row_data["columns"][13]["value"] = entry["tipper"].asBoolean() ? std::string("\xF0\x9F\xAA\x99") : std::string(); // U+1FA99 coin
+        row_data["columns"][13]["halign"] = "center";
+        row_data["columns"][13]["font"] = default_font;
+        // </FS:Luna Witch>
 
         LLScrollListItem* row = mRadarList->addElement(row_data);
 
@@ -467,16 +471,7 @@ void FSPanelRadar::updateList(const std::vector<LLSD>& entries, const LLSD& stat
         if (entry.has("flags"))
         {
             LLScrollListText* flagsCell = (LLScrollListText*)row->getColumn(flagsColumnIndex);
-            // <FS:Luna Witch> A tipper (FSRadar::isTipper): T where the flags are text, and where they are
-            // icons a coin in place of the payment icon (a tipper has payment info, of course)
-            //flagsCell->setValue(flagsColumnValues[entry["flags"].asInteger()]);
-            std::string flags = flagsColumnValues[entry["flags"].asInteger()];
-            if (entry["tipper"].asBoolean())
-            {
-                flags = flagsColumnType == "text" ? flags + "T" : std::string("\xF0\x9F\xAA\x99"); // U+1FA99 coin
-            }
-            flagsCell->setValue(flags);
-            // </FS:Luna Witch>
+            flagsCell->setValue(flagsColumnValues[entry["flags"].asInteger()]);
         }
 
         if (options.has("age_color"))
