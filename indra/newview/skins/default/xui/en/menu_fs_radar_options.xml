@@ -82,6 +82,16 @@
 	 label="Displayed Columns"
 	 name="visible_columns">
 		<menu_item_check
+		 label="Tipped"
+		 name="tipper">
+			<menu_item_check.on_check
+			 function="Radar.EnableColumn"
+			 parameter="tipper"/>
+			<menu_item_check.on_click
+			 function="Radar.ToggleColumn"
+			 parameter="tipper"/>
+		</menu_item_check>
+		<menu_item_check
 		 label="Voice"
 		 name="voice_level">
 			<menu_item_check.on_check

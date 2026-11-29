@@ -23,6 +23,7 @@
 							<radar_list.columns label="" name="in_region" tool_tip="Está en la misma región"/>
 							<radar_list.columns label="" name="flags" tool_tip="Estado de la información de pago"/>
 							<radar_list.columns label="Edad" name="age"/>
+							<radar_list.columns name="tipper" tool_tip="Ha dado propina"/>
 							<radar_list.columns label="Altura" name="height" tool_tip="Altura tal como la muestra Editar anatomía, una vez cargada la apariencia del avatar"/>
 							<radar_list.columns label="Visto" name="seen"/>
 							<radar_list.columns label="Dist." name="range"/>
