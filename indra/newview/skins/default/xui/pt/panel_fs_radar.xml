@@ -32,6 +32,7 @@
 							<radar_list.columns tool_tip="Status das informações de pagamento" name="flags"/>
 							<radar_list.columns tool_tip="Tem notas" name="has_notes"/>
 							<radar_list.columns label="Idade" name="age"/>
+							<radar_list.columns label="Altura" name="height" tool_tip="Altura como Editar forma a mostra, depois que a aparência do avatar carregar"/>
 							<radar_list.columns label="Visto" name="seen"/>
 							<radar_list.columns label="Dist." name="range"/>
 						</radar_list>

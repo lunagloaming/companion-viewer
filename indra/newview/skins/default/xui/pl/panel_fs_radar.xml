@@ -24,6 +24,7 @@
 							<radar_list.columns name="flags" tool_tip="Stan danych płatniczych"/>
 							<radar_list.columns name="has_notes" tool_tip="Awatar ma notatki"/>
 							<radar_list.columns label="Wiek" name="age"/>
+							<radar_list.columns label="Wzrost" name="height" tool_tip="Wzrost taki, jaki pokazuje Edytuj kształt, gdy wygląd awatara się wczyta"/>
 							<radar_list.columns label="Czas" name="seen"/>
 							<radar_list.columns label="Odl." name="range"/>
 						</radar_list>

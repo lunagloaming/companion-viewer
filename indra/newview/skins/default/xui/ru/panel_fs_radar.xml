@@ -24,6 +24,7 @@
 							<radar_list.columns name="flags" tool_tip="Платежная информация"/>
 							<radar_list.columns name="has_notes" tool_tip="Заметки аватара"/>
 							<radar_list.columns label="Возраст" name="age"/>
+							<radar_list.columns label="Рост" name="height" tool_tip="Рост, как его показывает «Править форму», после загрузки внешности аватара"/>
 							<radar_list.columns label="Время" name="seen"/>
 							<radar_list.columns label="Расстояние" name="range"/>
 						</radar_list>

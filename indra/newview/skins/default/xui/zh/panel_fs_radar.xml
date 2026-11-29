@@ -23,6 +23,7 @@
 							<radar_list.columns tool_tip="有支付資訊" name="flags" />
 							<radar_list.columns tool_tip="有檔案" name="has_notes" />
 							<radar_list.columns label="年齡" width="45" name="age" />
+							<radar_list.columns label="身高" name="height" tool_tip="化身外觀載入後，「編輯我的身形」所顯示的身高"/>
 							<radar_list.columns label="時間" width="45" name="seen" />
 							<radar_list.columns label="距離" width="50" name="range" />
 						</radar_list>

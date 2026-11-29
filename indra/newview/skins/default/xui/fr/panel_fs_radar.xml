@@ -23,6 +23,7 @@
 							<radar_list.columns name="flags" tool_tip="Infos. de paiement"/>
 							<radar_list.columns name="has_notes" tool_tip="Notes"/>
 							<radar_list.columns label="Âge" name="age"/>
+							<radar_list.columns label="Taille" name="height" tool_tip="Taille telle que l'affiche Modifier la silhouette, une fois l'apparence de l'avatar chargée"/>
 							<radar_list.columns label="Vu le" name="seen"/>
 							<radar_list.columns label="Distance" name="range"/>
 						</radar_list>
