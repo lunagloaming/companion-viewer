@@ -19,6 +19,7 @@
     "bundle:win": "electron-builder --win dir"
   },
   "build": {
+    "publish": null,
     "appId": "io.github.lunagloaming.slmoney",
     "executableName": "slmoney",
     "files": [
