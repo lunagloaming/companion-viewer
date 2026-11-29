@@ -39,8 +39,8 @@ These are the starting settings of a new install. All of them can be changed in 
 
 ### Extra features
 
-- **Greeted column in the radar.** Tick the people you have greeted. The ticks last even if someone leaves and comes back, and are kept for three hours after the viewer closes, so logging back in during a DJ set picks up where you left off (`FSRadarGreetingMemoryHours`). People who come within chat range after you arrive are shown in cyan at the top of the list until they are ticked ("Highlight people who arrive after me" in the radar's options menu turns that off). Welcoming people in nearby chat ticks the people you name, even when their display names use fancy lookalike letters. What counts as a welcome is up to you: the Greetings window (radar options menu > Greetings...) holds regular expressions for it, "welcome" to start with, and for what never is ("you're welcome"), with a line to try them on. The automatic ticking can be turned off in the radar's options menu. A record of each session is kept in `greetings_log.txt` in your account's folder.
-- **Tippers in the radar.** When a tip jar announces a tip in chat or an IM, the tipper is marked with a T in the radar's Flags column (a coin where the column shows icons), unticked, and shown in green at the top of the list until you thank them by name in nearby chat; then they are ticked again. The tip and thanks patterns are regular expressions in the Greetings window too. Right-click someone and choose Mark as tipper to set or clear it by hand; "Track those who have tipped" in the radar's options menu turns it all off.
+- **Greeted column in the radar.** Tick the people you have greeted. The ticks last even if someone leaves and comes back, and are kept for three hours after the viewer closes, so logging back in during a DJ set picks up where you left off (`FSRadarGreetingMemoryHours`). People who come within chat range after you arrive are shown in cyan at the top of the list until they are ticked, above tippers waiting for thanks ("Highlight people who arrive after me" in the radar's options menu turns that off). Welcoming people in nearby chat ticks the people you name, even when their display names use fancy lookalike letters. What counts as a welcome is up to you: the Greetings window (radar options menu > Greetings...) holds regular expressions for it, "welcome" to start with, and for what never is ("you're welcome"), with a line to try them on (see [Greeting and tip patterns](#greeting-and-tip-patterns)). The automatic ticking can be turned off in the radar's options menu. A record of each session is kept in `greetings_log.txt` in your account's folder.
+- **Tippers in the radar.** When a tip jar announces a tip in chat or an IM, the tipper is marked with a T in the radar's Flags column (a coin where the column shows icons), unticked, and shown in green near the top of the list, below new arrivals waiting for a greeting, until you thank them by name in nearby chat; then they are ticked again. The tip and thanks patterns are regular expressions in the Greetings window too (see [Greeting and tip patterns](#greeting-and-tip-patterns)). Right-click someone and choose Mark as tipper to set or clear it by hand; "Track those who have tipped" in the radar's options menu turns it all off.
 - **Height column in the radar.** Each avatar's height as Edit Shape would show it, in its units, once their appearance has loaded.
 - **Chat in a font of its own.** Chat messages are shown in Iosevka Moolin, a build of [Iosevka](https://typeof.net/Iosevka/) that comes with the viewer, while the rest of the interface keeps its fonts. With V2 chat headers the header stays in the interface font; with V1 headers the whole line uses the chat font. Preferences > User Interface > Font > Chat message font picks another.
 - **Money log.** Every change to your L$ balance is written to `money_log.txt` in your account's folder: the time, the change, the balance after it, who it came from or went to, and what for.
@@ -49,6 +49,47 @@ These are the starting settings of a new install. All of them can be changed in 
 - **Zoom from nearby chat.** Double-click a name in nearby chat to point the camera at that avatar, as double-clicking in the radar does. Someone outside your draw distance gets a short notice instead. `FSChatNameDoubleClickZoom` turns it off.
 - **A placeholder for textures that never load.** A texture that fails to download is tried once more after 15 seconds. If that fails too, or no image has arrived after 4 minutes, the texture shows a placeholder image instead of staying blurry or grey for good. Texture Refresh (or a rebake, for avatars) fetches the real texture again. A PBR material that fails to load is drawn plain matte grey. Debug Settings > `FSMissingTexturePlaceholder` and `FSMissingMaterialPlaceholder` turn these off, and `FSMissingTextureTimeout` sets the wait.
 - **Dockable windows.** Windows dock to the edges of the viewer window, as panels do in code editors, so they don't cover up your view of the world or your HUD attachments: a docked window takes its space from the view instead of floating over it. Right-click a window's title bar and choose an edge, or drag the window by its title bar until the mouse pointer reaches an edge of the viewer window. Several windows can share an edge: drop one onto a docked window to put it beside that one, and drag the edge between them to share the space differently. The first edge you dock to runs the full length of the window; an edge whose windows are all closed gives up its place to the ones still showing. Drag a docked window by its title bar to free it again. If a docked area ever takes space without showing its windows, they are placed again or freed after a few seconds. Windows too big for an edge, and a few that don't suit one (such as Preferences), stay floating; Debug Settings > `FSWindowEdgeDockExcluded` lists them, and `FSWindowEdgeDockByDragging` turns off docking by dragging.
+
+### Greeting and tip patterns
+
+What counts as a welcome, a tip or a thanks is set in the **Greetings window**: open the radar (People > Nearby), click its options menu (the gear button), and choose **Greetings...**. It has three tabs, Welcome, Tips and Thanks. Each holds a list of regular expressions, one per line, with a box underneath where you can type a line and see what would come of it. Case is ignored. The lists are kept per account, so each of your avatars can have its own.
+
+A few signs cover almost everything in the lists:
+
+| Pattern | Means |
+| --- | --- |
+| `\b` | the edge of a word, so `\bty\b` matches "ty" but not "type" |
+| `(a\|b)` | a or b |
+| `x?` | x or nothing: `,?` is an optional comma, `['’]?` an optional apostrophe |
+| ` +` | one or more spaces |
+| `^` and `$` | the start and the end of the line |
+| `\d+` | a number |
+| `L\$` | L$ (the `$` needs a backslash) |
+| `(.+?)` | some text, as little as will do: in the Tips list, the tipper's name |
+
+**Welcome and Thanks: every line counts.** A line you say in nearby chat is a welcome, or a thanks, when any line of the list matches it, and their order doesn't matter. The names in the rest of what you said are the people you meant. The Welcome tab has a second list for what is never a welcome; anything it matches is set aside first, so "you're welcome, Tamsin" doesn't tick Tamsin. To start with:
+
+- Welcome: `\bwelcome\b`
+- Never a welcome: `\byou['’]?re welcome\b`, `\byou are welcome\b`, `\b(your|ur|yer) welcome\b` and the same with very, so, most or more than before "welcome"
+- Thanks: `\bthanks\b`, `\bthank +you\b`, `\bthx\b`, `\bty\b`, `\btysm\b` and a few more, one word each
+
+To count "hi" as a welcome too, add a line `\bhi\b`.
+
+**Tips are more complicated,** for two reasons:
+
+1. **The line has to pick out the name.** A tip jar's message names the tipper, and the part of the pattern in the first pair of brackets, `(.+?)`, is what is taken as their name. So nothing else in brackets may come before it. In `^(.+?) has (tipped|donated)\b`, the name is the first bracket and `(tipped|donated)` only comes after it.
+2. **The lines are tried from the top, and the first one that matches decides.** The lines below it are never tried, so put the most specific wording above the general ones. The starting list does: `^(.+?) has just (tipped|donated)\b`, then `^(.+?) has (tipped|donated)\b`, then `^(.+?) just (tipped|donated)\b`, then `^(.+?) (tipped|donated)\b`. If the last of those came first, "Tamsin Quast has tipped L$50!" would give the name "Tamsin Quast has", which matches nobody nearby, so nobody would be marked.
+
+Examples, with what the Tips tab's test box would say:
+
+| Tip jar says | Line that matches | Tipper |
+| --- | --- | --- |
+| Tamsin Quast tipped L$50! | `^(.+?) (tipped\|donated)\b` | Tamsin Quast |
+| Tamsin Quast has just donated L$20 | `^(.+?) has just (tipped\|donated)\b` | Tamsin Quast |
+| Thank you Tamsin Quast for your L$ 25 tip! | `\bthank you,? (.+?),? for (the\|your) (L\$ ?\d+ )?(tip\|donation)\b` | Tamsin Quast |
+| Tip of L$100 from Tamsin Quast. | `\btip of L\$ ?\d+ from (.+?)[.!]*$` | Tamsin Quast |
+
+A tip only counts when exactly one person nearby has that name. To support a new tip jar, copy one of its messages into the test box, then add a line that matches it, with `(.+?)` where the name goes, above any general line that would match it first.
 
 ### Video memory and speed
 
