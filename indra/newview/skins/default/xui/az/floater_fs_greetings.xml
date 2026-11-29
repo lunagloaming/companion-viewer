@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_greetings" title="Salamlar">
+	<string name="bad_patterns">Bu nümunələr düzgün requlyar ifadə deyil və nəzərə alınmır:
+[ERRORS]</string>
+	<string name="not_a_welcome">Salamlama deyil.</string>
+	<string name="welcome_no_names">Salamlamadır, amma axtarılacaq ad yoxdur.</string>
+	<string name="welcome_names">Salamlamadır. Yaxındakı adamların adlarında axtarılan sözlər: [NAMES]</string>
+	<string name="not_a_tip">Bəxşiş deyil.</string>
+	<string name="tip_from">"[NAME]" tərəfindən bəxşiş. Yaxında bu adda düz bir nəfər olduqda sayılır.</string>
+	<string name="not_thanks">Təşəkkür deyil.</string>
+	<string name="thanks_no_names">Təşəkkürdür, amma axtarılacaq ad yoxdur.</string>
+	<string name="thanks_names">Təşəkkürdür. Təşəkkür gözləyən bəxşiş verənlərin adlarında axtarılan sözlər: [NAMES]</string>
+	<tab_container name="greetings_tabs">
+		<panel label="Salamlama" name="welcome_panel">
+			<text name="welcome_help">Ümumi söhbətdə dediyiniz sətir bu nümunələrdən birinə uyğun gəldikdə salamlama sayılır. Sətrin qalan hissəsində adı çəkilən yaxındakı adamlar salamlanmış kimi işarələnir. Hər sətirdə bir requlyar ifadə; böyük-kiçik hərf fərqi nəzərə alınmır.</text>
+			<text name="not_welcome_help">Heç vaxt salamlama deyil: sətrin bu nümunələrə uyğun hissələri əvvəlcə çıxarılır, məsələn "you're welcome".</text>
+			<text name="welcome_test_label">Sətri yoxlayın:</text>
+		</panel>
+		<panel label="Bəxşişlər" name="tip_panel">
+			<text name="tip_help">Bəxşiş qutusunun söhbət və ya İM mesajı bu nümunələrdən birinə uyğun gəldikdə bəxşiş sayılır. Mötərizədəki ilk tutma qrupu bəxşiş verənin tam adıdır: göstərilən ad, Ad Soyad və ya istifadəçi adı. Bəxşiş verən T ilə işarələnir, işarəsi götürülür və siz təşəkkür edənə qədər yaşıl göstərilir. Hər sətirdə bir requlyar ifadə; böyük-kiçik hərf fərqi nəzərə alınmır.</text>
+			<text name="tip_test_label">Sətri yoxlayın:</text>
+		</panel>
+		<panel label="Təşəkkürlər" name="thanks_panel">
+			<text name="thanks_help">Ümumi söhbətdə dediyiniz sətir bu nümunələrdən birinə uyğun gəldikdə təşəkkür sayılır. Sətrin qalan hissəsində adı çəkilən, təşəkkür gözləyən bəxşiş verənlər təşəkkür edilmiş kimi qeyd olunur və yenidən salamlanmış kimi işarələnir. Hər sətirdə bir requlyar ifadə; böyük-kiçik hərf fərqi nəzərə alınmır.</text>
+			<text name="thanks_test_label">Sətri yoxlayın:</text>
+		</panel>
+	</tab_container>
+</floater>

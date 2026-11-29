@@ -5726,4 +5726,6 @@ https://wiki.firestormviewer.org/antivirus_whitelisting
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 
+	<notification name="GlobalAccountantMissing">Приложение Global Accountant входит в Companion Viewer, но в этой установке не найдено. Переустановите вьюер или укажите в отладочной настройке FSGlobalAccountantPath, где находится Global Accountant.<usetemplate name="okbutton" yestext="ОК"/></notification>
+	<notification name="GlobalAccountantFailed">Не удалось запустить Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="ОК"/></notification>
 </notifications>

@@ -5315,4 +5315,6 @@ Ad təyinat saxlanmadan əvvəl yoxlanılacaq.
 		'[REGION]' bölgəsi tapılmadı. Zəhmət olmasa adı yoxlayın və yenidən cəhd edin.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
+	<notification name="GlobalAccountantMissing">Global Accountant tətbiqi Companion Viewer ilə gəlir, lakin bu quraşdırmada tapılmadı. Proqramı yenidən quraşdırın və ya FSGlobalAccountantPath sazlama ayarında Global Accountant-ın yerini göstərin.<usetemplate name="okbutton" yestext="OK"/></notification>
+	<notification name="GlobalAccountantFailed">Global Accountant başladıla bilmədi ([PATH]).<usetemplate name="okbutton" yestext="OK"/></notification>
 </notifications>
