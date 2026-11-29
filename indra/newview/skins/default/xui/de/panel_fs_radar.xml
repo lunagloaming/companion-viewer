@@ -32,6 +32,7 @@
 							<radar_list.columns tool_tip="Status Zahlungsinformationen" name="flags"/>
 							<radar_list.columns tool_tip="Hat Notizen" name="has_notes"/>
 							<radar_list.columns label="Alt." name="age"/>
+							<radar_list.columns label="Größe" name="height" tool_tip="Größe, wie „Form bearbeiten“ sie anzeigt, sobald das Aussehen des Avatars geladen ist"/>
 							<radar_list.columns label="Zeit" name="seen"/>
 							<radar_list.columns label="Dist." name="range"/>
 						</radar_list>

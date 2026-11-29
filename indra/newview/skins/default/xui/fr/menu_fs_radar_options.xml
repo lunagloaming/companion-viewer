@@ -17,6 +17,7 @@
 		<menu_item_check label="Infos. de paiement" name="flags"/>
 		<menu_item_check label="Notes" name="has_notes"/>
 		<menu_item_check label="Âge" name="age"/>
+		<menu_item_check label="Taille" name="height"/>
 		<menu_item_check label="Vu le" name="seen"/>
 	</context_menu>
 	<menu_item_check label="Couleurs des noms basés sur la distance" name="radarColorNamesBasedOnDistance"/>

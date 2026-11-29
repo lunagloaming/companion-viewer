@@ -17,6 +17,7 @@
 		<menu_item_check label="Ödəniş informasiyası vəziyyəti" name="flags"/>
 		<menu_item_check label="Qeydlər" name="has_notes"/>
 		<menu_item_check label="Yaş" name="age"/>
+		<menu_item_check label="Boy" name="height"/>
 		<menu_item_check label="Vaxt" name="seen"/>
 	</context_menu>
 	<menu_item_check label="Ad rəngləri məsafəyə əsasən" name="radarColorNamesBasedOnDistance"/>
