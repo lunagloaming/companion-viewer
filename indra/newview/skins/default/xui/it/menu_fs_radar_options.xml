@@ -18,6 +18,7 @@
 		<menu_item_check label="Info di pagamento" name="flags"/>
 		<menu_item_check label="Note sul profilo" name="has_notes"/>
 		<menu_item_check label="Età" name="age"/>
+		<menu_item_check label="Mancia" name="tipper"/>
 		<menu_item_check label="Altezza" name="height"/>
 		<menu_item_check label="Tempo" name="seen"/>
 	</context_menu>

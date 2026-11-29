@@ -18,6 +18,7 @@
 		<menu_item_check label="Sinalizadores" name="flags"/>
 		<menu_item_check label="Notas" name="has_notes"/>
 		<menu_item_check label="Idade" name="age"/>
+		<menu_item_check label="Gorjeta" name="tipper"/>
 		<menu_item_check label="Altura" name="height"/>
 		<menu_item_check label="Visto" name="seen"/>
 	</context_menu>

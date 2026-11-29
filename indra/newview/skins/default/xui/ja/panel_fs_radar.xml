@@ -24,6 +24,7 @@
 							<radar_list.columns name="flags" tool_tip="支払情報"/>
 							<radar_list.columns name="has_notes" tool_tip="ノートがあります。"/>
 							<radar_list.columns label="年齢" name="age"/>
+							<radar_list.columns name="tipper" tool_tip="チップをくれた人"/>
 							<radar_list.columns label="身長" name="height" tool_tip="アバターの外見が読み込まれた後に「シェイプを編集」で表示されるのと同じ身長"/>
 							<radar_list.columns label="表示時間" name="seen"/>
 							<radar_list.columns label="距離" name="range"/>
