@@ -261,6 +261,13 @@
 		<text name="tooltip_textbox2">
 			(Erfordert Neustart)
 		</text>
+		<text name="chat_text_font_label" width="195">Schrift für Chatnachrichten:</text>
+		<combo_box name="chat_text_font">
+			<combo_box.item label="Iosevka Moolin" name="chat_text_font_iosevka"/>
+			<combo_box.item label="Schrift der Oberfläche" name="chat_text_font_interface"/>
+			<combo_box.item label="Monospace" name="chat_text_font_monospace"/>
+			<combo_box.item label="DejaVu Sans" name="chat_text_font_dejavu"/>
+		</combo_box>
 		<text name="tooltip_textbox5" width="125">
 			Größenanpassung:
 		</text>

@@ -177,6 +177,13 @@
 		<panel label="Police" name="UI-font-tab">
 			<text name="tooltip_textbox1">Police d'écriture :</text>
 			<text name="tooltip_textbox2">(Redémarrage requis)</text>
+			<text name="chat_text_font_label" width="195">Police des messages de chat :</text>
+			<combo_box name="chat_text_font">
+				<combo_box.item label="Iosevka Moolin" name="chat_text_font_iosevka"/>
+				<combo_box.item label="Police de l'interface" name="chat_text_font_interface"/>
+				<combo_box.item label="Monospace" name="chat_text_font_monospace"/>
+				<combo_box.item label="DejaVu Sans" name="chat_text_font_dejavu"/>
+			</combo_box>
 			<text name="tooltip_textbox5" width="195">Ajustement taille de la police :</text>
 			<text name="tooltip_textbox6">
 				pt (Redémarrage requis)
