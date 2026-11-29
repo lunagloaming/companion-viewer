@@ -25,6 +25,7 @@
 							<radar_list.columns name="flags" tool_tip="Stato delle info di pagamento"/>
 							<radar_list.columns name="has_notes" tool_tip="L'avatar ha delle note sul profilo"/>
 							<radar_list.columns label="Età" name="age"/>
+							<radar_list.columns label="Altezza" name="height" tool_tip="Altezza come la mostra Modifica corpo, una volta caricato l'aspetto dell'avatar"/>
 							<radar_list.columns label="Tempo" name="seen"/>
 							<radar_list.columns label="Dist." name="range"/>
 						</radar_list>

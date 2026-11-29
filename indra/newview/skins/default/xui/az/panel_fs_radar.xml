@@ -25,6 +25,7 @@
 							<radar_list.columns name="flags" tool_tip="Ödəniş məlumatları"/>
 							<radar_list.columns name="has_notes" tool_tip="Avatar qeydləri"/>
 							<radar_list.columns label="Yaş" name="age"/>
+							<radar_list.columns label="Boy" name="height" tool_tip='Avatarın görünüşü yükləndikdən sonra "Formanı dəyişdir" pəncərəsinin göstərdiyi boy'/>
 							<radar_list.columns label="Vaxt" name="seen"/>
 							<radar_list.columns label="Məsafə" name="range"/>
 						</radar_list>

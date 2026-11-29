@@ -18,6 +18,7 @@
 		<menu_item_check label="Stan danych płatniczych" name="flags"/>
 		<menu_item_check label="Notatki" name="has_notes"/>
 		<menu_item_check label="Wiek" name="age"/>
+		<menu_item_check label="Wzrost" name="height"/>
 		<menu_item_check label="Czas" name="seen"/>
 	</context_menu>
 	<menu_item_check label="Koloruj imiona bazując na odległości" name="radarColorNamesBasedOnDistance"/>
