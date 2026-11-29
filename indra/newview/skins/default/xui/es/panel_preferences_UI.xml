@@ -152,6 +152,13 @@
 			<text name="tooltip_textbox2">
 				(Requiere reiniciar)
 			</text>
+			<text name="chat_text_font_label" width="195">Fuente de los mensajes de chat:</text>
+			<combo_box name="chat_text_font">
+				<combo_box.item label="Iosevka Moolin" name="chat_text_font_iosevka"/>
+				<combo_box.item label="Fuente de la interfaz" name="chat_text_font_interface"/>
+				<combo_box.item label="Monospace" name="chat_text_font_monospace"/>
+				<combo_box.item label="DejaVu Sans" name="chat_text_font_dejavu"/>
+			</combo_box>
 			<text name="tooltip_textbox5" width="165">
 				Ajuste de tamaño de fuente:
 			</text>

@@ -245,6 +245,13 @@
 		<text name="tooltip_textbox2">
 			(richiede riavvio)
 		</text>
+		<text name="chat_text_font_label" width="195">Carattere dei messaggi di chat:</text>
+		<combo_box name="chat_text_font">
+			<combo_box.item label="Iosevka Moolin" name="chat_text_font_iosevka"/>
+			<combo_box.item label="Carattere dell'interfaccia" name="chat_text_font_interface"/>
+			<combo_box.item label="Monospace" name="chat_text_font_monospace"/>
+			<combo_box.item label="DejaVu Sans" name="chat_text_font_dejavu"/>
+		</combo_box>
 		<text name="tooltip_textbox5">
 		   Grandezza carattere:
 		</text>
