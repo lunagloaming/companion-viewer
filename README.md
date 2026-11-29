@@ -6,9 +6,9 @@ It is based on [Firestorm](https://www.firestormviewer.org), so everything Fires
 
 ## Download
 
-Nightly builds are on the [Releases](https://github.com/lunagloaming/companion-viewer/releases) page: `.deb`, `.rpm` and Arch packages for Linux, a disk image for macOS, and an installer for 64-bit Windows. No release builds are published so far.
+Builds are on the [Releases](https://github.com/lunagloaming/companion-viewer/releases) page: `.deb`, `.rpm` and Arch packages for Linux, a disk image for macOS 11 or later (Intel and Apple silicon), and an installer for 64-bit Windows.
 
-Nightly builds follow Firestorm's development branch, so they also contain Firestorm's own unreleased changes. They are untested: expect bugs.
+Release builds are based on Firestorm's latest release. Nightly builds, marked Pre-release when one is published, follow Firestorm's development branch, so they also contain Firestorm's own unreleased changes. They are untested: expect bugs. A nightly installs beside a release build under its own name, Companion Viewer Nightly.
 
 ## How it differs from Firestorm
 
@@ -47,6 +47,7 @@ These are the starting settings of a new install. All of them can be changed in 
 - **Global Accountant** (Help menu) opens the Global Accountant app, which comes with the viewer and reads the money logs of every account you have logged in with on this computer. It lists each account's balance, largest first, with its Second Life profile picture and display name. Double-click an account to see its income and expenses, one row per avatar who paid it or was paid, with the number of payments, the total and the latest date; click a row to see each payment. It updates as the logs change, and only reads them. It keeps running after the viewer quits, and choosing Help > Global Accountant again brings its window back. On Windows it also has its own entry in the viewer's Start menu folder.
 - **Area Search** zooms the camera to an object when you double-click it in the list, instead of putting a marker on the map (Debug Settings > `FSAreaSearchDoubleClickZoom` brings the marker back), and doesn't zoom in from behind the wall a display hangs on. The list is sorted by distance, then by name. Closing it keeps your search for the session: reopened, it runs the search again.
 - **Zoom from nearby chat.** Double-click a name in nearby chat to point the camera at that avatar, as double-clicking in the radar does. Someone outside your draw distance gets a short notice instead. `FSChatNameDoubleClickZoom` turns it off.
+- **A placeholder for textures that never load.** A texture that fails to download is tried once more after 15 seconds. If that fails too, or no image has arrived after 4 minutes, the texture shows a placeholder image instead of staying blurry or grey for good. Texture Refresh (or a rebake, for avatars) fetches the real texture again. A PBR material that fails to load is drawn plain matte grey. Debug Settings > `FSMissingTexturePlaceholder` and `FSMissingMaterialPlaceholder` turn these off, and `FSMissingTextureTimeout` sets the wait.
 - **Dockable windows.** Windows dock to the edges of the viewer window, as panels do in code editors, so they don't cover up your view of the world or your HUD attachments: a docked window takes its space from the view instead of floating over it. Right-click a window's title bar and choose an edge, or drag the window by its title bar until the mouse pointer reaches an edge of the viewer window. Several windows can share an edge: drop one onto a docked window to put it beside that one, and drag the edge between them to share the space differently. The first edge you dock to runs the full length of the window; an edge whose windows are all closed gives up its place to the ones still showing. Drag a docked window by its title bar to free it again. If a docked area ever takes space without showing its windows, they are placed again or freed after a few seconds. Windows too big for an edge, and a few that don't suit one (such as Preferences), stay floating; Debug Settings > `FSWindowEdgeDockExcluded` lists them, and `FSWindowEdgeDockByDragging` turns off docking by dragging.
 
 ### Video memory and speed
@@ -60,6 +61,7 @@ These are the starting settings of a new install. All of them can be changed in 
 ### Fixes
 
 - **Linux:** saved logins are no longer lost when the viewer starts with a different network connection up (wired or wireless) than last time.
+- **Several viewers at once:** starting a second copy while another is still setting up its graphics no longer reports that the graphics drivers crashed. That false report also switched every copy to Low graphics.
 - **Quick Preferences:** the hover height slider runs from -2 to +2 in steps of 0.02 and can land on 0. It used to run to 3 in uneven steps of about 0.035, and could not return to 0.
 - **Linux, release builds:** the file picker no longer stays on screen after Cancel.
 
@@ -72,7 +74,7 @@ Release builds are derived from Firestorm release `Firestorm_Release_7.2.5.81788
 - [Windows](doc/building_windows.md)
 - [Mac](doc/building_macos.md)
 - [Linux](doc/building_linux.md)
-- [Global Accountant](https://github.com/lunagloaming/companion-viewer/blob/companion-viewer-nightly/tools/slmoney/README.md), the money log app (Node.js and Electron)
+- [Global Accountant](https://github.com/lunagloaming/companion-viewer/blob/CVRELEASE/tools/slmoney/README.md), the money log app (Node.js and Electron)
 
 ## Community respect
 
