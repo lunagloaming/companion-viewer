@@ -127,13 +127,14 @@ bool FSPanelRadar::postBuild()
     mRadarList = getChild<FSRadarListCtrl>("radar_list");
     mRadarList->setFilterColumn(mRadarList->getColumn("name")->mIndex);
 
-    // People waiting for a greeting stay at the top whatever column the list
-    // is sorted by, in either direction; within each group the column decides.
+    // Arrivals waiting for a greeting stay at the top, then tippers waiting for thanks,
+    // whatever column the list is sorted by, in either direction; within each group
+    // the column decides.
     mRadarList->setSortCallback([list = mRadarList](S32 column, const LLScrollListItem* item1, const LLScrollListItem* item2) -> S32
     {
         FSRadar* radar = FSRadar::getInstance();
-        const S32 group1 = radar->isHighlighted(item1->getUUID()) ? 0 : 1;
-        const S32 group2 = radar->isHighlighted(item2->getUUID()) ? 0 : 1;
+        const S32 group1 = radar->listGroup(item1->getUUID());
+        const S32 group2 = radar->listGroup(item2->getUUID());
         if (group1 != group2)
         {
             // The list multiplies the result by -1 for a descending sort.
