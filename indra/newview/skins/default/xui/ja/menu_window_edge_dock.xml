@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<context_menu name="Window Edge Dock Menu">
+	<menu_item_call label="上にドッキング" name="dock_top"/>
+	<menu_item_call label="左にドッキング" name="dock_left"/>
+	<menu_item_call label="右にドッキング" name="dock_right"/>
+	<menu_item_call label="下にドッキング" name="dock_bottom"/>
+	<menu_item_call label="ドッキング解除" name="undock"/>
+	<menu_item_call label="ドッキングから除外" name="exclude"/>
+</context_menu>
