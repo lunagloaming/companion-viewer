@@ -1722,6 +1722,47 @@
            (Requires restart)
         </text>
 
+        <!-- <FS:Luna Witch> The font of chat messages, below the scheme whose fonts it chooses among -->
+        <text
+         type="string"
+         length="1"
+         follows="left|top"
+         height="16"
+         layout="topleft"
+         left="10"
+         name="chat_text_font_label"
+         top_pad="15"
+         width="120">
+           Chat message font:
+        </text>
+        <combo_box
+         control_name="FSChatTextFont"
+         follows="left|top"
+         layout="topleft"
+         left_pad="5"
+         top_delta="-5"
+         height="23"
+         name="chat_text_font"
+         width="160">
+            <combo_box.item
+             label="Iosevka Moolin"
+             name="chat_text_font_iosevka"
+             value="ChatText" />
+            <combo_box.item
+             label="Interface font"
+             name="chat_text_font_interface"
+             value="" />
+            <combo_box.item
+             label="Monospace"
+             name="chat_text_font_monospace"
+             value="Monospace" />
+            <combo_box.item
+             label="DejaVu Sans"
+             name="chat_text_font_dejavu"
+             value="DejaVu" />
+        </combo_box>
+        <!-- </FS:Luna Witch> -->
+
         <text
          name="tooltip_textbox5"
          top_pad="15"
