@@ -18,7 +18,7 @@
 					<layout_panel name="radarlayout">
 						<radar_list name="radar_list">
 							<radar_list.columns label="Nombre" name="name" tool_tip="[TOTAL] avatares, [IN_REGION] en la misma región, [IN_CHAT_RANGE] en distancia de chat"/>
-							<radar_list.columns name="greeted" tool_tip="Saludado: su propia lista de a quién ha saludado. Se conserva 3 horas después de cerrar sesión (FSRadarGreetingMemoryHours)."/>
+							<radar_list.columns name="greeted" tool_tip="Saludado: tu propia lista de a quién has saludado. Se conserva 3 horas después de cerrar sesión (FSRadarGreetingMemoryHours)."/>
 							<radar_list.columns label="" name="voice_level" tool_tip="Está usando voz"/>
 							<radar_list.columns label="" name="in_region" tool_tip="Está en la misma región"/>
 							<radar_list.columns label="" name="flags" tool_tip="Estado de la información de pago"/>
