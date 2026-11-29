@@ -1221,9 +1221,13 @@ bool FSRadar::tracksTippers() const
     return sTrackTippers;
 }
 
-bool FSRadar::isHighlighted(const LLUUID& avatar_id) const
+S32 FSRadar::listGroup(const LLUUID& avatar_id) const
 {
-    return highlightsArrival(avatar_id) || (tracksTippers() && awaitsThanks(avatar_id));
+    if (tracksTippers() && awaitsThanks(avatar_id))
+    {
+        return 1;
+    }
+    return highlightsArrival(avatar_id) ? 0 : 2;
 }
 
 LLUUID FSRadar::findNamed(const std::string& name, std::string* complete_name) const

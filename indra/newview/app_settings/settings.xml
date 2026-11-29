@@ -24892,7 +24892,7 @@ Change of this parameter will affect the layout of buttons in notification toast
     <key>FSRadarTrackTippers</key>
     <map>
       <key>Comment</key>
-      <string>Mark people a tip jar names as tippers on the nearby people list (T in the flags column): they are unticked and shown in green at the top of the list until you thank them in nearby chat. The patterns are set in the Greetings floater.</string>
+      <string>Mark people a tip jar names as tippers on the nearby people list (T in the flags column): they are unticked and shown in green near the top of the list, below arrivals waiting for a greeting, until you thank them in nearby chat. The patterns are set in the Greetings floater.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
