@@ -1055,6 +1055,39 @@
       <key>Value</key>
       <integer>0</integer>
     </map>
+  <key>FSFriendLogInNotice</key>
+    <map>
+      <key>Comment</key>
+      <string>Tell me when a friend logs in (FSFriendStatusNoticeWhere says where)</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
+  <key>FSFriendLogOutNotice</key>
+    <map>
+      <key>Comment</key>
+      <string>Tell me when a friend logs out (FSFriendStatusNoticeWhere says where)</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
+  <key>FSFriendStatusNoticeWhere</key>
+    <map>
+      <key>Comment</key>
+      <string>Where friends' log in and log out notices show: 0 = as toasts, 1 = in the console and nearby chat</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
   <key>FSFriendListSortOrder</key>
     <map>
       <key>Comment</key>

@@ -18,9 +18,12 @@
 		<text name="friends_logon_label">
 			Когда мои друзья заходят или выходят из сети:
 		</text>
-		<check_box label="Как всплывающее окно" width="170" name="friends_online_notify_checkbox"/>
-		<check_box name="OnlineOfflinetoNearbyChat" label="В консоль общего чата"/>
-		<check_box label="Только в общий чат" name="OnlineOfflinetoNearbyChatHistory"/>
+		<check_box label="Вход" name="FSFriendLogInNotice"/>
+		<check_box label="Выход" name="FSFriendLogOutNotice"/>
+		<radio_group name="FSFriendStatusNoticeWhere">
+			<radio_item label="Всплывающим окном" name="as_toasts"/>
+			<radio_item label="В консоли" name="in_console"/>
+		</radio_group>
 	</panel>
 	<panel label="Объекты и скрипты" name="tab-objects">
 		<check_box label="Мигание значка приложения при получении диалога скриптов, когда [APP_NAME] свернут" name="FSFlashOnScriptDialog"/>

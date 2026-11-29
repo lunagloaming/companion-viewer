@@ -18,9 +18,12 @@
 		<text name="friends_logon_label">
 			Powiadom, gdy znajomi się logują/wylogowywują:
 		</text>
-		<check_box label="W tostach" name="friends_online_notify_checkbox"/>
-		<check_box name="OnlineOfflinetoNearbyChat" label="W czacie w pobliżu i konsoli"/>
-		<check_box label="Tylko w czacie w pobliżu" name="OnlineOfflinetoNearbyChatHistory"/>
+		<check_box label="Logowanie" name="FSFriendLogInNotice"/>
+		<check_box label="Wylogowanie" name="FSFriendLogOutNotice"/>
+		<radio_group name="FSFriendStatusNoticeWhere">
+			<radio_item label="W tostach" name="as_toasts"/>
+			<radio_item label="W konsoli" name="in_console"/>
+		</radio_group>
 	</panel>
 	<panel label="Obiekty i skrypty" name="tab-objects">
 		<check_box label="Mrugaj ikoną aplikacji, gdy otwiera się okno dialogowe skryptu, a [APP_NAME] jest w tle" name="FSFlashOnScriptDialog"/>

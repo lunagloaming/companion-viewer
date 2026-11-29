@@ -788,6 +788,17 @@ public:
         // and it's easier to store text directly than trying to get
         // it from a lltextsegment or chat's mEditor
         mText = chat.mText;
+
+        // A friend's "is online." goes in the header after the name, without its full stop
+        mHeaderStatus = args["header_status"].asString();
+        while (!mHeaderStatus.empty() && (mHeaderStatus.back() == '.' || mHeaderStatus.back() == ' '))
+        {
+            mHeaderStatus.pop_back();
+        }
+        if (mHeaderStatus.ends_with("\xE3\x80\x82")) // 。
+        {
+            mHeaderStatus.resize(mHeaderStatus.size() - 3);
+        }
         mTime = chat.mTime;
 
         //*TODO overly defensive thing, source type should be maintained out there
@@ -880,6 +891,7 @@ public:
                 // If the agent's chat was subject to @shownames=n we should display their anonimized name
                 mFrom = chat.mFromName;
                 mUserNameTextBox->setValue(mFrom);
+                appendHeaderStatus();
                 mUserNameTextBox->setToolTip(mFrom);
                 setToolTip(mFrom);
                 updateMinUserNameWidth();
@@ -1239,6 +1251,21 @@ private:
         }
     }
 
+    void appendHeaderStatus()
+    {
+        if (mHeaderStatus.empty())
+        {
+            return;
+        }
+        LLStyle::Params style_params_status;
+        LLUIColor status_color = LLUIColorTable::instance().getColor("ChatHistoryTextColor");
+        style_params_status.color(status_color);
+        style_params_status.readonly_color(status_color);
+        style_params_status.font.name("SansSerifSmall");
+        style_params_status.font.style(mNameStyleParams.font.style);
+        mUserNameTextBox->appendText(" " + mHeaderStatus, false, style_params_status);
+    }
+
     void onAvatarNameCache(const LLUUID& agent_id, const LLAvatarName& av_name)
     {
         mAvatarNameCacheConnection.disconnect();
@@ -1246,6 +1273,7 @@ private:
         mFrom = av_name.getDisplayName();
 
         mUserNameTextBox->setValue( LLSD(mFrom) );
+        appendHeaderStatus();
         mUserNameTextBox->setToolTip( av_name.getUserName() );
 
         if (gSavedSettings.getBOOL("NameTagShowUsernames") &&
@@ -1272,6 +1300,7 @@ protected:
     LLUICtrl*           mInfoCtrl;
 
     LLUUID              mAvatarID;
+    std::string         mHeaderStatus;  // "is online", shown after the name
     LLSD                mObjectData;
     EChatSourceType     mSourceType;
     EChatType           mType; // FS:LO FIRE-1439 - Clickable avatar names on local chat radar crossing reports
@@ -1664,6 +1693,9 @@ void FSChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
 
     bool prependNewLineState = getText().size() != 0;
 
+    // With V2 headers, a friend's log in or log out line is only a header: "Name is online - username   time"
+    const bool status_in_header = !use_plain_text_chat_history && !teleport_separator && !args["header_status"].asString().empty();
+
     // compact mode: show a timestamp and name
     if (use_plain_text_chat_history)
     {
@@ -1812,7 +1844,8 @@ void FSChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
             && mLastFromID == chat.mFromID
             && mLastMessageTime.notNull()
             && (new_message_time.secondsSinceEpoch() - mLastMessageTime.secondsSinceEpoch()) < 60.0
-            && mIsLastMessageFromLog == message_from_log)  //distinguish between current and previous chat session's histories
+            && mIsLastMessageFromLog == message_from_log  //distinguish between current and previous chat session's histories
+            && !status_in_header)  //a status line always has its own header
         {
             view = getSeparator();
             p.top_pad = mTopSeparatorPad;
@@ -1864,6 +1897,10 @@ void FSChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
             {
                 widget_associated_text += chat.mFromName + delimiter;
             }
+            if (status_in_header)
+            {
+                widget_associated_text += chat.mText;
+            }
         }
 
         appendWidget(p, widget_associated_text, false); // <FS:Zi> FIRE-8600: TAB out of chat history
@@ -1871,6 +1908,11 @@ void FSChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
         mLastFromName = chat.mFromName;
         mLastFromID = chat.mFromID;
         mLastMessageTime = new_message_time;
+        if (status_in_header)
+        {
+            // what the same person says next gets a header of its own, not this one's
+            mLastMessageTime = LLDate();
+        }
         mIsLastMessageFromLog = message_from_log;
     }
 
@@ -1925,7 +1967,7 @@ void FSChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
     }
 
     // usual messages showing
-    else if (!teleport_separator)
+    else if (!teleport_separator && !status_in_header)
     {
         std::string message = irc_me ? chat.mText.substr(3) : chat.mText;
 

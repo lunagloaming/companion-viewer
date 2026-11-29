@@ -21,8 +21,6 @@
 		<text name="label_online">
 			Уведомления статуса:
 		</text>
-		<check_box label="Сообщать о входе в сеть для ВСЕХ друзей в тоастах" name="ChatOnlineNotification" />
-		<check_box label="Сообщать о входе в сеть для ВСЕХ друзей в чате" name="OnlineOfflinetoNearbyChat" />
 		<check_box label="Сообщать о входе в сеть для данного набора в тоастах" name="FSContactSetsNotificationToast" />
 		<check_box label="Сообщать о входе в сеть для данного набора в чате" name="FSContactSetsNotificationNearbyChat" />
 		<text name="label_colors">
