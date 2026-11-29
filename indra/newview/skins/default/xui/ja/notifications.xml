@@ -5887,9 +5887,7 @@ https://wiki.firestormviewer.org/antivirus_whitelisting
 	<notification name="ViewerProcessRunningAsAdmin">
 現在、ビューアプロセスの一部または全部が管理者権限で実行されています。これは、ビューア内でメディアやウェブページが正常に動作しないなど、様々な問題を引き起こすことが知られています。
 
-すべてのビューアプロセスが管理者権限で実行されていないことを確認してください。詳細については、こちらをご覧ください：
-
-https://wiki.firestormviewer.org/fs_media#one_or_more_viewer_processes_are_currently_running_as_administrator_error_message
+すべてのビューアプロセスが管理者権限で実行されていないことを確認してください。
 		<usetemplate ignoretext="管理者権限でビューアを起動したときに警告を出す" yestext="ＯＫ" name="okignore" />
 	</notification>
 	<!-- </FS:TJ> -->
