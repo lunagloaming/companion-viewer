@@ -1204,7 +1204,11 @@ void LLFavoritesBarCtrl::updateButtons(bool force_update)
             //mMoreTextBox->setRect(rect);
             //mMoreTextBox->setVisible(true);
             LLRect rect(mMoreCtrl->getRect());
-            rect.translate(getRect().mRight - rect.mRight - buttonHGap, 0);
+            // <FS:Luna Witch> [CVBUG] getRect() is in the parent's coordinates and the chevron is placed in ours:
+            // the right edge is our width. Window edge docking moves our left edge, so mRight is no longer the same.
+            //rect.translate(getRect().mRight - rect.mRight - buttonHGap, 0);
+            rect.translate(getRect().getWidth() - rect.mRight - buttonHGap, 0);
+            // </FS:Luna Witch>
 
             addChild(mMoreCtrl);
             mMoreCtrl->setRect(rect);
@@ -1248,7 +1252,11 @@ LLButton* LLFavoritesBarCtrl::createButton(const LLPointer<LLViewerInventoryItem
     // do we have a place for next button + double buttonHGap + mMoreTextBox ?
     // <FS:Ansariel> Allow V3 and FS style favorites bar
     //if(curr_x + width + 2*button_x_delta +  mMoreTextBox->getRect().getWidth() > getRect().mRight )
-    if(curr_x + width + 2*button_x_delta +  mMoreCtrl->getRect().getWidth() > getRect().mRight )
+    // <FS:Luna Witch> [CVBUG] curr_x is in our coordinates, getRect() in the parent's: compare with our width.
+    // Window edge docking moves our left edge, and the buttons then ran past the bar's right edge.
+    //if(curr_x + width + 2*button_x_delta +  mMoreCtrl->getRect().getWidth() > getRect().mRight )
+    if(curr_x + width + 2*button_x_delta +  mMoreCtrl->getRect().getWidth() > getRect().getWidth() )
+    // </FS:Luna Witch>
     // </FS:Ansariel>
     {
         return NULL;
