@@ -2413,9 +2413,11 @@ bool LLWindowMacOSX::getInputDevices(U32 device_type_filter,
     io_iterator_t io_iter = 0;
 
     // create an IO object iterator
-    // <FS:Luna Witch> kIOMasterPortDefault is deprecated since macOS 12
+    // <FS:Luna Witch> kIOMasterPortDefault is deprecated since macOS 12, and kIOMainPortDefault only exists from
+    // macOS 12 on (an error when building for macOS 11). IOKitLib.h: the default port is NULL, kIOMainPortDefault
+    // is a synonym for it, so MACH_PORT_NULL works the same on every version.
     //result = IOServiceGetMatchingServices( kIOMasterPortDefault, device_dict_ref, &io_iter );
-    result = IOServiceGetMatchingServices( kIOMainPortDefault, device_dict_ref, &io_iter );
+    result = IOServiceGetMatchingServices( MACH_PORT_NULL, device_dict_ref, &io_iter );
     // </FS:Luna Witch>
     if ( kIOReturnSuccess != result )
     {

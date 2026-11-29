@@ -425,10 +425,12 @@ std::string LLAppViewerMacOSX::generateSerialNumber()
 
     // JC: Sample code from http://developer.apple.com/technotes/tn/tn1103.html
     CFStringRef serialNumber = NULL;
-    // <FS:Luna Witch> kIOMasterPortDefault is deprecated since macOS 12
+    // <FS:Luna Witch> kIOMasterPortDefault is deprecated since macOS 12, and kIOMainPortDefault only exists from
+    // macOS 12 on (an error when building for macOS 11). IOKitLib.h: the default port is NULL, kIOMainPortDefault
+    // is a synonym for it, so MACH_PORT_NULL works the same on every version.
     //io_service_t    platformExpert = IOServiceGetMatchingService(kIOMasterPortDefault,
     //                                                             IOServiceMatching("IOPlatformExpertDevice"));
-    io_service_t    platformExpert = IOServiceGetMatchingService(kIOMainPortDefault,
+    io_service_t    platformExpert = IOServiceGetMatchingService(MACH_PORT_NULL,
                                                                  IOServiceMatching("IOPlatformExpertDevice"));
     // </FS:Luna Witch>
     if (platformExpert)
