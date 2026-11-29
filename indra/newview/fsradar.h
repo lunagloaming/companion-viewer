@@ -102,15 +102,18 @@ public:
 
     // Tips (FSRadarTrackTippers): someone a tip jar names (FSGreetingTipPatterns), or
     // marked by hand, is a tipper, shown with a T in the flags column, for as long as
-    // greeted marks are kept. A new tip unticks them and shows them in green at the
-    // top of the list until they are thanked in nearby chat (FSGreetingThanksPatterns).
+    // greeted marks are kept. A new tip unticks them and shows them in green near the
+    // top of the list, below arrivals waiting for a greeting, until they are thanked in
+    // nearby chat (FSGreetingThanksPatterns).
     bool isTipper(const LLUUID& avatar_id) const { return mTippers.contains(avatar_id); }
     bool awaitsThanks(const LLUUID& avatar_id) const { return mAwaitingThanks.contains(avatar_id); }
     void setTipper(const LLUUID& avatar_id, bool tipper);
     // Chat or an IM from an object: a tip jar may be announcing a tip
     void onObjectMessage(std::string_view text, std::string_view object_name);
-    // Shown in their own colour at the top of the list: arrivals waiting for a greeting, tippers waiting for thanks
-    bool isHighlighted(const LLUUID& avatar_id) const;
+    // Where the list puts someone, whatever column it is sorted by: 0 for arrivals waiting
+    // for a greeting (cyan), 1 for tippers waiting for thanks (green, even if they also
+    // wait for a greeting, as their colour says), 2 for everyone else
+    S32 listGroup(const LLUUID& avatar_id) const;
 
     // internals
     class Updater
@@ -200,6 +203,12 @@ private:
     bool                    mGreetingStateLoaded{ false };
     bool                    mGreetingStateDirty{ false };
     time_t                  mGreetingStateSaved{ 0 };
+    // From the saved state: who was on the list and who was within chat range when it was
+    // saved, to tell them apart from people who came while we were logged out
+    LLUUID                  mSavedRegion;
+    std::unordered_map<LLUUID, time_t> mSavedFirstSeen;
+    std::unordered_set<LLUUID> mSavedInChatRange;
+    bool                    mReturning{ false };    // back in the saved region after logging in again
     LLSD                    mAvatarStats;
 
     radar_update_callback_t mUpdateSignal;

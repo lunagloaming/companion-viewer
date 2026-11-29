@@ -23,4 +23,8 @@
 	<menu_item_check label="Reportar alertas de entrada a los scripts" name="RadarEnterChannelAlert"/>
 	<menu_item_check label="Reportar alertas de salida a los scripts" name="RadarLeaveChannelAlert"/>
 	<menu_item_call name="show_blocked_list" label="Mostrar residentes y objetos bloqueados"/>
+	<menu_item_check label="Resaltar a quienes lleguen después de mí" name="radarHighlightArrivals"/>
+	<menu_item_check label="Marcar a quienes doy la bienvenida en el chat" name="radarTickWelcomed"/>
+	<menu_item_check label="Seguir a quienes han dado propina" name="radarTrackTippers"/>
+	<menu_item_call label="Saludos..." name="radarGreetings"/>
 </toggleable_menu>

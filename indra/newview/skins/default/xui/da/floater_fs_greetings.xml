@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_greetings" title="Hilsner">
+	<string name="bad_patterns">Disse mønstre er ikke gyldige regulære udtryk og springes over:
+[ERRORS]</string>
+	<string name="not_a_welcome">Ikke en velkomst.</string>
+	<string name="welcome_no_names">En velkomst, men ingen navne at lede efter.</string>
+	<string name="welcome_names">En velkomst. Ord der ledes efter i navnene på folk i nærheden: [NAMES]</string>
+	<string name="not_a_tip">Ikke drikkepenge.</string>
+	<string name="tip_from">Drikkepenge fra "[NAME]". Det tæller, hvis præcis én person i nærheden har det navn.</string>
+	<string name="not_thanks">Ikke en tak.</string>
+	<string name="thanks_no_names">En tak, men ingen navne at lede efter.</string>
+	<string name="thanks_names">En tak. Ord der ledes efter i navnene på givere, der venter på en tak: [NAMES]</string>
+	<tab_container name="greetings_tabs">
+		<panel label="Velkomst" name="welcome_panel">
+			<text name="welcome_help">En linje, du siger i chat i nærheden, er en velkomst, når et af disse mønstre passer på den. Personer i nærheden, der nævnes i resten af linjen, krydses af som hilst på. Ét regulært udtryk pr. linje; der skelnes ikke mellem store og små bogstaver.</text>
+			<text name="not_welcome_help">Aldrig en velkomst: dele af en linje, som disse mønstre passer på, fjernes først, f.eks. "you're welcome".</text>
+			<text name="welcome_test_label">Prøv en linje:</text>
+		</panel>
+		<panel label="Drikkepenge" name="tip_panel">
+			<text name="tip_help">En drikkepengekrukkes chat eller IM er drikkepenge, når et af disse mønstre passer på den. Den første indfangningsgruppe, i parentes, er giverens fulde navn: et visningsnavn, Fornavn Efternavn eller et brugernavn. Giveren markeres med et T, krydset fjernes, og personen vises med grønt, indtil du har sagt tak. Ét regulært udtryk pr. linje; der skelnes ikke mellem store og små bogstaver.</text>
+			<text name="tip_test_label">Prøv en linje:</text>
+		</panel>
+		<panel label="Tak" name="thanks_panel">
+			<text name="thanks_help">En linje, du siger i chat i nærheden, er en tak, når et af disse mønstre passer på den. Givere, der venter på en tak og nævnes i resten af linjen, markeres som takket og krydses igen af som hilst på. Ét regulært udtryk pr. linje; der skelnes ikke mellem store og små bogstaver.</text>
+			<text name="thanks_test_label">Prøv en linje:</text>
+		</panel>
+	</tab_container>
+</floater>

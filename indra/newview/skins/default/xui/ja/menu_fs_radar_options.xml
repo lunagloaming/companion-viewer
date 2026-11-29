@@ -10,6 +10,7 @@
 		<menu_item_check label="ユーザー名（表示名）" name="radarFmtUNDN"/>
 	</context_menu>
 	<context_menu label="表示する項目" name="visible_columns">
+		<menu_item_check label="挨拶済み" name="greeted"/>
 		<menu_item_check label="ボイス" name="voice_level"/>
 		<menu_item_check label="同一リージョン" name="in_region"/>
 		<menu_item_check label="入力状況" name="typing_status"/>
@@ -37,4 +38,8 @@
 	<menu_item_check label="去っていった通知をスクリプトに表示" name="RadarLeaveChannelAlert"/>
 	<menu_item_check label="ＬＳＬクライアントブリッジでレーダーを強化" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call name="show_blocked_list" label="ブロックした人物とオブジェクトを表示"/>
+	<menu_item_check label="自分より後に来た人を強調表示" name="radarHighlightArrivals"/>
+	<menu_item_check label="チャットで歓迎した人にチェックを入れる" name="radarTickWelcomed"/>
+	<menu_item_check label="チップをくれた人を記録する" name="radarTrackTippers"/>
+	<menu_item_call label="挨拶..." name="radarGreetings"/>
 </toggleable_menu>

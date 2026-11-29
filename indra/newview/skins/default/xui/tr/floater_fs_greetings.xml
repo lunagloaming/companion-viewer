@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_greetings" title="Selamlar">
+	<string name="bad_patterns">Bu kalıplar geçerli düzenli ifadeler değil ve atlanıyor:
+[ERRORS]</string>
+	<string name="not_a_welcome">Bir karşılama değil.</string>
+	<string name="welcome_no_names">Bir karşılama, ama aranacak isim yok.</string>
+	<string name="welcome_names">Bir karşılama. Yakındaki kişilerin adlarında aranan kelimeler: [NAMES]</string>
+	<string name="not_a_tip">Bahşiş değil.</string>
+	<string name="tip_from">"[NAME]" adlı kişiden bahşiş. Yakında bu ada sahip tam olarak bir kişi varsa sayılır.</string>
+	<string name="not_thanks">Teşekkür değil.</string>
+	<string name="thanks_no_names">Bir teşekkür, ama aranacak isim yok.</string>
+	<string name="thanks_names">Bir teşekkür. Teşekkür bekleyen bahşiş verenlerin adlarında aranan kelimeler: [NAMES]</string>
+	<tab_container name="greetings_tabs">
+		<panel label="Karşılama" name="welcome_panel">
+			<text name="welcome_help">Yakındaki sohbette söylediğiniz bir satır, bu kalıplardan biriyle eşleştiğinde karşılama sayılır. Satırın geri kalanında adı geçen yakındaki kişiler selamlandı olarak işaretlenir. Satır başına bir düzenli ifade; büyük/küçük harf yok sayılır.</text>
+			<text name="not_welcome_help">Asla karşılama değil: bir satırın bu kalıplarla eşleşen kısımları önce çıkarılır, örneğin "you're welcome".</text>
+			<text name="welcome_test_label">Bir satır deneyin:</text>
+		</panel>
+		<panel label="Bahşişler" name="tip_panel">
+			<text name="tip_help">Bir bahşiş kavanozunun sohbet mesajı veya anlık iletisi bu kalıplardan biriyle eşleştiğinde bahşiş sayılır. Parantez içindeki ilk yakalama grubu, bahşiş verenin tam adıdır: görünen ad, Ad Soyad veya kullanıcı adı. Bahşiş veren T ile işaretlenir, işareti kaldırılır ve siz teşekkür edene kadar yeşil gösterilir. Satır başına bir düzenli ifade; büyük/küçük harf yok sayılır.</text>
+			<text name="tip_test_label">Bir satır deneyin:</text>
+		</panel>
+		<panel label="Teşekkürler" name="thanks_panel">
+			<text name="thanks_help">Yakındaki sohbette söylediğiniz bir satır, bu kalıplardan biriyle eşleştiğinde teşekkür sayılır. Satırın geri kalanında adı geçen ve teşekkür bekleyen bahşiş verenler teşekkür edildi olarak, ayrıca yeniden selamlandı olarak işaretlenir. Satır başına bir düzenli ifade; büyük/küçük harf yok sayılır.</text>
+			<text name="thanks_test_label">Bir satır deneyin:</text>
+		</panel>
+	</tab_container>
+</floater>

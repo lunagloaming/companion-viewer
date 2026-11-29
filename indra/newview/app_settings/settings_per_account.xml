@@ -1586,7 +1586,14 @@
             <string>LLSD</string>
         <key>Value</key>
             <array>
-                <string>\b(you(’|')?re|your|ur|yer|you\s+are)\s+(very\s+|so\s+|most\s+|more\s+than\s+)?welcome\b</string>
+                <string>\byou['’]?re welcome\b</string>
+                <string>\byou are welcome\b</string>
+                <string>\byour welcome\b</string>
+                <string>\bur welcome\b</string>
+                <string>\byer welcome\b</string>
+                <string>\byou['’]?re (very|so|most|more than) welcome\b</string>
+                <string>\byou are (very|so|most|more than) welcome\b</string>
+                <string>\b(your|ur|yer) (very|so|most|more than) welcome\b</string>
             </array>
         </map>
      <key>FSGreetingTipPatterns</key>
@@ -1599,9 +1606,19 @@
             <string>LLSD</string>
         <key>Value</key>
             <array>
-                <string>^(?:thanks?(?:\s+you)?(?:\s+so\s+much)?[,!.]*\s+)?(.+?)\s+(?:has\s+)?(?:just\s+)?(?:tipped|donated)\b</string>
-                <string>\bthank(?:s|\s+you)(?:\s+so\s+much)?[,!.]*\s+(.+?)[,!.]*\s+for\s+(?:the|your)\s+(?:L\$\s*\d+\s+)?(?:tip|donation)\b</string>
-                <string>\b(?:tip|donation)\s+(?:of\s+)?(?:L\$\s*)?\d+\s+from\s+(.+?)[.!]*$</string>
+                <string>^You received a L\$ ?\d+ tip from (.+?)\s*\.?$</string>
+                <string>^(.+?) has just (tipped|donated)\b</string>
+                <string>^(.+?) has (tipped|donated)\b</string>
+                <string>^(.+?) just (tipped|donated)\b</string>
+                <string>^(.+?) (tipped|donated)\b</string>
+                <string>\bthank you so much,? (.+?),? for (the|your) (L\$ ?\d+ )?(tip|donation)\b</string>
+                <string>\bthanks so much,? (.+?),? for (the|your) (L\$ ?\d+ )?(tip|donation)\b</string>
+                <string>\bthank you,? (.+?),? for (the|your) (L\$ ?\d+ )?(tip|donation)\b</string>
+                <string>\bthanks,? (.+?),? for (the|your) (L\$ ?\d+ )?(tip|donation)\b</string>
+                <string>\btip of L\$ ?\d+ from (.+?)[.!]*$</string>
+                <string>\btip of \d+ from (.+?)[.!]*$</string>
+                <string>\bdonation of L\$ ?\d+ from (.+?)[.!]*$</string>
+                <string>\bdonation of \d+ from (.+?)[.!]*$</string>
             </array>
         </map>
      <key>FSGreetingThanksPatterns</key>
@@ -1614,7 +1631,14 @@
             <string>LLSD</string>
         <key>Value</key>
             <array>
-                <string>\b(thanks|thank\s+you|thank\s+u|thx|thnx|ty|tyvm|tysm)\b</string>
+                <string>\bthanks\b</string>
+                <string>\bthank +you\b</string>
+                <string>\bthank +u\b</string>
+                <string>\bthx\b</string>
+                <string>\bthnx\b</string>
+                <string>\bty\b</string>
+                <string>\btyvm\b</string>
+                <string>\btysm\b</string>
             </array>
         </map>
     </map>

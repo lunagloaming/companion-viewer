@@ -6078,4 +6078,6 @@ https://wiki.firestormviewer.org/fs_media#one_or_more_viewer_processes_are_curre
 資料夾名稱不能包含 / 或 \。
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
+	<notification name="GlobalAccountantMissing">Global Accountant 應用程式隨 Companion Viewer 提供，但在此安裝中找不到。請重新安裝瀏覽器，或在除錯設定 FSGlobalAccountantPath 中指定 Global Accountant 的位置。<usetemplate name="okbutton" yestext="確定"/></notification>
+	<notification name="GlobalAccountantFailed">無法啟動 Global Accountant（[PATH]）。<usetemplate name="okbutton" yestext="確定"/></notification>
 </notifications>

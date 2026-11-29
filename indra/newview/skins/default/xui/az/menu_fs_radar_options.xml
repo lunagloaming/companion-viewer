@@ -10,6 +10,7 @@
 		<menu_item_check label="İstifadəçi adı (Göstərilən ad)" name="radarFmtUNDN"/>
 	</context_menu>
 	<context_menu label="Göstərilən sütunlar" name="visible_columns">
+		<menu_item_check label="Salamlanıb" name="greeted"/>
 		<menu_item_check label="Səs" name="voice_level"/>
 		<menu_item_check label="Bu regionda" name="in_region"/>
 		<menu_item_check label="Yazı yazanın göstəricisi" name="typing_status"/>
@@ -37,4 +38,8 @@
 	<menu_item_check label="Skriptlər çıxanda xəbər ver" name="RadarLeaveChannelAlert"/>
 	<menu_item_check label="LSL körpüsü ilə radarın gücləndirməsi" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Bloklanmış istifadəçiləri və obyektləri göstər" name="show_blocked_list"/>
+	<menu_item_check label="Məndən sonra gələnləri vurğula" name="radarHighlightArrivals"/>
+	<menu_item_check label="Söhbətdə salamladığım adamları işarələ" name="radarTickWelcomed"/>
+	<menu_item_check label="Bəxşiş verənləri izlə" name="radarTrackTippers"/>
+	<menu_item_call label="Salamlar..." name="radarGreetings"/>
 </toggleable_menu>

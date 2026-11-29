@@ -40,4 +40,5 @@
 		<menu_item_check label="Не Отображать" name="av_render_never"/>
 		<menu_item_check label="Отображать Полностью" name="av_render_always"/>
 	</menu>
+	<menu_item_call label="Отметить как давшего чаевые" name="mark_tipper"/>
 </context_menu>
