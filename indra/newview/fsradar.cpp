@@ -1045,6 +1045,11 @@ void FSRadar::setGreeted(const LLUUID& avatar_id, bool greeted, bool by_hand)
     if (by_hand)
     {
         logGreetingAbout(greeted ? "ticked by hand" : "unticked by hand", avatar_id);
+        // Ticking a tipper waiting for thanks means they were thanked (in a way the thanks patterns missed)
+        if (greeted && mAwaitingThanks.erase(avatar_id) > 0)
+        {
+            logGreetingAbout("thanked, ticked by hand", avatar_id);
+        }
     }
     greetingStateChanged();
     refreshSoon();
