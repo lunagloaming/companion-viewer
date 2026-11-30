@@ -1017,7 +1017,7 @@ bool FSFloaterIM::postBuild()
     mInputEditor->setTextExpandedCallback(boost::bind(&FSFloaterIM::reshapeChatLayoutPanel, this));
     mInputEditor->setCommitOnFocusLost(false);
     mInputEditor->setPassDelete(true);
-    mInputEditor->setFont(LLViewerChat::getChatFont());
+    mInputEditor->setFont(LLViewerChat::getChatTextFont());
     mInputEditor->enableSingleLineMode(gSavedSettings.getBOOL("FSUseSingleLineChatEntry"));
     mInputEditor->setCommitCallback(boost::bind(&FSFloaterIM::sendMsgFromInputEditor, this, CHAT_TYPE_NORMAL));
     // <FS:TJ> [FIRE-35804] Allow the IM floater to have separate transparency
@@ -1913,7 +1913,7 @@ void FSFloaterIM::updateChatHistoryStyle()
 
 void FSFloaterIM::handleChatHistoryStyleChanged(const LLSD& newvalue)
 {
-    LLFontGL* font = LLViewerChat::getChatFont();
+    LLFontGL* font = LLViewerChat::getChatTextFont();
     for (auto floater : LLFloaterReg::getFloaterList("fs_impanel"))
     {
         if (auto imfloater = dynamic_cast<FSFloaterIM*>(floater))

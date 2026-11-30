@@ -62,7 +62,7 @@ FSNearbyChatControl::FSNearbyChatControl(const FSNearbyChatControl::Params& p) :
     setCommitOnFocusLost(false);
     setPassDelete(true);
     mBGVisible = false;
-    setFont(LLViewerChat::getChatFont());
+    setFont(LLViewerChat::getChatTextFont());
     enableSingleLineMode(true);
 
     setShowChatMentionPicker(!RlvActions::isRlvEnabled() || RlvActions::canShowName(RlvActions::SNC_DEFAULT));
@@ -75,7 +75,7 @@ FSNearbyChatControl::FSNearbyChatControl(const FSNearbyChatControl::Params& p) :
             boost::bind(&FSNearbyChatControl::updateEmojiHelperSetting, this, _2));
 
     // Register for font change notifications
-    LLViewerChat::setFontChangedCallback(boost::bind(&FSNearbyChatControl::setFont, this, _1));
+    LLViewerChat::setFontChangedCallback([this](LLFontGL*) { setFont(LLViewerChat::getChatTextFont()); });
 }
 
 FSNearbyChatControl::~FSNearbyChatControl()

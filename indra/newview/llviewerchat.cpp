@@ -308,6 +308,14 @@ std::string LLViewerChat::getChatTextFontName()
     }
     return name;
 }
+
+//static
+LLFontGL* LLViewerChat::getChatTextFont()
+{
+    LLFontGL* chat_font = getChatFont();
+    LLFontGL* text_font = LLFontGL::getFont(LLFontDescriptor(getChatTextFontName(), LLFontGL::sizeFromFont(chat_font), LLFontGL::NORMAL));
+    return text_font ? text_font : chat_font;
+}
 // </FS:Luna Witch>
 
 //static

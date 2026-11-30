@@ -1552,6 +1552,7 @@ void settings_setup_listeners()
     // <FS:Luna Witch> The font of chat messages
     setting_setup_signal_listener(gSavedSettings, "FSChatTextFont", FSFloaterIM::handleChatHistoryStyleChanged);
     setting_setup_signal_listener(gSavedSettings, "FSChatTextFont", FSFloaterNearbyChat::handleChatHistoryStyleChanged);
+    setting_setup_signal_listener(gSavedSettings, "FSChatTextFont", LLViewerChat::signalChatFontChanged);
     // </FS:Luna Witch>
     // </FS:Ansariel> [FS communication UI]
 
