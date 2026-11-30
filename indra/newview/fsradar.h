@@ -104,7 +104,7 @@ public:
     // marked by hand, is a tipper, shown with a T in the flags column, for as long as
     // greeted marks are kept. A new tip unticks them and shows them in green near the
     // top of the list, below arrivals waiting for a greeting, until they are thanked in
-    // nearby chat (FSGreetingThanksPatterns).
+    // nearby chat (FSGreetingThanksPatterns) or Greeted is ticked for them by hand.
     bool isTipper(const LLUUID& avatar_id) const { return mTippers.contains(avatar_id); }
     bool awaitsThanks(const LLUUID& avatar_id) const { return mAwaitingThanks.contains(avatar_id); }
     void setTipper(const LLUUID& avatar_id, bool tipper);
