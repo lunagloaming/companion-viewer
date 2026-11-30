@@ -5305,4 +5305,10 @@ Ad təyinat saxlanmadan əvvəl yoxlanılacaq.
 	</notification>
 	<notification name="GlobalAccountantMissing">Global Accountant tətbiqi Companion Viewer ilə gəlir, lakin bu quraşdırmada tapılmadı. Proqramı yenidən quraşdırın və ya FSGlobalAccountantPath sazlama ayarında Global Accountant-ın yerini göstərin.<usetemplate name="okbutton" yestext="OK"/></notification>
 	<notification name="GlobalAccountantFailed">Global Accountant başladıla bilmədi ([PATH]).<usetemplate name="okbutton" yestext="OK"/></notification>
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		Companion Viewer-in daha yeni versiyası çıxıb.
+		<usetemplate ignoretext="Companion Viewer-in daha yeni versiyası çıxanda (GitHub yoxlamasını da dayandırır)" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>

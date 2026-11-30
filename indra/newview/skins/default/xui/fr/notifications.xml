@@ -5971,4 +5971,10 @@ Les noms de dossier ne doivent pas contenir / ou \.
 	</notification>
 	<notification name="GlobalAccountantMissing">L'application Global Accountant est fournie avec Companion Viewer mais n'a pas été trouvée dans cette installation. Réinstallez le viewer, ou indiquez l'emplacement de Global Accountant dans le paramètre de débogage FSGlobalAccountantPath.<usetemplate name="okbutton" yestext="OK"/></notification>
 	<notification name="GlobalAccountantFailed">Impossible de lancer Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="OK"/></notification>
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		Une version plus récente de Companion Viewer est disponible.
+		<usetemplate ignoretext="Quand une version plus récente de Companion Viewer est disponible (arrête aussi la vérification auprès de GitHub)" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>

@@ -5020,4 +5020,10 @@ El nombre será verificado antes de guardar la asignación.
 
 	<notification name="GlobalAccountantMissing">La aplicación Global Accountant viene con Companion Viewer, pero no se encontró en esta instalación. Reinstala el visor o indica en la configuración de depuración FSGlobalAccountantPath dónde está Global Accountant.<usetemplate name="okbutton" yestext="Aceptar"/></notification>
 	<notification name="GlobalAccountantFailed">No se pudo iniciar Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="Aceptar"/></notification>
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		Hay una versión más reciente de Companion Viewer.
+		<usetemplate ignoretext="Cuando hay una versión más reciente de Companion Viewer (también deja de consultar GitHub)" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>

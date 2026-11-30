@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_new_release" title="新しいバージョン">
+	<string name="intro">Companion Viewer [NEW] が公開されました。このバージョン: [CURRENT]</string>
+	<text name="notes_label">
+変更点:
+	</text>
+	<check_box label="今後この通知を表示しない" name="dont_show"/>
+	<button label="ダウンロードページ" name="download"/>
+	<button label="閉じる" name="close"/>
+</floater>

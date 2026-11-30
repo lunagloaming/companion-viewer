@@ -5711,4 +5711,10 @@ URL: [AUDIOURL]
 
 	<notification name="GlobalAccountantMissing">Приложение Global Accountant входит в Companion Viewer, но в этой установке не найдено. Переустановите вьюер или укажите в отладочной настройке FSGlobalAccountantPath, где находится Global Accountant.<usetemplate name="okbutton" yestext="ОК"/></notification>
 	<notification name="GlobalAccountantFailed">Не удалось запустить Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="ОК"/></notification>
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		Вышла более новая версия Companion Viewer.
+		<usetemplate ignoretext="Когда вышла более новая версия Companion Viewer (также отключает проверку на GitHub)" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>

@@ -118,6 +118,7 @@ set(viewer_SOURCE_FILES
     fsconsoleutils.cpp
     fscontactsfriendsmenu.cpp
     fsdata.cpp
+    fsnewrelease.cpp # <FS:Luna Witch/>
     fsdroptarget.cpp
     fsexportperms.cpp
     fsfloateraddtocontactset.cpp
@@ -1006,6 +1007,7 @@ set(viewer_HEADER_FILES
     fsconsoleutils.h
     fscontactsfriendsmenu.h
     fsdata.h
+    fsnewrelease.h # <FS:Luna Witch/>
     fsdroptarget.h
     fsexportperms.h
     fsfloateraddtocontactset.h

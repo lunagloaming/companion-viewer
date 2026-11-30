@@ -306,6 +306,7 @@
 #include "fscommon.h"
 #include "fscorehttputil.h"
 #include "fsdata.h"
+#include "fsnewrelease.h" // <FS:Luna Witch/> New release notice
 #include "fsfavoritegroups.h" // <FS:PP> Group favorites / pinning
 #include "fsfloatercontacts.h"
 #include "fsfloaterimcontainer.h"
@@ -1380,6 +1381,7 @@ bool idle_startup()
             init_menus();
         }
         show_release_notes_if_required();
+        FSNewRelease::checkAtStartup(); // <FS:Luna Witch/> Tell when a newer Companion Viewer is out (once a session)
 
         OmnifilterEngine::getInstance()->init();    // <FS:Zi> Omnifilter support
 
