@@ -119,6 +119,35 @@ Release builds are derived from Firestorm release `Firestorm_Release_7.2.5.81788
 - [Linux](doc/building_linux.md)
 - [Global Accountant](https://github.com/lunagloaming/companion-viewer/blob/CVRELEASE/tools/slmoney/README.md), the money log app (Node.js and Electron)
 
+### Recommended Linux build environment
+
+Companion Viewer is built on **Ubuntu 24.04 with GCC 14** from the [toolchain test PPA](https://launchpad.net/~ubuntu-toolchain-r/+archive/ubuntu/test), as Firestorm's own Linux builds are and as our published builds are. This replaces the Ubuntu 22.04 and GCC 11 described in Firestorm's Linux guide; the rest of that guide still applies.
+
+On another distribution, build inside an Ubuntu 24.04 chroot rather than with the system's own compiler and libraries. Newer ones build a viewer that may not run elsewhere, or fail to build at all. A chroot needs no root and no virtual machine:
+
+1. Download the newest `ubuntu-base-24.04.x-base-amd64.tar.gz` from [Ubuntu's base images](https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/) and check it against the `SHA256SUMS` there.
+2. Give your user a subordinate id range in `/etc/subuid` and `/etc/subgid` (most distributions do this when the user is created), then extract the tarball inside a user namespace, so its files belong to that range: `unshare --map-auto --map-root-user tar -xpf ubuntu-base-*.tar.gz -C rootfs --exclude='dev/*'`.
+3. Enter it with `unshare --map-auto --map-root-user --mount --pid --fork`, then mount `proc`, bind `/sys` and `/dev`, put a tmpfs on `/tmp` and `/dev/shm`, copy in `/etc/resolv.conf`, bind-mount your source folder at the same path inside, and `chroot` into it. Root inside is your own user outside.
+4. Inside, install the packages (apt needs `-o APT::Sandbox::User=root`, since its `_apt` user isn't mapped):
+   - `software-properties-common`, then `add-apt-repository ppa:ubuntu-toolchain-r/test`
+   - `build-essential gcc-14 g++-14 cmake ninja-build git python3-venv pkg-config`
+   - `libgl1-mesa-dev libglu1-mesa-dev mesa-common-dev libosmesa6-dev libpulse-dev libssl-dev libxinerama-dev libxrandr-dev libxcursor-dev libxfixes-dev libxft-dev libfontconfig-dev libfreetype6-dev libunwind-dev libpipewire-0.3-dev libdbus-1-dev libglib2.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libvlc-dev libwayland-dev`
+5. Install autobuild in a virtual environment: `python3 -m venv /opt/autobuild && /opt/autobuild/bin/pip install -r requirements.txt` (from the source folder).
+6. Clone [Firestorm's build variables](https://github.com/FirestormViewer/fs-build-variables), mount them inside too, and set `AUTOBUILD_VARIABLES_FILE` to their `variables` file. Set `CC=gcc-14` and `CXX=g++-14`.
+
+Then, in the source folder:
+
+```
+autobuild configure -A 64 -c ReleaseFS_open -- --ninja --jobs 8 -DLL_TESTS:BOOL=FALSE
+autobuild build -A 64 -c ReleaseFS_open --no-configure -- --ninja --jobs 8 -DLL_TESTS:BOOL=FALSE
+```
+
+- **Jobs:** allow about 2 GB of memory per job; a full build needs about 64 GB of disk.
+- **For your own use:** add `--no-package` to both commands to skip the tarball and stripping. The viewer is then in `build-linux-x86_64/newview/packaged/`; copy that folder elsewhere before running it, since the next build replaces it.
+- **Configure flake:** on a fresh build folder, configure sometimes fails with `Could not find COLLADADOM_LIBRARY` or `NDOF_LIBRARY`. Run it again.
+- **Sound:** OpenAL. Companion Viewer is not built with FMOD.
+- **Global Accountant:** to bundle it, run `npm ci && npm run bundle:linux` in `tools/slmoney` before building. The chroot above has no Node.js, so run this outside it. Without it the viewer builds as usual, without the app.
+
 ## Community respect
 
 This project is guided by the [TPV Policy](https://secondlife.com/corporate/third-party-viewers) and the [Second Life Code of Conduct](https://github.com/secondlife/viewer?tab=coc-ov-file).
