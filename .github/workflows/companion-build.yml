@@ -17,6 +17,7 @@
 #   - the same with -f tag=<existing tag> to build and publish that tag again.
 # Add -f publish=false (or untick "Publish" on the Run workflow form) to only build: no tag is
 # pushed and nothing is published; the packages are kept as the run's artifacts for 7 days.
+# A build-only run can also build one platform (-f platforms=linux, macos or windows).
 #
 # The builds are ReleaseFS_open (OpenSim support, no Havok, no KDU), sound through OpenAL
 # (no FMOD), not code-signed. Global Accountant (tools/slmoney) is built first so each
@@ -44,6 +45,11 @@ on:
         description: Publish a release (untick to only build; no tag is pushed and nothing is published)
         type: boolean
         default: true
+      platforms:
+        description: Platforms to build (one platform only with Publish unticked)
+        type: choice
+        options: [all, linux, macos, windows]
+        default: all
 
 permissions:
   contents: write
@@ -73,6 +79,7 @@ jobs:
       file_label: ${{ steps.plan.outputs.file_label }}
       app_name: ${{ steps.plan.outputs.app_name }}
       publish: ${{ steps.plan.outputs.publish }}
+      platforms: ${{ steps.plan.outputs.platforms }}
     steps:
       - name: Check out what to build
         uses: actions/checkout@v7
@@ -90,11 +97,17 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
           # Empty for a pushed tag, which always publishes
           INPUT_PUBLISH: ${{ inputs.publish }}
+          # Empty for a pushed tag, which builds every platform
+          INPUT_PLATFORMS: ${{ inputs.platforms }}
         run: |
           set -euo pipefail
           fail() { echo "::error::$*"; exit 1; }
           publish=true
           if [ "$INPUT_PUBLISH" = false ]; then publish=false; fi
+          platforms="${INPUT_PLATFORMS:-all}"
+          if [ "$platforms" != all ] && [ "$publish" = true ]; then
+            fail "Only a build-only run (publish=false) can build one platform; a published build needs all three"
+          fi
           if [ "$EVENT" = push ]; then
             tag="$PUSHED_TAG"; mode=pushed
           elif [ -n "$INPUT_TAG" ]; then
@@ -143,6 +156,7 @@ jobs:
           {
             echo "skip=false"
             echo "publish=$publish"
+            echo "platforms=$platforms"
             echo "kind=$kind"
             echo "tag=$tag"
             echo "version=$version"
@@ -153,10 +167,11 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "### Building $tag ($commit)" >> "$GITHUB_STEP_SUMMARY"
           if [ "$publish" = false ]; then echo "Build only: no tag pushed, nothing published." >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ "$platforms" != all ]; then echo "Platforms: $platforms only." >> "$GITHUB_STEP_SUMMARY"; fi
 
   linux:
     needs: prepare
-    if: needs.prepare.outputs.skip != 'true'
+    if: needs.prepare.outputs.skip != 'true' && contains(fromJSON('["all", "linux"]'), needs.prepare.outputs.platforms)
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:
@@ -267,7 +282,7 @@ jobs:
 
   macos:
     needs: prepare
-    if: needs.prepare.outputs.skip != 'true'
+    if: needs.prepare.outputs.skip != 'true' && contains(fromJSON('["all", "macos"]'), needs.prepare.outputs.platforms)
     runs-on: macos-15
     timeout-minutes: 360
     env:
@@ -390,7 +405,7 @@ jobs:
 
   windows:
     needs: prepare
-    if: needs.prepare.outputs.skip != 'true'
+    if: needs.prepare.outputs.skip != 'true' && contains(fromJSON('["all", "windows"]'), needs.prepare.outputs.platforms)
     runs-on: windows-2022
     timeout-minutes: 360
     env:
