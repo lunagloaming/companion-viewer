@@ -6323,4 +6323,10 @@ Isso remove apenas a pasta e seus links de favoritos. Os itens originais do inve
 Nomes de pasta não podem conter / ou \.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		Há uma versão mais recente do Companion Viewer.
+		<usetemplate ignoretext="Quando houver uma versão mais recente do Companion Viewer (também para de consultar o GitHub)" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>

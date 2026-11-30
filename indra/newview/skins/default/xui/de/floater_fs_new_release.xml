@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_new_release" title="Neue Version">
+	<string name="intro">Companion Viewer [NEW] ist erschienen. Diese Version: [CURRENT].</string>
+	<text name="notes_label">
+Neuerungen:
+	</text>
+	<check_box label="Diesen Hinweis nicht mehr anzeigen" name="dont_show"/>
+	<button label="Download-Seite" name="download"/>
+	<button label="Schließen" name="close"/>
+</floater>

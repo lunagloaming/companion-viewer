@@ -1907,4 +1907,10 @@ The region '[REGION]' could not be found. Please check the name and try again.
   </notification>
 <!-- Firestorm Region Group Titles -->
 
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		En nyere version af Companion Viewer er udkommet.
+		<usetemplate ignoretext="Når en nyere version af Companion Viewer er udkommet (stopper også tjekket hos GitHub)" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_new_release" title="新版本">
+	<string name="intro">Companion Viewer [NEW] 已發佈。目前版本：[CURRENT]。</string>
+	<text name="notes_label">
+新內容：
+	</text>
+	<check_box label="不再顯示此通知" name="dont_show"/>
+	<button label="下載頁面" name="download"/>
+	<button label="關閉" name="close"/>
+</floater>

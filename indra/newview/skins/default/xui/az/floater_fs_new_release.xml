@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="fs_new_release" title="Yeni versiya">
+	<string name="intro">Companion Viewer [NEW] çıxıb. Bu versiya: [CURRENT].</string>
+	<text name="notes_label">
+Yeniliklər:
+	</text>
+	<check_box label="Bu bildirişi bir daha göstərmə" name="dont_show"/>
+	<button label="Yükləmə səhifəsi" name="download"/>
+	<button label="Bağla" name="close"/>
+</floater>

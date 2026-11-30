@@ -5726,4 +5726,10 @@ https://wiki.firestormviewer.org/antivirus_whitelisting
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		Вышла более новая версия Companion Viewer.
+		<usetemplate ignoretext="Когда вышла более новая версия Companion Viewer (также отключает проверку на GitHub)" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>

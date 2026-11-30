@@ -5315,4 +5315,10 @@ Ad təyinat saxlanmadan əvvəl yoxlanılacaq.
 		'[REGION]' bölgəsi tapılmadı. Zəhmət olmasa adı yoxlayın və yenidən cəhd edin.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		Companion Viewer-in daha yeni versiyası çıxıb.
+		<usetemplate ignoretext="Companion Viewer-in daha yeni versiyası çıxanda (GitHub yoxlamasını da dayandırır)" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>
