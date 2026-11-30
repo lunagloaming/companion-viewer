@@ -156,7 +156,7 @@ bool FSFloaterNearbyChat::postBuild()
     mInputEditor->setShowChatMentionPicker(!RlvActions::isRlvEnabled() || RlvActions::canShowName(RlvActions::SNC_DEFAULT));
     mRlvBehaviorCallbackConnection = gRlvHandler.setBehaviourToggleCallback(
         boost::bind(&FSFloaterNearbyChat::updateRlvRestrictions, this, _1));
-    mInputEditor->setFont(LLViewerChat::getChatFont());
+    mInputEditor->setFont(LLViewerChat::getChatTextFont());
     mInputEditor->setLabel(getString("chatbox_label"));
     mInputEditor->enableSingleLineMode(gSavedSettings.getBOOL("FSUseSingleLineChatEntry"));
     // <FS:TJ> [FIRE-35804] Allow the IM floater to have separate transparency
@@ -571,7 +571,7 @@ void FSFloaterNearbyChat::handleChatHistoryStyleChanged(const LLSD& newvalue)
     if (auto nearby_chat = LLFloaterReg::findTypedInstance<FSFloaterNearbyChat>("fs_nearby_chat", LLSD()))
     {
         nearby_chat->updateChatHistoryStyle();
-        nearby_chat->mInputEditor->setFont(LLViewerChat::getChatFont());
+        nearby_chat->mInputEditor->setFont(LLViewerChat::getChatTextFont());
 
         // Re-set the current text to make style update instant
         std::string text = nearby_chat->mInputEditor->getText();

@@ -44,6 +44,8 @@ public:
     static LLFontGL* getChatFont();
     // <FS:Luna Witch> The font family for the text of chat messages (FSChatTextFont), or the chat font's if it has none
     static std::string getChatTextFontName();
+    // <FS:Luna Witch> That font at the chat font's size, for the chat input boxes
+    static LLFontGL* getChatTextFont();
     static S32 getChatFontSize();
     static void formatChatMsg(const LLChat& chat, std::string& formated_msg);
     static std::string getSenderSLURL(const LLChat& chat, const LLSD& args);
