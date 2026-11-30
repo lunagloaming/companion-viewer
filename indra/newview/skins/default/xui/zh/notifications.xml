@@ -6067,4 +6067,10 @@ gzip級別6壓縮的測試結果，對[FILE]檔案大小[SIZE] KB：
 	</notification>
 	<notification name="GlobalAccountantMissing">Global Accountant 應用程式隨 Companion Viewer 提供，但在此安裝中找不到。請重新安裝瀏覽器，或在除錯設定 FSGlobalAccountantPath 中指定 Global Accountant 的位置。<usetemplate name="okbutton" yestext="確定"/></notification>
 	<notification name="GlobalAccountantFailed">無法啟動 Global Accountant（[PATH]）。<usetemplate name="okbutton" yestext="確定"/></notification>
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		有更新版本的 Companion Viewer 已發佈。
+		<usetemplate ignoretext="有更新版本的 Companion Viewer 發佈時（也會停止向 GitHub 查詢）" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>

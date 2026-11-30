@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater
+ name="fs_new_release"
+ title="New version"
+ can_resize="true"
+ height="400"
+ width="480"
+ min_width="360"
+ min_height="260"
+ layout="topleft"
+ single_instance="true">
+	<string name="intro">Companion Viewer [NEW] is out. This is [CURRENT].</string>
+	<text
+	 follows="left|top|right"
+	 layout="topleft"
+	 left="10"
+	 right="-10"
+	 top="8"
+	 height="20"
+	 wrap="true"
+	 font="SansSerifBold"
+	 name="intro" />
+	<text
+	 follows="left|top|right"
+	 layout="topleft"
+	 left="10"
+	 right="-10"
+	 top_pad="4"
+	 height="16"
+	 name="notes_label">
+What's new:
+	</text>
+	<text_editor
+	 follows="all"
+	 layout="topleft"
+	 left="10"
+	 right="-10"
+	 top_pad="2"
+	 bottom="-62"
+	 read_only="true"
+	 word_wrap="true"
+	 max_length="65536"
+	 name="notes" />
+	<check_box
+	 follows="left|bottom"
+	 layout="topleft"
+	 left="10"
+	 bottom="-34"
+	 height="16"
+	 width="300"
+	 label="Don't show this notice again"
+	 name="dont_show" />
+	<button
+	 follows="right|bottom"
+	 layout="topleft"
+	 right="-110"
+	 bottom="-8"
+	 height="23"
+	 width="120"
+	 label="Download page"
+	 name="download" />
+	<button
+	 follows="right|bottom"
+	 layout="topleft"
+	 right="-10"
+	 bottom="-8"
+	 height="23"
+	 width="90"
+	 label="Close"
+	 name="close" />
+</floater>

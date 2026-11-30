@@ -5949,4 +5949,10 @@ Companion Viewer、Phoenix Firestorm Viewer Project Inc.、またはそのチー
 
 	<notification name="GlobalAccountantMissing">Global Accountant アプリは Companion Viewer に付属していますが、このインストールには見つかりませんでした。ビューワを再インストールするか、デバッグ設定 FSGlobalAccountantPath に Global Accountant の場所を設定してください。<usetemplate name="okbutton" yestext="ＯＫ"/></notification>
 	<notification name="GlobalAccountantFailed">Global Accountant を起動できませんでした（[PATH]）。<usetemplate name="okbutton" yestext="ＯＫ"/></notification>
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		Companion Viewer の新しいバージョンが公開されました。
+		<usetemplate ignoretext="Companion Viewer の新しいバージョンが公開されたとき（GitHub への確認も停止します）" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>

@@ -6309,4 +6309,10 @@ Nomes de pasta não podem conter / ou \.
 	</notification>
 	<notification name="GlobalAccountantMissing">O aplicativo Global Accountant vem com o Companion Viewer, mas não foi encontrado nesta instalação. Reinstale o visualizador ou informe na configuração de debug FSGlobalAccountantPath onde o Global Accountant está.<usetemplate name="okbutton" yestext="OK"/></notification>
 	<notification name="GlobalAccountantFailed">Não foi possível iniciar o Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="OK"/></notification>
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="FSNewRelease">
+		Há uma versão mais recente do Companion Viewer.
+		<usetemplate ignoretext="Quando houver uma versão mais recente do Companion Viewer (também para de consultar o GitHub)" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>
