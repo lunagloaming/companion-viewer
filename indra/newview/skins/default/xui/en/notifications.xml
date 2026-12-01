@@ -15524,7 +15524,7 @@ Folder names cannot contain / or \.
    icon="alertmodal.tga"
    name="GlobalAccountantMissing"
    type="alertmodal">
-The Global Accountant app comes with Companion Viewer but wasn't found in this install. Reinstall the viewer, or set the debug setting FSGlobalAccountantPath to where Global Accountant is.
+The Global Accountant app is no longer where it was when the viewer started. Reinstall it, or set the debug setting FSGlobalAccountantPath to where Global Accountant is.
     <tag>fail</tag>
     <usetemplate
      name="okbutton"

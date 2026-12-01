@@ -45,8 +45,9 @@ namespace
         return value ? value : "";
     }
 
-    // The copy packaged with the viewer first (fs_bundle_slmoney in fs_viewer_manifest.py),
-    // then where its own installers put it, the user's own folder first.
+    // The copy that came with the viewer first (fs_bundle_slmoney in fs_viewer_manifest.py; on
+    // macOS the app beside the viewer's, from the same disk image), then where its own
+    // installers put it, the user's own folder first.
     // Builds before it was renamed (SL Money) are looked for last.
     std::vector<std::string> candidates()
     {
@@ -56,8 +57,17 @@ namespace
             return { custom };
         }
         const std::string sep = gDirUtilp->getDirDelimiter();
-        const std::string viewer = gDirUtilp->getAppRODataDir(); // the install folder; Contents/Resources on macOS
         std::vector<std::string> paths;
+#if LL_DARWIN
+        // The folder the viewer's app is in: up from <app>/Contents/MacOS
+        std::string viewer = gDirUtilp->getExecutableDir();
+        for (S32 i = 0; i < 3; ++i)
+        {
+            viewer = gDirUtilp->getDirName(viewer);
+        }
+#else
+        const std::string viewer = gDirUtilp->getAppRODataDir(); // the install folder
+#endif
 #if LL_WINDOWS
         paths.push_back(viewer + sep + "slmoney" + sep + "slmoney.exe");
         if (!env("LOCALAPPDATA").empty())
@@ -86,6 +96,19 @@ namespace
         paths.push_back("/opt/slmoney/slmoney");
 #endif
         return paths;
+    }
+
+    // The first candidate that is there, or an empty string
+    std::string find()
+    {
+        for (const std::string& path : candidates())
+        {
+            if (LLFile::isfile(path) || LLFile::isdir(path))
+            {
+                return path;
+            }
+        }
+        return std::string();
     }
 
     LLProcess::Params launch_params(const std::string& path)
@@ -122,20 +145,23 @@ namespace
     }
 }
 
+bool FSGlobalAccountant::isInstalled()
+{
+    static const bool installed = !find().empty();
+    return installed;
+}
+
 void FSGlobalAccountant::launch()
 {
-    for (const std::string& path : candidates())
+    const std::string path = find();
+    if (path.empty())
     {
-        if (!LLFile::isfile(path) && !LLFile::isdir(path))
-        {
-            continue;
-        }
-        if (!LLProcess::create(launch_params(path)))
-        {
-            LL_WARNS("GlobalAccountant") << "Could not start " << path << LL_ENDL;
-            LLNotificationsUtil::add("GlobalAccountantFailed", LLSD().with("PATH", path));
-        }
+        LLNotificationsUtil::add("GlobalAccountantMissing");
         return;
     }
-    LLNotificationsUtil::add("GlobalAccountantMissing");
+    if (!LLProcess::create(launch_params(path)))
+    {
+        LL_WARNS("GlobalAccountant") << "Could not start " << path << LL_ENDL;
+        LLNotificationsUtil::add("GlobalAccountantFailed", LLSD().with("PATH", path));
+    }
 }
