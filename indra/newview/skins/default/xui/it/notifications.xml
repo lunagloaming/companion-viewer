@@ -5408,6 +5408,6 @@ Il nome verrà verificato prima di salvare l'assegnazione.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 
-	<notification name="GlobalAccountantMissing">L'app Global Accountant è inclusa in Companion Viewer, ma non è stata trovata in questa installazione. Reinstalla il viewer, oppure indica nell'impostazione di debug FSGlobalAccountantPath dove si trova Global Accountant.<usetemplate name="okbutton" yestext="OK"/></notification>
+	<notification name="GlobalAccountantMissing">L'app Global Accountant non è più dove si trovava all'avvio del viewer. Reinstallala, oppure indica nell'impostazione di debug FSGlobalAccountantPath dove si trova Global Accountant.<usetemplate name="okbutton" yestext="OK"/></notification>
 	<notification name="GlobalAccountantFailed">Impossibile avviare Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="OK"/></notification>
 </notifications>

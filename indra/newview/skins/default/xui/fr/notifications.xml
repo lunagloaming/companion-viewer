@@ -5943,6 +5943,6 @@ Cela supprime uniquement le dossier et ses liens favoris. Les éléments origina
 Les noms de dossier ne doivent pas contenir / ou \.
 			<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
-	<notification name="GlobalAccountantMissing">L'application Global Accountant est fournie avec Companion Viewer mais n'a pas été trouvée dans cette installation. Réinstallez le viewer, ou indiquez l'emplacement de Global Accountant dans le paramètre de débogage FSGlobalAccountantPath.<usetemplate name="okbutton" yestext="OK"/></notification>
+	<notification name="GlobalAccountantMissing">L'application Global Accountant n'est plus là où elle était au démarrage du viewer. Réinstallez-la, ou indiquez l'emplacement de Global Accountant dans le paramètre de débogage FSGlobalAccountantPath.<usetemplate name="okbutton" yestext="OK"/></notification>
 	<notification name="GlobalAccountantFailed">Impossible de lancer Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="OK"/></notification>
 </notifications>

@@ -5,8 +5,8 @@
 A small Electron app that shows every viewer account's L$ balance, read from the
 money logs Companion Viewer writes (`<user data folder>/<account>/money_log.txt`,
 see `indra/newview/fsmoneylog.cpp`). It only reads; it never writes to the
-viewer's folders. It is a separate program, packaged with the viewer: Help > Global
-Accountant starts it.
+viewer's folders. It is a separate program that comes with the viewer (on macOS
+as an optional app of its own): Help > Global Accountant starts it.
 
 - **Avatars tab:** one row per account folder, largest balance first. A folder
   without a money log shows `L$-` and sorts below `L$0`. Second Life accounts
@@ -46,20 +46,27 @@ Needs Node.js with npm. `npm ci` once, then:
 npm test              unit tests (src/ledger.test.js)
 npm start             run from the source
 ./install-linux       build and install for this user: ~/Applications/slmoney and a menu entry
-npm run dist:mac      dist/Global Accountant-<version>-universal.dmg (on a Mac; ad-hoc signed)
+npm run dist:mac      a .dmg with slmoney.app in dist/ (on a Mac; ad-hoc signed; see below)
 npm run dist:win      dist/Global Accountant Setup <version>.exe (on Windows, or Linux with Wine)
 ```
 
-### Packaged with the viewer
+### Coming with the viewer
 
 `npm run bundle:linux`, `bundle:mac` or `bundle:win` builds just the program into
-`dist/` (`linux-unpacked`, `mac-universal/Global Accountant.app`, `win-unpacked`). When that is
-there, the viewer's packaging (`fs_bundle_slmoney` in `indra/newview/fs_viewer_manifest.py`)
-copies it into the viewer: `slmoney/` beside the viewer on Linux and Windows,
-`Contents/Resources/Global Accountant.app` on macOS. Help > Global Accountant looks there
-first, then for a separate install. Without it the viewer builds as usual and Help > Global
-Accountant says it is missing. On Windows the viewer's installer also adds it to the viewer's
-Start menu folder.
+`dist/` (`linux-unpacked`, `mac-universal/slmoney.app`, `win-unpacked`).
+
+- **Linux and Windows:** when it is there, the viewer's packaging (`fs_bundle_slmoney` in
+  `indra/newview/fs_viewer_manifest.py`) copies it to `slmoney/` beside the viewer. On Windows
+  the viewer's installer also adds it to the viewer's Start menu folder.
+- **macOS:** the viewer's disk image holds it as a second app, `Global Accountant.app`, beside
+  the viewer's. It is optional: drag both apps to the same folder to have both. macOS shows an
+  app under its folder's name, so `slmoney.app` has to be renamed to `Global Accountant.app`,
+  as the Companion build does; the program inside is still `slmoney`. The same goes for the
+  `slmoney.app` in the `dist:mac` disk image, or the viewer doesn't find it.
+
+The viewer looks there first, then for a separate install (on macOS in `~/Applications` and
+`/Applications`), once when it starts. Without it, the viewer works as usual and Help > Global
+Accountant is hidden; after installing it, restart the viewer.
 
 The macOS app isn't signed with an Apple Developer ID: the first time, open it from
 **System Settings → Privacy & Security → Open Anyway**. The Windows installer isn't

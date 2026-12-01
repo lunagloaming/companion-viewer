@@ -5807,6 +5807,6 @@ Spowoduje to usunięcie folderu oraz znajdujących się w nim linków. Oryginaln
 		Nie udało się utworzyć folderu ulubionych rzeczy "[FOLDER_NAME]".
 Nazwy folderów nie mogą zawierać znaków / ani \. 
 	</notification>
-	<notification name="GlobalAccountantMissing">Aplikacja Global Accountant jest dołączona do Companion Viewer, ale nie znaleziono jej w tej instalacji. Zainstaluj przeglądarkę ponownie albo wpisz w ustawieniu debugowania FSGlobalAccountantPath, gdzie jest Global Accountant.<usetemplate name="okbutton" yestext="Wyjdź"/></notification>
+	<notification name="GlobalAccountantMissing">Aplikacji Global Accountant nie ma już tam, gdzie była przy uruchomieniu przeglądarki. Zainstaluj ją ponownie albo wpisz w ustawieniu debugowania FSGlobalAccountantPath, gdzie jest Global Accountant.<usetemplate name="okbutton" yestext="Wyjdź"/></notification>
 	<notification name="GlobalAccountantFailed">Nie udało się uruchomić Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="Wyjdź"/></notification>
 </notifications>

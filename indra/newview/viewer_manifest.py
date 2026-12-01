@@ -1472,9 +1472,7 @@ class Darwin_x86_64_Manifest(ViewerManifest):
         # script)
         #self.path(os.path.join(self.args['configuration'], self.channel() + ".app"), dst="")
         self.path(os.path.join(self.args['configuration'], "Firestorm.app"), dst="")
-        # <FS:Luna Witch/> Global Accountant (Help > Global Accountant), inside the viewer's bundle
-        self.fs_bundle_slmoney(os.path.join('mac-universal', 'Global Accountant.app'),
-                               os.path.join('Contents', 'Resources', 'Global Accountant.app'))
+        # <FS:Luna Witch/> Global Accountant isn't packaged here: on macOS it is a separate app beside the viewer's
 
         pkgdir = os.path.join(self.args['build'], os.pardir, 'packages')
         relpkgdir = os.path.join(pkgdir, "lib", "release")

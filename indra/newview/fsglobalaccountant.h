@@ -30,9 +30,15 @@
 
 // Help > Global Accountant: starts the Global Accountant app (tools/slmoney), a separate program
 // that shows every account's balance, income and expenses from the money logs (fsmoneylog).
-// It is packaged with the viewer; the viewer also looks where its own installers put it, or at FSGlobalAccountantPath if that is set, and says so if it isn't there.
+// It comes with the viewer: in the viewer's install folder on Linux and Windows, as a separate
+// app on the same disk image on macOS. The viewer also looks where its own installers put it, or
+// only at FSGlobalAccountantPath if that is set. The menu item is hidden if it isn't there.
 namespace FSGlobalAccountant
 {
+    // Whether it was there when the viewer started: looked for once, so installing it
+    // takes a viewer restart to be noticed.
+    bool isInstalled();
+
     void launch();
 }
 

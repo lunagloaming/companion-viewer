@@ -6323,6 +6323,6 @@ Isso remove apenas a pasta e seus links de favoritos. Os itens originais do inve
 Nomes de pasta não podem conter / ou \.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
-	<notification name="GlobalAccountantMissing">O aplicativo Global Accountant vem com o Companion Viewer, mas não foi encontrado nesta instalação. Reinstale o visualizador ou informe na configuração de debug FSGlobalAccountantPath onde o Global Accountant está.<usetemplate name="okbutton" yestext="OK"/></notification>
+	<notification name="GlobalAccountantMissing">O aplicativo Global Accountant não está mais onde estava quando o visualizador foi iniciado. Reinstale-o ou informe na configuração de debug FSGlobalAccountantPath onde o Global Accountant está.<usetemplate name="okbutton" yestext="OK"/></notification>
 	<notification name="GlobalAccountantFailed">Não foi possível iniciar o Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="OK"/></notification>
 </notifications>

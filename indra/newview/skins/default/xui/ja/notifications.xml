@@ -5958,6 +5958,6 @@ https://wiki.firestormviewer.org/antivirus_whitelisting
 	</notification>
 	<!-- </FS:minerjr> [FIRE-36763] -->
 
-	<notification name="GlobalAccountantMissing">Global Accountant アプリは Companion Viewer に付属していますが、このインストールには見つかりませんでした。ビューワを再インストールするか、デバッグ設定 FSGlobalAccountantPath に Global Accountant の場所を設定してください。<usetemplate name="okbutton" yestext="ＯＫ"/></notification>
+	<notification name="GlobalAccountantMissing">Global Accountant アプリは、ビューワの起動時にあった場所に見つかりません。アプリを再インストールするか、デバッグ設定 FSGlobalAccountantPath に Global Accountant の場所を設定してください。<usetemplate name="okbutton" yestext="ＯＫ"/></notification>
 	<notification name="GlobalAccountantFailed">Global Accountant を起動できませんでした（[PATH]）。<usetemplate name="okbutton" yestext="ＯＫ"/></notification>
 </notifications>
