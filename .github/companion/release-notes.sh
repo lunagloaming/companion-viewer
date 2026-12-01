@@ -68,7 +68,7 @@ echo
 
 echo "### macOS (12 or newer)"
 if [ -n "$dmg" ]; then
-    echo "Open \`$dmg\` and drag the app to Applications. The app isn't signed with an Apple Developer ID, so macOS refuses to open it the first time. Open **System Settings → Privacy & Security** and click **Open Anyway**."
+    echo "Open \`$dmg\` and drag the viewer to Applications. **Global Accountant** is a separate, optional app: to have it, drag it to the same folder. The apps aren't signed with an Apple Developer ID, so macOS refuses to open each the first time. Open **System Settings → Privacy & Security** and click **Open Anyway**."
 else
     missing_note macOS
 fi
@@ -84,7 +84,7 @@ echo
 
 echo "### Notes"
 echo "- Sound uses OpenAL; FMOD isn't included."
-echo "- Help > Global Accountant opens the Global Accountant app, which comes with the viewer: every account's L\$ balance, income and expenses, read from the viewer's money logs."
+echo "- Help > Global Accountant opens the Global Accountant app, which comes with the viewer (on macOS it is optional, and the menu item is hidden without it): every account's L\$ balance, income and expenses, read from the viewer's money logs."
 echo "- Settings and logs are kept in \`~/.companionviewer\` (Linux), \`~/Library/Application Support/CompanionViewer\` (macOS) and \`%APPDATA%\\CompanionViewer\` (Windows)."
 echo "- The source for this build is the tag's commit. \`SHA256SUMS\` lists the files' checksums."
 
