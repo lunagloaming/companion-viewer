@@ -24,7 +24,8 @@ class FSViewerManifest:
 
     # <FS:Luna Witch> Global Accountant (tools/slmoney), which Help > Global Accountant starts, goes into the viewer's
     # own folder when it has been built (npm run bundle:<platform> in tools/slmoney). Without
-    # it the viewer builds as usual and Global Accountant looks for a separate install.
+    # it the viewer builds as usual and looks for a separate install. Not on macOS, where it is
+    # a separate app on the same disk image.
     def fs_bundle_slmoney(self, built, dst):
         src = os.path.normpath(os.path.join(self.args['source'], os.pardir, os.pardir,
                                             'tools', 'slmoney', 'dist', built))

@@ -1903,7 +1903,7 @@ The region '[REGION]' could not be found. Please check the name and try again.
   </notification>
 <!-- Firestorm Region Group Titles -->
 
-	<notification name="GlobalAccountantMissing">Appen Global Accountant følger med Companion Viewer, men blev ikke fundet i denne installation. Geninstallér klienten, eller angiv i debug-indstillingen FSGlobalAccountantPath, hvor Global Accountant ligger.<usetemplate name="okbutton" yestext="OK"/></notification>
+	<notification name="GlobalAccountantMissing">Appen Global Accountant er ikke længere der, hvor den var, da klienten startede. Geninstallér den, eller angiv i debug-indstillingen FSGlobalAccountantPath, hvor Global Accountant ligger.<usetemplate name="okbutton" yestext="OK"/></notification>
 	<notification name="GlobalAccountantFailed">Kunne ikke starte Global Accountant ([PATH]).<usetemplate name="okbutton" yestext="OK"/></notification>
 	<!-- <FS:Luna Witch> New release notice -->
 	<notification name="FSNewRelease">

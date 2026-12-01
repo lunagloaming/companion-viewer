@@ -6109,7 +6109,7 @@ gzip級別6壓縮的測試結果，對[FILE]檔案大小[SIZE] KB：
 	<notification name="ExternalEditorServerStopped">
 		外部編輯器伺服器已停止。
 	</notification>
-	<notification name="GlobalAccountantMissing">Global Accountant 應用程式隨 Companion Viewer 提供，但在此安裝中找不到。請重新安裝瀏覽器，或在除錯設定 FSGlobalAccountantPath 中指定 Global Accountant 的位置。<usetemplate name="okbutton" yestext="確定"/></notification>
+	<notification name="GlobalAccountantMissing">Global Accountant 應用程式已不在瀏覽器啟動時的位置。請重新安裝它，或在除錯設定 FSGlobalAccountantPath 中指定 Global Accountant 的位置。<usetemplate name="okbutton" yestext="確定"/></notification>
 	<notification name="GlobalAccountantFailed">無法啟動 Global Accountant（[PATH]）。<usetemplate name="okbutton" yestext="確定"/></notification>
 	<!-- <FS:Luna Witch> New release notice -->
 	<notification name="FSNewRelease">

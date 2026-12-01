@@ -13098,7 +13098,11 @@ void initialize_menus()
     enable.add("GridCheck", boost::bind(&checkIsGrid, _2)); // <FS:CR> Opensim menu item visibility control
     enable.add("GridFeatureCheck", boost::bind(&isGridFeatureEnabled, _2));
     commit.add("OpenGridStatus", boost::bind(&openGridStatus)); // <FS:Ansariel> FIRE-21236 - Help Menu - Check Grid Status doesn't open using External Browser
-    commit.add("GlobalAccountant.Launch", boost::bind(&FSGlobalAccountant::launch)); // <FS:Luna Witch/> Help > Global Accountant
+    // <FS:Luna Witch> Help > Global Accountant
+    commit.add("GlobalAccountant.Launch", boost::bind(&FSGlobalAccountant::launch));
+    enable.add("GlobalAccountant.IsInstalled", boost::bind(&FSGlobalAccountant::isInstalled));
+    FSGlobalAccountant::isInstalled(); // looks for it now, at startup, not when the menu opens
+    // </FS:Luna Witch>
 
     // File menu
     init_menu_file();
