@@ -2729,8 +2729,10 @@ namespace
         LLGLuint    tex_name = 0;   // the texture the copy replaces
         S32         discard = -1;
     };
-    std::mutex sBC7JobMutex;
-    std::unordered_map<U64, BC7Job> sBC7Jobs;
+    // Never destroyed: textures still held by globals at exit are destroyed after this file's
+    // own globals, and locking a destroyed mutex throws on macOS
+    std::mutex& sBC7JobMutex = *new std::mutex;
+    std::unordered_map<U64, BC7Job>& sBC7Jobs = *new std::unordered_map<U64, BC7Job>;
 
     // Swapped in per frame at most: each is a few glCompressedTexImage2D calls
     constexpr S32 MAX_BC7_SWAPS_PER_FRAME = 8;
