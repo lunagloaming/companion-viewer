@@ -21,7 +21,8 @@
 #
 # The builds are ReleaseFS_open (OpenSim support, no Havok, no KDU), sound through OpenAL
 # (no FMOD), not code-signed. Global Accountant (tools/slmoney) is built first so each
-# platform's packaging includes it; if it fails to build, the viewer is published without it.
+# platform's packaging includes it (on macOS as a second app in the DMG); if it fails to build,
+# the viewer is published without it.
 
 name: Companion build
 
@@ -63,6 +64,7 @@ env:
   AUTOBUILD_ADDRSIZE: "64"
   AUTOBUILD_VARIABLES_FILE: ${{ github.workspace }}/build-variables/variables
   BUILD_VARIABLES_COMMIT: c17312d38377c003977cf5b6dcc83c6042eba194
+  DMGBUILD_VERSION: "2.0.0"
   NFPM_VERSION: "2.49.0"
   NFPM_SHA256: 2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7
 
@@ -382,18 +384,31 @@ jobs:
           app="${apps[0]}"
           built="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
           [ "$built" = "$VERSION" ] || { echo "::error::Built $built, not $VERSION"; exit 1; }
+          # Only here: the full name of a nightly is too long for its icon's label.
+          app_name="${APP_NAME/#Companion Viewer Nightly/Companion Nightly}"
           stage="$RUNNER_TEMP/dmg"
           mkdir -p "$stage" dist
-          ditto "$app" "$stage/$APP_NAME.app"
+          ditto "$app" "$stage/$app_name.app"
           # The linker's debug map lists the absolute paths of the objects it linked; strip it,
           # as release packaging does.
-          grep -rlF "$GITHUB_WORKSPACE/" "$stage/$APP_NAME.app" | while read -r f; do strip -S "$f" || true; done
+          grep -rlF "$GITHUB_WORKSPACE/" "$stage/$app_name.app" | while read -r f; do strip -S "$f" || true; done
           # An app without a seal is called "damaged" once downloaded: give it an ad-hoc signature.
-          codesign --force --deep --sign - "$stage/$APP_NAME.app"
-          codesign --verify --deep --strict "$stage/$APP_NAME.app"
-          ln -s /Applications "$stage/Applications"
-          hdiutil create -quiet -volname "$APP_NAME" -srcfolder "$stage" -fs HFS+ -format UDZO -ov \
-            "dist/$FILE_LABEL-$VERSION.dmg"
+          codesign --force --deep --sign - "$stage/$app_name.app"
+          codesign --verify --deep --strict "$stage/$app_name.app"
+          # Global Accountant is a separate, optional app. electron-builder names it after its
+          # program, slmoney, but macOS shows an app under its folder's name.
+          accountant=tools/slmoney/dist/mac-universal/slmoney.app
+          defines=(-D "app=$stage/$app_name.app")
+          if [ -d "$accountant" ]; then
+            ditto "$accountant" "$stage/Global Accountant.app"
+            codesign --force --deep --sign - "$stage/Global Accountant.app"
+            codesign --verify --deep --strict "$stage/Global Accountant.app"
+            defines+=(-D "accountant=$stage/Global Accountant.app")
+          else
+            echo "::warning::Global Accountant is not built: the DMG is made without it"
+          fi
+          python -m pip install "dmgbuild==$DMGBUILD_VERSION"
+          dmgbuild -s .github/companion/dmg/settings.py "${defines[@]}" "$app_name" "dist/$FILE_LABEL-$VERSION.dmg"
           ls -la dist
 
       - uses: actions/upload-artifact@v7
