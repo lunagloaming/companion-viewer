@@ -382,7 +382,9 @@ jobs:
           apps=(build-darwin-*/newview/Release/CompanionViewer.app)
           [ ${#apps[@]} -eq 1 ] || { echo "::error::Expected one CompanionViewer.app, found ${#apps[@]}"; exit 1; }
           app="${apps[0]}"
-          built="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+          # The bundle splits the version macOS-style: 7.2.5 and the build number.
+          plist="$app/Contents/Info.plist"
+          built="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist").$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")"
           [ "$built" = "$VERSION" ] || { echo "::error::Built $built, not $VERSION"; exit 1; }
           # Only here: the full name of a nightly is too long for its icon's label.
           app_name="${APP_NAME/#Companion Viewer Nightly/Companion Nightly}"
