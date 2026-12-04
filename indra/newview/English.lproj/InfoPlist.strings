@@ -2,6 +2,5 @@
 
 CFBundleName = "Companion Viewer";
 
-CFBundleShortVersionString = "%%VERSION%%";
 CFBundleGetInfoString = "Copyright 2026 Luna Witch.\nBased on Firestorm, Copyright 2010-2026 The Phoenix Firestorm Project, Inc.";
 NSHumanReadableCopyright = "Copyright 2026 Luna Witch.\nBased on Firestorm, Copyright 2010-2026 The Phoenix Firestorm Project, Inc.";
