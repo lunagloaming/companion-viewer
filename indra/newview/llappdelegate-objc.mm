@@ -451,4 +451,13 @@ struct AttachmentInfo
     stopWatchdog(); // leaving scope
 }
 
+// <FS:Luna Witch> Companion Viewer branding
+// CFBundleShortVersionString is already the full version (x.y.z.build), so
+// leave out the "(CFBundleVersion)" that would repeat it.
+- (void)orderFrontStandardAboutPanel:(id)sender
+{
+    [self orderFrontStandardAboutPanelWithOptions:@{ NSAboutPanelOptionVersion: @"" }];
+}
+// </FS:Luna Witch>
+
 @end
