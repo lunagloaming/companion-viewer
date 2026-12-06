@@ -112,7 +112,7 @@ public:
 
     // Whether a free floater is kept entirely inside the space the docked areas and
     // toolbars leave (FSKeepFloatersInside, unless on FSKeepFloatersInsideExcluded)
-    bool keepsInside(const LLFloater* floater) const;
+    bool keepsInside(LLFloater* floater) const;
 
     // The space the docked areas take from each side of the floater view
     S32 getInset(EEdge edge) const { return mAppliedInsets[edge]; }
