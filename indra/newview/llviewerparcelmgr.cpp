@@ -2159,6 +2159,14 @@ void LLViewerParcelMgr::optionallyStartMusic(const std::string &music_url, const
         // </FS>
                      && tentative_autoplay))
         {
+            // <FS:Luna Witch> [FIRE-10264] Every parcel update calls this, even when the music URL is unchanged.
+            // startInternetStreamWithAutoFade() no longer ignores an unchanged URL (FIRE-8419), so the stream restarted.
+            // Leave a stream that is already playing this URL alone.
+            if (music_url == viewer_audio->getNextStreamURI() && gAudiop->isInternetStreamPlaying() == LLAudioEngine::AUDIO_PLAYING)
+            {
+                return;
+            }
+            // </FS:Luna Witch>
             if (gSavedSettings.getBOOL("MediaEnableFilter"))
             {
                 LLViewerParcelMedia::getInstance()->filterAudioUrl(music_url);
