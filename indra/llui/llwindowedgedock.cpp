@@ -61,7 +61,7 @@ namespace
     }
 
     // Whether a floater is on a list setting, by the name it is registered under or the name in its XUI file
-    bool isListed(const char* setting, const LLFloater* floater)
+    bool isListed(const char* setting, LLFloater* floater)
     {
         LLControlGroup* group = settings();
         if (!group || !group->controlExists(setting))
@@ -511,7 +511,7 @@ bool LLWindowEdgeDock::canDock(LLFloater* floater, EEdge edge)
     return true;
 }
 
-bool LLWindowEdgeDock::keepsInside(const LLFloater* floater) const
+bool LLWindowEdgeDock::keepsInside(LLFloater* floater) const
 {
     LLControlGroup* group = settings();
     if (!floater || !group || !group->controlExists("FSKeepFloatersInside") || !group->getBOOL("FSKeepFloatersInside"))
