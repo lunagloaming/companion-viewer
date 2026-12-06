@@ -59,6 +59,28 @@ namespace
     {
         return LLUI::getInstance()->mSettingGroups["config"];
     }
+
+    // Whether a floater is on a list setting, by the name it is registered under or the name in its XUI file
+    bool isListed(const char* setting, const LLFloater* floater)
+    {
+        LLControlGroup* group = settings();
+        if (!group || !group->controlExists(setting))
+        {
+            return false;
+        }
+        const LLSD listed = group->getLLSD(setting);
+        const std::string& name = floater->getInstanceName();
+        const std::string& xui_name = floater->getName();
+        for (LLSD::array_const_iterator it = listed.beginArray(); it != listed.endArray(); ++it)
+        {
+            const std::string listed_name = it->asString();
+            if (listed_name == name || listed_name == xui_name)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 }
 
 LLWindowEdgeDock::LLWindowEdgeDock()
@@ -470,21 +492,9 @@ bool LLWindowEdgeDock::canDock(LLFloater* floater, EEdge edge)
         return false;
     }
 
-    LLControlGroup* group = settings();
-    if (group && group->controlExists("FSWindowEdgeDockExcluded"))
+    if (isListed("FSWindowEdgeDockExcluded", floater))
     {
-        // By the name it is registered under or the name in its XUI file
-        const LLSD excluded = group->getLLSD("FSWindowEdgeDockExcluded");
-        const std::string& name = floater->getInstanceName();
-        const std::string& xui_name = floater->getName();
-        for (LLSD::array_const_iterator it = excluded.beginArray(); it != excluded.endArray(); ++it)
-        {
-            const std::string excluded_name = it->asString();
-            if (excluded_name == name || excluded_name == xui_name)
-            {
-                return false;
-            }
-        }
+        return false;
     }
 
     // Too big for this edge
@@ -499,6 +509,21 @@ bool LLWindowEdgeDock::canDock(LLFloater* floater, EEdge edge)
     }
 
     return true;
+}
+
+bool LLWindowEdgeDock::keepsInside(const LLFloater* floater) const
+{
+    LLControlGroup* group = settings();
+    if (!floater || !group || !group->controlExists("FSKeepFloatersInside") || !group->getBOOL("FSKeepFloatersInside"))
+    {
+        return false;
+    }
+    if (floater->isDocked())
+    {
+        // Attached to a toolbar button (LLDockableFloater), which places it
+        return false;
+    }
+    return !isListed("FSKeepFloatersInsideExcluded", floater);
 }
 
 LLWindowEdgeDock::EEdge LLWindowEdgeDock::getEdge(const LLFloater* floater) const
