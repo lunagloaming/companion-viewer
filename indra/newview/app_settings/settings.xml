@@ -24602,6 +24602,29 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <integer>1</integer>
     </map>
+    <key>FSKeepFloatersInside</key>
+    <map>
+      <key>Comment</key>
+      <string>Keep floating windows entirely inside the space the docked windows and toolbars leave (except while one is dragged, so it can still be docked), instead of letting them cover docked windows or slide mostly off screen. Windows on FSKeepFloatersInsideExcluded are left alone.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
+    <key>FSKeepFloatersInsideExcluded</key>
+    <map>
+      <key>Comment</key>
+      <string>Floaters FSKeepFloatersInside leaves alone, by name: their registered name or their XUI name (as in FSWindowEdgeDockExcluded).</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>LLSD</string>
+      <key>Value</key>
+      <array>
+      </array>
+    </map>
     <key>FSWindowEdgeDockExcluded</key>
     <map>
       <key>Comment</key>
