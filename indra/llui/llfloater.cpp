@@ -3394,6 +3394,63 @@ void LLFloaterView::adjustToFitScreen(LLFloater* floater, bool allow_partial_out
         }
     }
 
+    // <FS:Luna Witch> Keep free floaters entirely inside the space the docked areas and toolbars leave
+    // (the snap rect). Linden Lab's rule keeps only 16 pixels of a floater on the whole window, so one
+    // can sit over a docked area or mostly off screen. Its relative position (LL_COORD_FLOATER) is
+    // measured from the snap rect and then falls outside -1..1, and each time the window or the docked
+    // areas change size it lands further out (the Appearance floater ended up 709 pixels left of the
+    // window). Not while its title bar or edges are being dragged, so it can still reach a window edge
+    // to dock. Minimized floaters keep Linden Lab's rule.
+    if (!floater->isMinimized() && LLWindowEdgeDock::instance().keepsInside(floater))
+    {
+        LLView* mouse_captor = dynamic_cast<LLView*>(gFocusMgr.getMouseCapture());
+        if (!mouse_captor || mouse_captor->getParent() != floater)
+        {
+            const LLRect free_area = getSnapRect();
+            const LLRect old_rect = floater->getRect();
+            if (old_rect.getWidth() <= free_area.getWidth() && old_rect.getHeight() <= free_area.getHeight())
+            {
+                floater->fitWithDependentsOnScreen(mToolbarLeftRect, mToolbarBottomRect, mToolbarRightRect, mMainChatbarRect, mUtilityBarRect, free_area, S32_MAX);
+            }
+            else
+            {
+                // Too big even after shrinking: inside where it fits, else aligned with the top and left, where the title bar is
+                S32 delta_x = 0;
+                if (old_rect.getWidth() > free_area.getWidth() || old_rect.mLeft < free_area.mLeft)
+                {
+                    delta_x = free_area.mLeft - old_rect.mLeft;
+                }
+                else if (old_rect.mRight > free_area.mRight)
+                {
+                    delta_x = free_area.mRight - old_rect.mRight;
+                }
+                S32 delta_y = 0;
+                if (old_rect.getHeight() > free_area.getHeight() || old_rect.mTop > free_area.mTop)
+                {
+                    delta_y = free_area.mTop - old_rect.mTop;
+                }
+                else if (old_rect.mBottom < free_area.mBottom)
+                {
+                    delta_y = free_area.mBottom - old_rect.mBottom;
+                }
+                if (delta_x != 0 || delta_y != 0)
+                {
+                    floater->translate(delta_x, delta_y);
+                }
+            }
+
+            // Moved: remember where it is now, so the next reshape doesn't put it back out
+            if (floater->getRect() != old_rect && floater->mPositioning == LLFloaterEnums::POSITIONING_RELATIVE)
+            {
+                LLRect screen_rect = floater->calcScreenRect();
+                floater->mPosition = LLCoordGL(screen_rect.getCenterX(), screen_rect.getCenterY()).convert();
+                floater->storeRectControl();
+            }
+            return;
+        }
+    }
+    // </FS:Luna Witch>
+
     const LLRect& constraint = snap_in_toolbars ? getSnapRect() : gFloaterView->getRect();
     S32 min_overlap_pixels = allow_partial_outside ? FLOATER_MIN_VISIBLE_PIXELS : S32_MAX;
 
