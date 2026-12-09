@@ -3405,8 +3405,9 @@ void LLFloaterView::adjustToFitScreen(LLFloater* floater, bool allow_partial_out
     // can sit over a docked area or mostly off screen. Its relative position (LL_COORD_FLOATER) is
     // measured from the snap rect and then falls outside -1..1, and each time the window or the docked
     // areas change size it lands further out (the Appearance floater ended up 709 pixels left of the
-    // window). Not while its title bar or edges are being dragged, so it can still reach a window edge
-    // to dock. Minimized floaters keep Linden Lab's rule.
+    // window). Not while its title bar or edges are being dragged: LLDragHandle stops a dragged one at
+    // the edge of this area itself, and a resize is fitted when it ends. Minimized floaters keep Linden
+    // Lab's rule.
     if (!floater->isMinimized() && LLWindowEdgeDock::instance().keepsInside(floater))
     {
         LLView* mouse_captor = dynamic_cast<LLView*>(gFocusMgr.getMouseCapture());
