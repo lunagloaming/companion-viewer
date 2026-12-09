@@ -544,6 +544,15 @@ void notify_of_message(const LLSD& msg, bool is_dnd_msg)
         return;
     }
 
+    // <FS:Luna Witch> No popup while the Conversations window is open (FSNoIMPopupsWhileConversationsOpen):
+    // the message already shows there, in its tab or as a flashing one
+    static LLCachedControl<bool> no_popups_while_conversations_open(gSavedSettings, "FSNoIMPopupsWhileConversationsOpen", true);
+    if (no_popups_while_conversations_open && im_container->getVisible() && !im_container->isMinimized())
+    {
+        return;
+    }
+    // </FS:Luna Witch>
+
     // Skip toasting if we have open window of IM with this session id
     FSFloaterIM* open_im_floater = FSFloaterIM::findInstance(session_id);
     if (open_im_floater && open_im_floater->getVisible())
