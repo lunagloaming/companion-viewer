@@ -21192,6 +21192,8 @@ Change of this parameter will affect the layout of buttons in notification toast
   <map>
     <key>Comment</key>
     <string>Enable profiler tool if using FMOD Studio</string>
+    <key>HideFromEditor</key>
+    <integer>1</integer>
     <key>Persist</key>
     <integer>1</integer>
     <key>Type</key>
@@ -21203,6 +21205,8 @@ Change of this parameter will affect the layout of buttons in notification toast
   <map>
     <key>Comment</key>
     <string>Sets the method used for internal resampler 0(Linear), 1(Cubic), 2(Spline) for FMOD Studio</string>
+    <key>HideFromEditor</key>
+    <integer>1</integer>
     <key>Persist</key>
     <integer>1</integer>
     <key>Type</key>
