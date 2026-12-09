@@ -385,6 +385,41 @@ bool LLDragHandle::handleHover(S32 x, S32 y, MASK mask)
         delta_y = new_rect.mBottom - pre_snap_y;
         translated_rect.translate(delta_x, delta_y);
 
+        // <FS:Luna Witch> [CVBUG] A floater kept inside the free area (FSKeepFloatersInside) stops at its edge
+        // while dragged too, instead of sliding under the toolbars and docked areas until it is dropped. Docking by
+        // dragging goes by the mouse, which can still go on to a window edge. The stop is added to the last mouse
+        // position like a snap, so the floater only comes back once the mouse is back where it holds the title bar.
+        if (parent && gFloaterView && !parent->isMinimized() && parent->getParent() == gFloaterView
+            && LLWindowEdgeDock::instance().keepsInside(parent))
+        {
+            const LLRect free_area = gFloaterView->getSnapRect();
+            if (translated_rect.getWidth() <= free_area.getWidth() && translated_rect.getHeight() <= free_area.getHeight())
+            {
+                S32 stop_x = 0;
+                if (translated_rect.mLeft < free_area.mLeft)
+                {
+                    stop_x = free_area.mLeft - translated_rect.mLeft;
+                }
+                else if (translated_rect.mRight > free_area.mRight)
+                {
+                    stop_x = free_area.mRight - translated_rect.mRight;
+                }
+                S32 stop_y = 0;
+                if (translated_rect.mBottom < free_area.mBottom)
+                {
+                    stop_y = free_area.mBottom - translated_rect.mBottom;
+                }
+                else if (translated_rect.mTop > free_area.mTop)
+                {
+                    stop_y = free_area.mTop - translated_rect.mTop;
+                }
+                translated_rect.translate(stop_x, stop_y);
+                delta_x += stop_x;
+                delta_y += stop_y;
+            }
+        }
+        // </FS:Luna Witch>
+
         // restore original rect so delta are detected, then call user reshape method to handle snapped floaters, etc
         getParent()->setRect(original_rect);
         getParent()->setShape(translated_rect, true);

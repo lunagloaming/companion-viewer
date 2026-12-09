@@ -24605,7 +24605,7 @@ Change of this parameter will affect the layout of buttons in notification toast
     <key>FSKeepFloatersInside</key>
     <map>
       <key>Comment</key>
-      <string>Keep floating windows entirely inside the space the docked windows and toolbars leave (except while one is dragged, so it can still be docked), instead of letting them cover docked windows or slide mostly off screen. Windows on FSKeepFloatersInsideExcluded are left alone.</string>
+      <string>Keep floating windows entirely inside the space the docked windows and toolbars leave, also while one is dragged (it can still be docked: docking follows the mouse), instead of letting them cover docked windows or slide mostly off screen. Windows on FSKeepFloatersInsideExcluded are left alone.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
