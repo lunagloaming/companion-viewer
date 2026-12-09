@@ -2104,6 +2104,12 @@ void LLFloater::onClickTearOff(LLFloater* self)
         LLMultiFloater* new_host = (LLMultiFloater*)self->mLastHostHandle.get();
         if (new_host)
         {
+            // <FS:Luna Witch> Docked to a window edge: undock it first, so the position saved below is its free one
+            if (self->mEdgeDocked)
+            {
+                LLWindowEdgeDock::instance().undock(self);
+            }
+            // </FS:Luna Witch>
             if (self->mSaveRect)
             {
                 LLRect screen_rect = self->calcScreenRect();
