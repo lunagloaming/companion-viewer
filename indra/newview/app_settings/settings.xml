@@ -1242,6 +1242,17 @@
       <key>Value</key>
       <integer>1</integer>
     </map>
+    <key>FSNoIMPopupsWhileConversationsOpen</key>
+    <map>
+      <key>Comment</key>
+      <string>Show no incoming IM and group chat popups (the toasts at the top right) while the Conversations window is open and not minimized: its tabs show new messages there.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
 
     <key>ShowChatMiniIcons</key>
     <map>
