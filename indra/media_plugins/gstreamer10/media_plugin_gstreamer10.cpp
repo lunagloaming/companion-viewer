@@ -73,6 +73,11 @@ public:
     gboolean processGSTEvents(GstBus *bus, GstMessage *message);
 
 private:
+    // The stream's track title and artist, from its tags, for the viewer's stream title display
+    void processTags(GstMessage *message);
+    std::string mStreamTitle;
+    std::string mStreamArtist;
+
     std::string getVersion();
     bool navigateTo( const std::string urlIn );
     bool seek( double time_sec );
@@ -133,6 +138,58 @@ private:
 //static
 bool MediaPluginGStreamer10::mDoneInit = false;
 
+// A string tag's last value, or empty
+static std::string getStringTag(const GstTagList *tags, const gchar *tag)
+{
+    std::string value;
+    guint count = llgst_tag_list_get_tag_size(tags, tag);
+    for (guint i = 0; i < count; ++i)
+    {
+        const GValue *gvalue = llgst_tag_list_get_value_index(tags, tag, i);
+        // Compared directly: G_VALUE_HOLDS_STRING() may call into GObject, which this plugin loads at run time
+        if (gvalue && G_VALUE_TYPE(gvalue) == G_TYPE_STRING)
+        {
+            const gchar *text = llg_value_get_string(gvalue);
+            value = text ? text : "";
+        }
+    }
+    return value;
+}
+
+// Internet radio sends the playing track as the "title" tag ("Artist - Title" for Icecast and
+// Shoutcast), files as "title" and "artist". Without FMOD this is where the viewer's stream title
+// display (ShowStreamMetadata) gets them, as the old GStreamer 0.10 plugin did. Tag messages also
+// come for bitrate, codec and so on, and the same title comes from more than one element, so only
+// a title or artist that changed is sent: the viewer announces each one it gets.
+void MediaPluginGStreamer10::processTags(GstMessage *message)
+{
+    GstTagList *tags = NULL;
+    llgst_message_parse_tag(message, &tags);
+    if (!tags)
+    {
+        return;
+    }
+    std::string title = getStringTag(tags, GST_TAG_TITLE);
+    std::string artist = getStringTag(tags, GST_TAG_ARTIST);
+    llgst_mini_object_unref(GST_MINI_OBJECT_CAST(tags));
+
+    if (title.empty() && artist.empty())
+    {
+        return;
+    }
+    if (title == mStreamTitle && artist == mStreamArtist)
+    {
+        return;
+    }
+    mStreamTitle = title;
+    mStreamArtist = artist;
+
+    LLPluginMessage message_out(LLPLUGIN_MESSAGE_CLASS_MEDIA, "ndMediadata_change");
+    message_out.setValue("title", title);
+    message_out.setValue("artist", artist);
+    sendMessage(message_out);
+}
+
 MediaPluginGStreamer10::MediaPluginGStreamer10( LLPluginInstance::sendMessageFunction host_send_func,
                                                 void *host_user_data )
     : MediaPluginBase(host_send_func, host_user_data)
@@ -161,6 +218,11 @@ gboolean MediaPluginGStreamer10::processGSTEvents(GstBus *bus, GstMessage *messa
                 gint percent = 0;
                 llgst_message_parse_buffering(message, &percent);
             }
+            break;
+        }
+        case GST_MESSAGE_TAG:
+        {
+            processTags(message);
             break;
         }
         case GST_MESSAGE_STATE_CHANGED:
@@ -292,6 +354,10 @@ bool MediaPluginGStreamer10::navigateTo ( const std::string urlIn )
     setStatus(STATUS_LOADING);
 
     mSeekWanted = false;
+
+    // A new stream: its first title is new even if the last stream ended on the same one
+    mStreamTitle.clear();
+    mStreamArtist.clear();
 
     if (NULL == mPump ||  NULL == mPlaybin)
     {
