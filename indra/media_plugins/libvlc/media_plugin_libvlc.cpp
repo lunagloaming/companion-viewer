@@ -42,6 +42,8 @@ typedef SSIZE_T ssize_t;
 #include "vlc/vlc.h"
 #include "vlc/libvlc_version.h"
 
+#include <atomic> // <FS:Luna Witch/> stream titles
+
 #if LL_WINDOWS
 // needed for waveOut call - see below for description
 #include <mmsystem.h>
@@ -67,6 +69,14 @@ private:
     void setVolume(const F64 volume);
     void setVolumeVLC();
     void updateTitle(const char* title);
+
+    // <FS:Luna Witch> The stream's track title and artist, for the viewer's stream title display
+    void sendStreamMetadata();
+    static void metaChangedCallback(const libvlc_event_t* event, void* ptr);
+    std::atomic<bool> mMetaChanged{ false };
+    std::string mStreamTitle;
+    std::string mStreamArtist;
+    // </FS:Luna Witch>
 
     static void* lock(void* data, void** p_pixels);
     static void unlock(void* data, void* id, void* const* raw_pixels);
@@ -349,6 +359,15 @@ void MediaPluginLibVLC::playMedia()
         libvlc_event_attach(em, libvlc_MediaPlayerTitleChanged, eventCallbacks, this);
     }
 
+    // <FS:Luna Witch> Track changes on internet radio come as meta changes of the media, not the player
+    mStreamTitle.clear();
+    mStreamArtist.clear();
+    if (libvlc_event_manager_t* media_em = libvlc_media_event_manager(mLibVLCMedia))
+    {
+        libvlc_event_attach(media_em, libvlc_MediaMetaChanged, metaChangedCallback, this);
+    }
+    // </FS:Luna Witch>
+
     libvlc_video_set_callbacks(mLibVLCMediaPlayer, lock, unlock, display, &mLibVLCCallbackContext);
     libvlc_video_set_format(mLibVLCMediaPlayer, "RV32", mWidth, mHeight, mWidth * mDepth);
 
@@ -409,6 +428,62 @@ void MediaPluginLibVLC::updateTitle(const char* title)
     message.setValue("name", title);
     sendMessage(message);
 }
+
+// <FS:Luna Witch> Stream titles without FMOD (ShowStreamMetadata): internet radio (Icecast, Shoutcast)
+// gives the playing track as "now playing", usually "Artist - Title"; its title is often the station's
+// name, so that is only used with an artist, as files tag them. Only a change is sent: the viewer
+// announces each title it gets.
+//static
+void MediaPluginLibVLC::metaChangedCallback(const libvlc_event_t* event, void* ptr)
+{
+    if (MediaPluginLibVLC* parent = (MediaPluginLibVLC*)ptr)
+    {
+        parent->mMetaChanged = true;
+    }
+}
+
+void MediaPluginLibVLC::sendStreamMetadata()
+{
+    if (!mLibVLCMedia)
+    {
+        return;
+    }
+
+    auto get_meta = [this](libvlc_meta_t meta)
+    {
+        std::string value;
+        if (char* text = libvlc_media_get_meta(mLibVLCMedia, meta))
+        {
+            value = text;
+            libvlc_free(text);
+        }
+        return value;
+    };
+
+    std::string title = get_meta(libvlc_meta_NowPlaying);
+    std::string artist;
+    if (title.empty())
+    {
+        artist = get_meta(libvlc_meta_Artist);
+        if (artist.empty())
+        {
+            return;
+        }
+        title = get_meta(libvlc_meta_Title);
+    }
+    if (title == mStreamTitle && artist == mStreamArtist)
+    {
+        return;
+    }
+    mStreamTitle = title;
+    mStreamArtist = artist;
+
+    LLPluginMessage message(LLPLUGIN_MESSAGE_CLASS_MEDIA, "ndMediadata_change");
+    message.setValue("title", title);
+    message.setValue("artist", artist);
+    sendMessage(message);
+}
+// </FS:Luna Witch>
 
 void MediaPluginLibVLC::setVolumeVLC()
 {
@@ -499,6 +574,13 @@ void MediaPluginLibVLC::receiveMessage(const char* message_string)
             else if (message_name == "idle")
             {
                 setStatus(mVlcStatus);
+
+                // <FS:Luna Witch> Read on this thread: meta change events come from VLC's own threads
+                if (mMetaChanged.exchange(false))
+                {
+                    sendStreamMetadata();
+                }
+                // </FS:Luna Witch>
             }
             else if (message_name == "cleanup")
             {
