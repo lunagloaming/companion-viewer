@@ -8,7 +8,7 @@
 		Grille de Second Life
 	</string>
 	<string name="SUPPORT_SITE">
-		Portail Assistance Firestorm
+		suivi des problèmes de Companion Viewer
 	</string>
 	<string name="StartupLoading">
 		Chargement de [APP_NAME]...
@@ -203,7 +203,7 @@ Version serveur vocal : [VOICE_VERSION]
 		Quitter
 	</string>
 	<string name="create_account_url">
-		https://www.firestormviewer.org/join-secondlife/
+		https://join.secondlife.com/
 	</string>
 	<string name="AgniGridLabel">
 		Grille principale de Second Life (Agni)
@@ -518,7 +518,7 @@ Si vous pensez qu'il s'agit d'une erreur, veuillez contacter support@secondlife.
 	</string>
 	<string name="TooltipPrice" value="[AMOUNT] L$ :"/>
 	<string name="TooltipSLIcon">
-		Il s’agit d’un lien vers une page dans le domaine officiel SecondLife.com, LindenLab.com ou firestormviewer.org.
+		Il s’agit d’un lien vers une page dans le domaine officiel SecondLife.com ou LindenLab.com.
 	</string>
 	<string name="TooltipFlagScript">
 		Script
@@ -2767,16 +2767,16 @@ Si vous continuez à recevoir ce message, veuillez contacter l'assistance de Sec
 		Ce résident a activé Ne pas déranger et verra votre message plus tard.
 	</string>
 	<string name="AutoResponseModeDefault">
-		Le résident auquel vous avez envoyé un message a activé le mode réponse automatique du client [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé. Votre message sera quand même affiché dans la fenêtre de messagerie instantanée pour être consulté ultèrieurement.
+		Le résident auquel vous avez envoyé un message a activé le mode réponse automatique de [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé. Votre message sera quand même affiché dans la fenêtre de messagerie instantanée pour être consulté ultèrieurement.
 	</string>
 	<string name="AutoResponseModeNonFriendsDefault">
-		Le résident auquel vous avez envoyé un message a activé le mode réponse automatique du client [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé. Votre message sera quand même affiché dans la fenêtre de messagerie instantanée pour être consulté ultèrieurement.
+		Le résident auquel vous avez envoyé un message a activé le mode réponse automatique de [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé. Votre message sera quand même affiché dans la fenêtre de messagerie instantanée pour être consulté ultèrieurement.
 	</string>
 	<string name="RejectTeleportOffersResponseDefault">
-		Le résident auquel vous avez envoyé un message a activé le mode rejet de toutes les offres ou demandes de téléportation du client [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé par les offres ou demandes de téléportations. Vous pouvez quand même lui envoyer un message privé.
+		Le résident auquel vous avez envoyé un message a activé le mode rejet de toutes les offres ou demandes de téléportation de [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé par les offres ou demandes de téléportations. Vous pouvez quand même lui envoyer un message privé.
 	</string>
 	<string name="RejectFriendshipRequestsResponseDefault">
-		Le résident auquel vous avez envoyé un message a activé le mode rejet de toutes les demandes d'amitié du client [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé par les demandes de d'amitié. Vous pouvez quand même lui envoyer un message privé.
+		Le résident auquel vous avez envoyé un message a activé le mode rejet de toutes les demandes d'amitié de [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé par les demandes de d'amitié. Vous pouvez quand même lui envoyer un message privé.
 	</string>
 	<string name="MutedAvatarsResponseDefault">
 		Le résident à qui vous avez envoyé un message a bloqué l'envoi de tous message de votre part.
@@ -3252,7 +3252,6 @@ Accédez aux paramètres d&apos;affichage de votre ordinateur et réglez le mode
 		[APP_NAME] ne peut pas s&apos;exécuter, car il n&apos;y pas de canal alpha 8 bits accessible.  En général, ceci vient de problèmes avec le pilote de la carte vidéo.
 Assurez-vous d&apos;avoir installé le pilote de carte vidéo le plus récent possible.
 Assurez-vous aussi que votre écran est réglé sur True Color (32 bits) sous Panneau de configuration &gt; Affichage &gt; Paramètres.
-Si ce message persiste, veuillez aller sur la page [SUPPORT_SITE].
 	</string>
 	<string name="MBPixelFmtSetErr">
 		Impossible de trouver le format pixel approprié
@@ -3265,8 +3264,6 @@ Si ce message persiste, veuillez aller sur la page [SUPPORT_SITE].
 	</string>
 	<string name="MBVideoDrvErr">
 		[APP_NAME] ne peut pas s&apos;exécuter car les pilotes de votre carte vidéo n&apos;ont pas été installés correctement, ne sont pas à jour, ou sont pour du matériel non pris en charge. Assurez-vous d&apos;avoir des pilotes de cartes vidéos récents, et même si vous avez les plus récents, réinstallez-les.
-
-Si ce message persiste, veuillez aller sur la page [SUPPORT_SITE].
 	</string>
 	<string name="MBOutOfMemoryTitle">
 		Out Of Memory
@@ -3279,7 +3276,7 @@ Si la mémoire vive de votre ordinateur est faible, quittez les applications lou
 	<string name="MBMissingFile">
 		[APP_NAME] n'a pas pu accéder ou trouver certains des fichiers dont il a besoin et sera fermé.
 
-Veuillez réinstaller la le clientuse à partir de [DOWNLOAD_URL] et contacter [SUPPORT_SITE] si le problème persiste après la réinstallation.
+Veuillez réinstaller [APP_NAME].
 	</string>
 	<string name="5 O'Clock Shadow">
 		Ombre de 5 heures
@@ -4764,7 +4761,7 @@ Veuillez réinstaller la le clientuse à partir de [DOWNLOAD_URL] et contacter [
 		Installation de [APP_NAME]...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		Le client [APP_NAME] est en train d&apos;être mis à jour.  Cela peut prendre un certain temps, merci de votre patience.
+		[APP_NAME] est en train d&apos;être mis à jour.  Cela peut prendre un certain temps, merci de votre patience.
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		Mise à jour en cours...

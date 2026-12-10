@@ -82,7 +82,7 @@ Detalhes do erro: a notificação chamada &apos;[_NAME]&apos; não foi encontrad
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="BadInstallation">
-		A instalação de [APP_NAME] está com defeito. Por favor [https://www.firestormviewer.org/downloads baixe uma nova cópia do viewer] e reinstale.
+		A instalação de [APP_NAME] está com defeito. Por favor baixe uma nova cópia do viewer e reinstale.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="LoginFailedNoNetwork">
@@ -769,13 +769,13 @@ O objeto pode estar fora do alcance ou excluído.
 		Arquivo [[FILE]] não pode ser gravado
 	</notification>
 	<notification name="UnsupportedHardware">
-		Infelizmente, seu computador não atende aos requisitos mínimos de [APP_NAME]. Isso pode fazer com que o programa não funcione muito bem. Infelizmente, nosso [SUPPORT_SITE] não pode ajudá-lo com configurações de sistema não suportadas.
+		Infelizmente, seu computador não atende aos requisitos mínimos de [APP_NAME]. Isso pode fazer com que o programa não funcione muito bem.
 
 [MINSPECS]
 
 Para obter mais informações, visite [_URL].
 		<url name="url" option="0">
-			https://wiki.firestormviewer.org/fs_system_requirements
+			https://secondlife.com/system-requirements/
 		</url>
 		<usetemplate ignoretext="Meu hardware não é compatível" name="okcancelignore" notext="Não" yestext="Sim"/>
 	</notification>
@@ -1087,7 +1087,6 @@ Nenhuma pesquisa foi realizada.
 	</notification>
 	<notification name="invalid_region_handoff">
 		Ocorreu um problema ao processar a alteração da sua região. Pode ser necessário fazer login novamente para mudar de região.
-Se você continuar vendo esta mensagem, entre em contato com [SUPPORT_SITE].
 	</notification>
 	<notification name="blocked_tport">
 		Infelizmente, o teletransporte atualmente não é possível. Tente novamente mais tarde.
@@ -1624,26 +1623,24 @@ Se esta for a primeira vez que você usa [CURRENT_GRID], você deve primeiro cri
 	<notification name="LoginPacketNeverReceived">
 		Existem problemas com a conexão. Pode haver um problema com sua conexão com a Internet ou com o [CURRENT_GRID].
 
-Verifique sua conexão com a Internet e tente novamente ou clique em Ajuda para ir para [SUPPORT_SITE] ou clique em Teletransportar para se teletransportar para casa.
+Verifique sua conexão com a Internet e tente novamente ou clique em Teletransportar para se teletransportar para casa.
 		<url name="url">
-			https://www.firestormviewer.org/support/
+			https://support.secondlife.com/
 		</url>
 		<form name="form">
 			<button name="OK" text="OK"/>
-			<button name="Help" text="Ajuda"/>
 			<button name="Teleport" text="Teleportar"/>
 		</form>
 	</notification>
 	<notification name="LoginPacketNeverReceivedNoTP">
 		Existem problemas com a conexão. Pode haver um problema com sua conexão com a Internet ou com o [CURRENT_GRID].
 
-Verifique sua conexão com a Internet e tente novamente ou clique em Ajuda para acessar [SUPPORT_SITE].
+Verifique sua conexão com a Internet e tente novamente.
 		<url name="url">
-			https://www.firestormviewer.org/support/
+			https://support.secondlife.com/
 		</url>
 		<form name="form">
 			<button name="OK" text="OK"/>
-			<button name="Help" text="Ajuda"/>
 		</form>
 	</notification>
 	<notification name="WelcomeChooseSex">
@@ -1887,7 +1884,7 @@ Continuar?
 		<usetemplate canceltext="Agora não" name="yesnocancelbuttons" notext="Pular" yestext="Instalar"/>
 	</notification>
 	<notification name="LoginFailedUnknown">
-		Infelizmente, o registro falhou por motivos desconhecidos. Se você continuar vendo esta mensagem, visite [SUPPORT_SITE].
+		Infelizmente, o registro falhou por motivos desconhecidos.
 		<usetemplate name="okbutton" yestext="Fechar"/>
 	</notification>
 	<notification name="DeedObjectToGroup">
@@ -3856,12 +3853,12 @@ O botão aparecerá se houver espaço suficiente.
 	<notification name="MeshUploadErrorDetails">
 		[LABEL] não foi possível fazer upload: [MESSAGE]
 
-[DETAILS] Consulte Firestorm.log para obter detalhes.
+[DETAILS] Consulte CompanionViewer.log para obter detalhes.
 	</notification>
 	<notification name="MeshUploadError">
 		[LABEL] não foi possível fazer upload: [MESSAGE]
 
-Consulte Firestorm.log para obter detalhes.
+Consulte CompanionViewer.log para obter detalhes.
 	</notification>
 	<notification name="MeshUploadPermError">
 		Falha ao solicitar permissões de upload na rede
@@ -3964,7 +3961,6 @@ Verifique a configuração da sua rede e firewall.
 Desative todos os recursos SIP ALG em seu roteador. 
 
 Infelizmente, a comunicação por voz não está disponível.
-https://wiki.firestormviewer.org/fs_voice
 		<usetemplate name="okignore" yestext="OK" ignoretext="Avisar quando não for possível estabelecer uma conexão com o servidor de voz."/>
 	</notification>
 	<notification name="NoVoiceConnect-GIAB">
@@ -3972,7 +3968,6 @@ https://wiki.firestormviewer.org/fs_voice
 
 Infelizmente, a comunicação por voz não está disponível.
 Verifique a configuração da sua rede e firewall.
-[https://wiki.firestormviewer.org/fs_voice]
 		<usetemplate name="okignore" yestext="OK"/>
 	</notification>
 	<notification name="AvatarRezLeftNotification">
@@ -4267,13 +4262,9 @@ Você gostaria de continuar?
 	</notification>
 	<global name="UnsupportedShaderRequirements">
 		Seu computador não atende aos requisitos de hardware de [APP_NAME]. [APP_NAME] requer suporte de shader OpenGL 2.0 ou superior. Se a sua placa gráfica suportar esse recurso, instale os drivers, service packs e patches mais recentes para o seu sistema operacional.
-
-Se o problema persistir, consulte [SUPPORT_SITE] para obter mais assistência.
 	</global>
 	<global name="UnsupportedGLRequirements">
 		Seu computador não atende aos requisitos de hardware de [APP_NAME]. [APP_NAME] requer uma placa gráfica OpenGL com suporte a múltiplas texturas. Se a sua placa gráfica suportar esse recurso, instale os drivers, service packs e patches mais recentes para o seu sistema operacional.
-
-Se o problema persistir, consulte [SUPPORT_SITE] para obter mais assistência.
 	</global>
 	<global name="UnsupportedCPUAmount">
 		796
@@ -5671,8 +5662,7 @@ Erro na expressão regular:
 	</notification>
 
 	<notification name="NoHavok">
-Alguns recursos como [FEATURE] não estão incluídos nesta versão de [APP_NAME]. Se você quiser usar [FEATURE], baixe uma versão de [APP_NAME] com suporte Havok aqui:
-[DOWNLOAD_URL]
+Alguns recursos como [FEATURE] não estão incluídos nesta versão de [APP_NAME].
 		<form name="form">
 			<ignore name="ignore" text="Aviso de ausência de Havok"/>
 		</form>
@@ -5940,8 +5930,8 @@ Esta configuração deve ser usada quando a detecção de VRAM produz resultados
 	</notification>
 	<notification name="CurrencyURIOverrideReceived">
 Esta região optou por usar um portal monetário de terceiros.
-Observe que as compras de moeda no Firestorm Viewer são transações entre você (o usuário) e os fornecedores ou vendedores da moeda.
-Nem Firestorm Viewer, Phoenix Firestorm Viewer Project Inc. nem sua equipe serão responsáveis ​​por quaisquer custos ou danos decorrentes direta ou indiretamente de tais transações.
+Observe que as compras de moeda no Companion Viewer são transações entre você (o usuário) e os fornecedores ou vendedores da moeda.
+Nem Companion Viewer, Phoenix Firestorm Viewer Project Inc. nem sua equipe serão responsáveis ​​por quaisquer custos ou danos decorrentes direta ou indiretamente de tais transações.
 Se você não concordar com estes Termos de Uso, nenhuma transação financeira deverá ser realizada usando este visualizador.
 		<usetemplate ignoretext="Alerta quando uma região altera o URL do portal de moeda" name="okignore" yestext="OK"/>
 	</notification>
@@ -5976,17 +5966,11 @@ Redefinir o URL para o padrão?
 		Coloque [APP_NAME] na lista de permissões para melhorar o desempenho.
 
 Alguns programas antivírus podem bloquear incorretamente partes de [APP_NAME], degradar o desempenho ou causar mau funcionamento de recursos. Para evitar tais problemas, recomendamos fortemente adicionar [APP_NAME] à lista de permissões (ou lista de exceções) do seu programa antivírus. Isso garante que o visualizador funcione corretamente.
-
-Instruções detalhadas para colocar [APP_NAME] na lista de permissões - incluindo uma lista de arquivos e diretórios - podem ser encontradas em nosso guia:
-
-https://wiki.firestormviewer.org/antivirus_whitelisting
 	</notification>
 	<notification name="ViewerProcessRunningAsAdmin">
 		Um ou mais processos do viewer estão sendo executados como administrador. Isso costuma causar diversos problemas e impedir que mídias e páginas web funcionem dentro do viewer.
 
-Certifique-se de que nenhum processo do viewer esteja configurado para ser executado como administrador. Para mais informações, leia aqui:
-
-https://wiki.firestormviewer.org/fs_media#one_or_more_viewer_processes_are_currently_running_as_administrator_error_message
+Certifique-se de que nenhum processo do viewer esteja configurado para ser executado como administrador.
 		<usetemplate ignoretext="Avisar quando o viewer estiver sendo executado como administrador" name="okignore" yestext="OK"/>
 	</notification>
 	<notification name="ConfirmPoserOverwrite">
@@ -6270,8 +6254,8 @@ Gostaria de salvá-las primeiro?
 		<usetemplate name="okcancelbuttons" notext="Não" yestext="Sim"/>
 	</notification>
 	<notification name="FSAOScriptedNotification">
-		Firestorm Animation Overrider: [AO_MESSAGE]
-		<usetemplate ignoretext="Avisar quando o Firestorm Animation Overrider for acessado por um objeto com script" name="notifyignore"/>
+		Companion Viewer Animation Overrider: [AO_MESSAGE]
+		<usetemplate ignoretext="Avisar quando o Companion Viewer Animation Overrider for acessado por um objeto com script" name="notifyignore"/>
 	</notification>
 	<notification name="OmniFilterNewRuleSet">
 		Digite um nome para o novo conjunto de regras:

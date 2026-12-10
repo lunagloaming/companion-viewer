@@ -8,7 +8,7 @@
 		Second Life şəbəkəsi
 	</string>
 	<string name="SUPPORT_SITE">
-		Firestorm texniki dəstək portalı
+		Companion Viewer xəta izləyicisi
 	</string>
 	<string name="StartupDetectingHardware">
 		Avadanlıq təyin olunur...
@@ -216,7 +216,7 @@ Səs serveri versiyası: [VOICE_VERSION]
 		Çıxış
 	</string>
 	<string name="create_account_url">
-		https://www.firestormviewer.org/join-secondlife/
+		https://join.secondlife.com/
 	</string>
 	<string name="AgniGridLabel">
 		Second Life Əsas Şəbəkəsi (Agni)
@@ -226,7 +226,7 @@ Səs serveri versiyası: [VOICE_VERSION]
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		İstifadə etdiyiniz klientin artıq Second Life oyununa girişi yoxdur. Siz müştərinin yeni versiyasını bu ünvandan yükləyə bilərsiniz:
-https://www.firestormviewer.org/choose-your-platform/
+https://secondlife.com/support/downloads/
 
 Ətraflı məlumat üçün FAQ bölməsinə baxın:
 http://secondlife.com/viewer-access-faq
@@ -547,7 +547,7 @@ Bunun səhv olduğunu düşünürsünüzsə, buraya məktub göndərin: support@
 	</string>
 	<string name="TooltipPrice" value="L$[AMOUNT]: "/>
 	<string name="TooltipSLIcon">
-		Bu bir SecondLife.com, LindenLab.com və ya firestormviewer.org rəsmi domen səhifəsinə keçiddir.
+		Bu bir SecondLife.com və ya LindenLab.com rəsmi domen səhifəsinə keçiddir.
 	</string>
 	<string name="TooltipFlagScript">
 		Skript
@@ -3152,7 +3152,6 @@ Ekran seçimlərində 32 bit rəng rejiminə qoyun.
 		8 bitlik alfa kanalına giriş olmadığı üçün [APP_NAME] tətbiqini başlatmaq mümkün deyil.  Bu problem adətən qrafik kartı drayveri ilə bağlı problemdən qaynaqlanır.
 Yeni video kart drayverlərini quraşdırın.
 Həmçinin monitorunuzu 32-bit True Color (İdarəetmə Paneli &gt; Ekran &gt; Seçimlər) təyin edin.
-Bu mesaj göstərilməyə davam edərsə, [SUPPORT_SITE] saytına daxil olun.
 	</string>
 	<string name="MBPixelFmtSetErr">
 		Piksel formatını təyin etmək mümkün deyil
@@ -3165,7 +3164,6 @@ Bu mesaj göstərilməyə davam edərsə, [SUPPORT_SITE] saytına daxil olun.
 	</string>
 	<string name="MBVideoDrvErr">
 		[APP_NAME] tətbiqini işə salmaq mümkün deyil, çünki qrafik kartı drayverləri səhv quraşdırılıb, köhnəlmiş və ya dəstəklənməyən aparat üçün. Ən son video kart drayverlərini quraşdırın və ya yenidən quraşdırın.
-Bu mesaj göstərilməyə davam edərsə, [SUPPORT_SITE] saytına daxil olun.
 	</string>
 	<string name="5 O&apos;Clock Shadow">
 		Maye

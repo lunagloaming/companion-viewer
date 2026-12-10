@@ -82,7 +82,7 @@ Détails de l&apos;erreur : La notification, appelée &apos;[_NAME]&apos;, est i
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="BadInstallation">
-		Une erreur est survenue lors de la mise à jour de [APP_NAME].  Veuillez [https://www.firestormviewer.org/downloads télécharger la dernière version] du client.
+		Une erreur est survenue lors de la mise à jour de [APP_NAME].  Veuillez télécharger la dernière version du client.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="FoundLegacyNsisInstallation">
@@ -758,11 +758,11 @@ L&apos;objet est peut-être inaccessible ou a peut-être été supprimé.
 		Impossible d&apos;écrire le fichier [[FILE]]
 	</notification>
 	<notification name="UnsupportedHardware">
-		Votre ordinateur ne satisfait pas la configuration système requise pour [APP_NAME]. Les performances risquent d&apos;être médiocres. Malheureusement, la section [SUPPORT_SITE] n&apos;offre aucune aide pour les problèmes de configuration système.
+		Votre ordinateur ne satisfait pas la configuration système requise pour [APP_NAME]. Les performances risquent d&apos;être médiocres.
 
 Consulter [_URL] pour en savoir plus ?
 		<url name="url" option="0">
-			https://wiki.firestormviewer.org/fs_system_requirements
+			https://secondlife.com/system-requirements/
 		</url>
 		<usetemplate ignoretext="Mon matériel n&apos;est pas pris en charge" name="okcancelignore" notext="Non" yestext="Oui"/>
 	</notification>
@@ -1086,11 +1086,9 @@ Recherche effectuée : [FINALQUERY]
 	</notification>
 	<notification name="invalid_tport">
 		Nous avons rencontré des problèmes en essayant de vous téléporter. Vous devrez peut-être vous reconnecter avant de pouvoir vous téléporter.
-Si ce message persiste, veuillez consulter la page [SUPPORT_SITE].
 	</notification>
 	<notification name="invalid_region_handoff">
 		Nous avons rencontré des problèmes en essayant de vous téléporter. Vous devrez peut-être vous reconnecter avant de pouvoir traverser des régions.
-Si ce message persiste, veuillez consulter la page [SUPPORT_SITE].
 	</notification>
 	<notification name="blocked_tport">
 		Désolé, la téléportation est bloquée actuellement. Veuillez réessayer dans un moment.
@@ -1619,23 +1617,21 @@ Si vous utilisez [CURRENT_GRID] pour la première fois, vous devez ouvrir un com
 	<notification name="LoginPacketNeverReceived">
 		Nous avons des difficultés à vous connecter. Il y a peut-être un problème avec votre connexion Internet ou la [CURRENT_GRID].
 
-Vérifiez votre connexion Internet et réessayez dans quelques minutes, cliquez sur Aide pour consulter la page [SUPPORT_SITE] ou bien sur Téléporter pour essayer d&apos;aller chez vous.
+Vérifiez votre connexion Internet et réessayez dans quelques minutes, ou bien cliquez sur Téléporter pour essayer d&apos;aller chez vous.
 		<url name="url">
-			https://www.firestormviewer.org/support/
+			https://support.secondlife.com/
 		</url>
 		<form name="form">
 			<button name="OK" text="OK"/>
-			<button name="Help" text="Aide"/>
 			<button name="Teleport" text="Téléporter"/>
 		</form>
 	</notification>
 	<notification name="LoginPacketNeverReceivedNoTP">
 		Nous avons des problèmes de connexion. Il se peut qu'il y ait un problème avec votre connexion Internet ou avec la [CURRENT_GRID].
 
-Vous pouvez soit vérifier votre connexion Internet et réessayer dans quelques minutes, soit cliquer sur Aide pour afficher [SUPPORT_SITE].
+Vérifiez votre connexion Internet et réessayez dans quelques minutes.
 		<form name="form">
 			<button name="OK" text="OK"/>
-			<button name="Help" text="Aide"/>
 		</form>
 	</notification>
 	<notification name="LoginRemoveMultiGridUserData">
@@ -1848,7 +1844,7 @@ Continuer ?
 		<usetemplate canceltext="Pas maintenant" name="yesnocancelbuttons" notext="Ignorer" yestext="Installer"/>
 	</notification>
 	<notification name="LoginFailedUnknown">
-		Désolé, la connexion a échoué pour un raison non reconnue. Si ce message persiste, veuillez consulter la page [SUPPORT_SITE].
+		Désolé, la connexion a échoué pour un raison non reconnue.
 		<usetemplate name="okbutton" yestext="Quitter"/>
 	</notification>
 	<notification name="DeedObjectToGroup">
@@ -3889,12 +3885,12 @@ Le bouton sera affiché quand il y aura suffisamment de place.
 	</notification>
 	<notification name="MeshUploadErrorDetails">
 		[LABEL] n&apos;a pas pu être téléchargé : [MESSAGE]
-[DETAILS]Voir SecondLife.log pour plus de détails
+[DETAILS]Voir CompanionViewer.log pour plus de détails
 	</notification>
 	<notification name="MeshUploadError">
 		Échec de chargement de [LABEL] : [MESSAGE]
 
-Voir SecondLife.log pour plus de détails.
+Voir CompanionViewer.log pour plus de détails.
 	</notification>
 	<notification name="MeshUploadPermError">
 		Erreur lors de la demande des autorisations de chargement de maillage.
@@ -4289,13 +4285,9 @@ Voulez-vous continuer ?
 	</notification>
 	<global name="UnsupportedShaderRequirements">
 		Vous ne semblez pas répondre à la configuration matérielle requise pour [APP_NAME]. [APP_NAME] requiert le support des shaders OpenGL 2.0 ou plus. Si c'est le cas, vérifiez que vous disposez des derniers pilotes pour votre carte graphique et des derniers Service Packs et correctifs pour votre système d'exploitation.
-
-Si vous continuez à rencontrer des problèmes, veuillez consulter le [SUPPORT_SITE].
 	</global>
 	<global name="UnsupportedGLRequirements">
 		Vous semblez ne pas avoir le matériel requis pour utiliser [APP_NAME]. [APP_NAME] requiert une carte graphique OpenGL avec une prise en charge du multitexturing. Si vous avez une telle carte, assurez-vous que vous avez aussi les pilotes les plus récents pour la carte, ainsi que les service packs et les patchs pour votre système d&apos;exploitation.
-
-Si vous avez toujours des problèmes, veuillez consulter la page [SUPPORT_SITE].
 	</global>
 	<global name="UnsupportedGPU">
 		- Votre carte graphique ne remplit pas les conditions minimum requises.
@@ -4307,7 +4299,7 @@ Si vous avez toujours des problèmes, veuillez consulter la page [SUPPORT_SITE].
 		- Votre mémoire système ne remplit pas les conditions minimum requises.
 	</global>
 	<global name="LLLeapUpdaterFailure">
-		Le lancement du service de mise à jour [UPDATER_APP] a échoué. Veuillez vérifier que le client est correctement installé et qu'il dispose des autorisations nécessaires pour s'exécuter. Si vous continuez à rencontrer des problèmes, veuillez consulter le [SUPPORT_SITE].
+		Le lancement du service de mise à jour [UPDATER_APP] a échoué. Veuillez vérifier que le client est correctement installé et qu'il dispose des autorisations nécessaires pour s'exécuter.
 	</global>
 	<global name="You can only set your 'Home Location' on your land or at a mainland Infohub.">
 		Si vous possédez un terrain, vous pouvez le définir comme domicile.
@@ -5355,8 +5347,7 @@ Simulateur précédent : [OLDVERSION]
 [EWHAT]
 	</notification>
 	<notification name="NoHavok">
-		Certaines fonctions comme [FEATURE] ne sont pas incluses dans cette version de [APP_NAME]. Si vous souhaitez utiliser [FEATURE], veuillez télécharger une version de [APP_NAME] prenant en charge Havok depuis
-[DOWNLOAD_URL]
+		Certaines fonctions comme [FEATURE] ne sont pas incluses dans cette version de [APP_NAME].
 	<form name="form">
 		<ignore name="ignore" text="No Havok Warning"/>
 	</form>
@@ -5569,8 +5560,8 @@ Ce paramètre est destiné aux cas où la détection de la VRAM indique des vale
 	</notification>
 	<notification name="CurrencyURIOverrideReceived">
 		Cette région a choisi de spécifier un portail monétaire tiers.
-Veuillez noter que les achats de devises effectués par le biais de Firestorm Viewer sont des transactions entre vous (l'utilisateur) et le(s) fournisseur(s) ou vendeur(s) de la devise.
-Ni Firestorm Viewer, ni le Phoenix Firestorm Viewer Project Inc. ni son équipe ne peuvent être tenus responsables de tout coût ou dommage résultant directement ou indirectement d'une telle transaction.
+Veuillez noter que les achats de devises effectués par le biais de Companion Viewer sont des transactions entre vous (l'utilisateur) et le(s) fournisseur(s) ou vendeur(s) de la devise.
+Ni Companion Viewer, ni le Phoenix Firestorm Viewer Project Inc. ni son équipe ne peuvent être tenus responsables de tout coût ou dommage résultant directement ou indirectement d'une telle transaction.
 Si vous n'acceptez pas ces conditions d'utilisation, vous ne devez pas effectuer de transactions financières en utilisant ce client.
 		<usetemplate ignoretext="When the region sets a new currency helper." name="okignore" yestext="OK"/>
 	</notification>
@@ -5758,7 +5749,7 @@ Veuillez noter que "Utiliser l'environnement partagé" et "Basé sur le cycle jo
 		L'importation par lot des réglages Windlights est terminée.
 	</notification>
 	<notification name="FSAOScriptedNotification">
-		Superviseur d'animation Firestorm : [AO_MESSAGE]
+		Superviseur d'animation Companion Viewer : [AO_MESSAGE]
 	</notification>
 	<notification name="WarnForceLoginURL">
 		L'URL de l'écran d'accueil de connexion est remplacée à des fins de test.
@@ -5786,17 +5777,11 @@ L'image que vous essayez de télécharger contient un canal alpha (informations 
 Pour améliorer les performances de [APP_NAME], veuillez la mettre sur liste blanche.
 
 Certains programmes antivirus peuvent bloquer par erreur des parties de [APP_NAME], ralentissant ainsi ses performances et provoquant le dysfonctionnement de certaines fonctions. Pour éviter ces problèmes, nous vous recommandons vivement d'ajouter [APP_NAME] à la liste blanche (ou liste d'exclusion) de votre programme antivirus. Cela garantira le bon fonctionnement du client.
-
-Pour obtenir des instructions détaillées sur la manière de mettre [APP_NAME] sur liste blanche - y compris une liste de fichiers et de dossiers à exclure - veuillez consulter notre guide :
-
-https://wiki.firestormviewer.org/antivirus_whitelisting
 	</notification>
 	<notification name="ViewerProcessRunningAsAdmin">
 Un ou plusieurs processus du client s'exécutent actuellement en tant qu'administrateur. Cela peut entraîner un certain nombre de problèmes et empêcher le bon fonctionnement des fichiers multimédias et des pages Web au sein de celui-ci.
 
-Veuillez vous assurer qu'aucun processus du client n'est configuré pour s'exécuter en tant qu'administrateur. Pour plus d'informations, veuillez consulter la page suivante :
-
-https://wiki.firestormviewer.org/fs_media#one_or_more_viewer_processes_are_currently_running_as_administrator_error_message
+Veuillez vous assurer qu'aucun processus du client n'est configuré pour s'exécuter en tant qu'administrateur.
 		 <usetemplate ignoretext="M'avertir lorsque le client est exécuté avec les droits d'administrateur" name="okignore" yestext="OK" />
 	</notification>
 	<notification label="Confirmer le remplacement de la pose" name="ConfirmPoserOverwrite">
