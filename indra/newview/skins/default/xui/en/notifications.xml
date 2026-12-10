@@ -1915,7 +1915,7 @@ Unable to write file [[FILE]]
    icon="alertmodal.tga"
    name="UnsupportedHardware"
    type="alertmodal">
-Just so you know, your computer may not meet [APP_NAME]&apos;s minimum system requirements. You may experience poor performance.
+Just so you know, your computer may not meet [APP_NAME]&apos;s minimum system requirements. You may experience poor performance. Unfortunately, the [SUPPORT_SITE] can't provide technical support for unsupported system configurations.
 
 [MINSPECS]
 
@@ -2742,6 +2742,7 @@ Teleport attempts are limited to 6 per minute. If you are having trouble, wait o
    name="invalid_region_handoff"
    type="alertmodal">
 Problem encountered processing your region crossing. You may need to log back in before you can cross regions.
+If you continue to get this message, please check the [SUPPORT_SITE].
   <tag>fail</tag>
   </notification>
   <notification
@@ -4051,13 +4052,21 @@ Forgetting the logged-in user requires you to log out.
    <tag>fail</tag>
 We&apos;re having trouble connecting. There may be a problem with your Internet connection or the [CURRENT_GRID].
 
-You can either check your Internet connection and try again in a few minutes, or click Teleport to attempt to teleport home.
+You can either check your Internet connection and try again in a few minutes, click Help to view the [SUPPORT_SITE], or click Teleport to attempt to teleport home.
+    <url option="1" name="url">
+
+			https://github.com/lunagloaming/companion-viewer/issues
+    </url>
     <form name="form">
       <button
        default="true"
        index="0"
        name="OK"
        text="OK"/>
+      <button
+       index="1"
+       name="Help"
+       text="Help"/>
       <button
        index="2"
        name="Teleport"
@@ -4072,13 +4081,20 @@ You can either check your Internet connection and try again in a few minutes, or
     <tag>fail</tag>
 We&apos;re having trouble connecting. There may be a problem with your Internet connection or the [CURRENT_GRID].
 
-Check your Internet connection and try again in a few minutes.
+You can either check your Internet connection and try again in a few minutes or click Help to view the [SUPPORT_SITE].
+    <url option="1" name="url">
+			https://github.com/lunagloaming/companion-viewer/issues
+    </url>
     <form name="form">
       <button
        default="true"
        index="0"
        name="OK"
        text="OK"/>
+      <button
+       index="1"
+       name="Help"
+       text="Help"/>
     </form>
   </notification>
 
@@ -4625,6 +4641,7 @@ Proceed?
    name="LoginFailedUnknown"
    type="alertmodal">
 Sorry, login failed for an unrecognized reason.
+If you continue to get this message, please check the [SUPPORT_SITE].
     <tag>confirm</tag>
     <usetemplate
      name="okbutton"

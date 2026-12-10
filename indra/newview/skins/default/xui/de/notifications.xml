@@ -732,7 +732,7 @@ Das Objekt ist möglicherweise außer Reichweite oder wurde gelöscht.
 		Datei [[FILE]] kann nicht geschrieben werden
 	</notification>
 	<notification name="UnsupportedHardware">
-		Ihr Computer entspricht leider nicht den Mindestanforderungen von [APP_NAME]. Dies kann zur Folge haben, dass das Programm nicht sehr gut ausgeführt wird.
+		Ihr Computer entspricht leider nicht den Mindestanforderungen von [APP_NAME]. Dies kann zur Folge haben, dass das Programm nicht sehr gut ausgeführt wird. Bei nicht unterstützten Systemkonfigurationen kann Ihnen unser [SUPPORT_SITE] leider nicht helfen.
 
 [MINSPECS]
 
@@ -1050,6 +1050,7 @@ Es wurde keine Suche durchgeführt.
 	</notification>
 	<notification name="invalid_region_handoff">
 		Bei der Bearbeitung Ihres Regionswechsels ist ein Problem aufgetreten. Sie müssen eventuell neu anmelden, um die Region wechseln zu können.
+Falls diese Meldung weiterhin angezeigt wird, wenden Sie sich bitte an [SUPPORT_SITE].
 	</notification>
 	<notification name="blocked_tport">
 		Teleportieren ist zurzeit leider nicht möglich. Versuchen Sie es später noch einmal.
@@ -1590,24 +1591,26 @@ Falls Sie [CURRENT_GRID] zum ersten Mal verwenden, müssen Sie zuerst ein Konto 
 	<notification name="LoginPacketNeverReceived">
 		Es gibt Probleme mit der Verbindung. Möglicherweise besteht ein Problem mit Ihrer Internetverbindung oder dem [CURRENT_GRID].
 
-Überprüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut, oder klicken Sie auf Teleportieren, um nach Hause zu teleportieren.
+Überprüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut, oder klicken Sie auf Hilfe, um zu [SUPPORT_SITE] zu gelangen, oder klicken Sie auf Teleportieren, um nach Hause zu teleportieren.
 		<url name="url">
-			https://support.secondlife.com/
+			https://github.com/lunagloaming/companion-viewer/issues
 		</url>
 		<form name="form">
 			<button name="OK" text="OK"/>
+			<button name="Help" text="Hilfe"/>
 			<button name="Teleport" text="Teleportieren"/>
 		</form>
 	</notification>
 	<notification name="LoginPacketNeverReceivedNoTP">
 		Es gibt Probleme mit der Verbindung. Möglicherweise besteht ein Problem mit Ihrer Internetverbindung oder dem [CURRENT_GRID].
 
-Überprüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut.
+Überprüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut, oder klicken Sie auf Hilfe, um zu [SUPPORT_SITE] zu gelangen.
 		<url name="url">
-			https://support.secondlife.com/
+			https://github.com/lunagloaming/companion-viewer/issues
 		</url>
 		<form name="form">
 			<button name="OK" text="OK"/>
+			<button name="Help" text="Hilfe"/>
 		</form>
 	</notification>
 	<notification name="WelcomeChooseSex">
@@ -1853,7 +1856,7 @@ Fortfahren?
 		<usetemplate canceltext="Nicht jetzt" name="yesnocancelbuttons" notext="Überspringen" yestext="Installieren"/>
 	</notification>
 	<notification name="LoginFailedUnknown">
-		Die Anmeldung ist aus nicht bekannten Gründen leider fehlgeschlagen.
+		Die Anmeldung ist aus nicht bekannten Gründen leider fehlgeschlagen. Falls diese Meldung weiterhin angezeigt wird, besuchen Sie bitte die [SUPPORT_SITE].
 		<usetemplate name="okbutton" yestext="Beenden"/>
 	</notification>
 	<notification name="DeedObjectToGroup">

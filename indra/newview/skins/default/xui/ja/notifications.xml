@@ -678,7 +678,7 @@ L$が不足しているので、このグループに参加することができ
 	</notification>
 	<notification name="UnsupportedHardware">
 		お使いのコンピュータは、[APP_NAME]の最小システム要件を満たしていません。
-このためパフォーマンスが低下する場合があります。
+このためパフォーマンスが低下する場合があります。恐れ入りますが[SUPPORT_SITE]は、サポートされていないシステム構成に対する技術的サポートを提供できません。
 
 詳細について、[_URL] を確認しますか？
 		<usetemplate ignoretext="使用中のコンピューターのハードウェアがサポートされていないとき" name="okcancelignore" notext="いいえ" yestext="はい"/>
@@ -1053,6 +1053,7 @@ L$が不足しているので、このグループに参加することができ
 	</notification>
 	<notification name="invalid_region_handoff">
 		リージョン間の移動時に問題が発生しました。ログインし直す必要があるかもしれません。
+このメッセージが何度も出る場合は、[SUPPORT_SITE]をご確認ください。
 	</notification>
 	<notification name="blocked_tport">
 		申し訳ございません。テレポートは現在ブロックされています。お手数ですが、しばらくしてから再度お試しください。
@@ -1610,18 +1611,20 @@ https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries
 	<notification name="LoginPacketNeverReceived">
 		接続に時間がかかっております。お使いのインターネット接続か、[CURRENT_GRID]の問題と考えられます。
 
-インターネット接続を確認してから数分後に再接続するか、テレポートをクリックしてホームに移動してみてください。
+インターネット接続を確認してから数分後に再接続するか、ヘルプをクリックして [SUPPORT_SITE]をご覧になるか、テレポートをクリックしてホームに移動してみてください。
 		<form name="form">
 			<button name="OK" text="ＯＫ"/>
+			<button name="Help" text="ヘルプ"/>
 			<button name="Teleport" text="テレポート"/>
 		</form>
 	</notification>
 	<notification name="LoginPacketNeverReceivedNoTP">
 		接続に問題があります。お使いのインターネット接続か、[CURRENT_GRID]の問題と考えられます。
 
-インターネット接続を確認してから数分後に再接続してください。
+インターネット接続を確認してから数分後に再接続するか、ヘルプをクリックして [SUPPORT_SITE]をご覧になるか、テレポートをクリックしてホームに移動してみてください。
 		<form name="form">
 			<button name="OK" text="ＯＫ"/>
+			<button name="Help" text="ヘルプ"/>
 		</form>
 	</notification>
 	<notification name="LoginRemoveMultiGridUserData">
@@ -1830,6 +1833,7 @@ https://secondlife.com/support/downloads/
 	</notification>
 	<notification name="LoginFailedUnknown">
 		申し訳ありませんが、不明な理由によってログインに失敗しました。
+このメッセージが何度も出る場合は、[SUPPORT_SITE] をご確認ください。
 		<usetemplate name="okbutton" yestext="終了"/>
 	</notification>
 	<notification name="DeedObjectToGroup">

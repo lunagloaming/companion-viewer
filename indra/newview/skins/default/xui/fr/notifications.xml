@@ -722,7 +722,7 @@ L&apos;objet est peut-être inaccessible ou a peut-être été supprimé.
 		Impossible d&apos;écrire le fichier [[FILE]]
 	</notification>
 	<notification name="UnsupportedHardware">
-		Votre ordinateur ne satisfait pas la configuration système requise pour [APP_NAME]. Les performances risquent d&apos;être médiocres.
+		Votre ordinateur ne satisfait pas la configuration système requise pour [APP_NAME]. Les performances risquent d&apos;être médiocres. Malheureusement, la section [SUPPORT_SITE] n&apos;offre aucune aide pour les problèmes de configuration système.
 
 Consulter [_URL] pour en savoir plus ?
 		<url name="url" option="0">
@@ -1050,9 +1050,11 @@ Recherche effectuée : [FINALQUERY]
 	</notification>
 	<notification name="invalid_tport">
 		Nous avons rencontré des problèmes en essayant de vous téléporter. Vous devrez peut-être vous reconnecter avant de pouvoir vous téléporter.
+Si ce message persiste, veuillez consulter la page [SUPPORT_SITE].
 	</notification>
 	<notification name="invalid_region_handoff">
 		Nous avons rencontré des problèmes en essayant de vous téléporter. Vous devrez peut-être vous reconnecter avant de pouvoir traverser des régions.
+Si ce message persiste, veuillez consulter la page [SUPPORT_SITE].
 	</notification>
 	<notification name="blocked_tport">
 		Désolé, la téléportation est bloquée actuellement. Veuillez réessayer dans un moment.
@@ -1581,21 +1583,23 @@ Si vous utilisez [CURRENT_GRID] pour la première fois, vous devez ouvrir un com
 	<notification name="LoginPacketNeverReceived">
 		Nous avons des difficultés à vous connecter. Il y a peut-être un problème avec votre connexion Internet ou la [CURRENT_GRID].
 
-Vérifiez votre connexion Internet et réessayez dans quelques minutes, ou bien cliquez sur Téléporter pour essayer d&apos;aller chez vous.
+Vérifiez votre connexion Internet et réessayez dans quelques minutes, cliquez sur Aide pour consulter la page [SUPPORT_SITE] ou bien sur Téléporter pour essayer d&apos;aller chez vous.
 		<url name="url">
-			https://support.secondlife.com/
+			https://github.com/lunagloaming/companion-viewer/issues
 		</url>
 		<form name="form">
 			<button name="OK" text="OK"/>
+			<button name="Help" text="Aide"/>
 			<button name="Teleport" text="Téléporter"/>
 		</form>
 	</notification>
 	<notification name="LoginPacketNeverReceivedNoTP">
 		Nous avons des problèmes de connexion. Il se peut qu'il y ait un problème avec votre connexion Internet ou avec la [CURRENT_GRID].
 
-Vérifiez votre connexion Internet et réessayez dans quelques minutes.
+Vous pouvez soit vérifier votre connexion Internet et réessayer dans quelques minutes, soit cliquer sur Aide pour afficher [SUPPORT_SITE].
 		<form name="form">
 			<button name="OK" text="OK"/>
+			<button name="Help" text="Aide"/>
 		</form>
 	</notification>
 	<notification name="LoginRemoveMultiGridUserData">
@@ -1809,7 +1813,7 @@ Continuer ?
 		<usetemplate canceltext="Pas maintenant" name="yesnocancelbuttons" notext="Ignorer" yestext="Installer"/>
 	</notification>
 	<notification name="LoginFailedUnknown">
-		Désolé, la connexion a échoué pour un raison non reconnue.
+		Désolé, la connexion a échoué pour un raison non reconnue. Si ce message persiste, veuillez consulter la page [SUPPORT_SITE].
 		<usetemplate name="okbutton" yestext="Quitter"/>
 	</notification>
 	<notification name="DeedObjectToGroup">
