@@ -48,10 +48,22 @@ namespace
     constexpr char RELEASES[] = "https://api.github.com/repos/lunagloaming/companion-viewer/releases";
     constexpr char RELEASE_PREFIX[] = "Companion_Release_";
     constexpr char NIGHTLY_PREFIX[] = "Companion_Nightly_";
+    constexpr char BETA_PREFIX[] = "Companion_Beta_";
 
-    bool isNightly()
+    // The kind of build this is, from its channel: CompanionViewer-Nightly, CompanionViewer-Beta
+    // or CompanionViewer; a nightly or beta only hears about newer builds of its own kind
+    const char* kindName()
     {
-        return LLVersionInfo::instance().getChannel().find("Nightly") != std::string::npos;
+        const std::string& channel = LLVersionInfo::instance().getChannel();
+        if (channel.find("Nightly") != std::string::npos)
+        {
+            return "nightly";
+        }
+        if (channel.find("Beta") != std::string::npos)
+        {
+            return "beta";
+        }
+        return "release";
     }
 
     // "7.2.5.82111" as numbers; empty if any part isn't one
@@ -71,10 +83,11 @@ namespace
 
     void checkCoro()
     {
-        const bool nightly = isNightly();
-        const std::string prefix = nightly ? NIGHTLY_PREFIX : RELEASE_PREFIX;
-        // Nightlies are prereleases, which "latest" never names; only the newest one is kept
-        const std::string url = std::string(RELEASES) + (nightly ? "?per_page=10" : "/latest");
+        const std::string kind = kindName();
+        const bool release = kind == "release";
+        const std::string prefix = release ? RELEASE_PREFIX : kind == "beta" ? BETA_PREFIX : NIGHTLY_PREFIX;
+        // Nightlies and betas are prereleases, which "latest" never names; only the newest of each is kept
+        const std::string url = std::string(RELEASES) + (release ? "/latest" : "?per_page=10");
 
         LLCoreHttpUtil::HttpCoroutineAdapter::ptr_t adapter =
             std::make_shared<LLCoreHttpUtil::HttpCoroutineAdapter>("FSNewReleaseCheck", LLCore::HttpRequest::DEFAULT_POLICY_ID);
@@ -84,7 +97,7 @@ namespace
         // GitHub refuses requests without one; it names the program only
         headers->append("User-Agent", "CompanionViewer");
 
-        LL_INFOS("NewRelease") << "Asking GitHub for the newest " << (nightly ? "nightly" : "release") << LL_ENDL;
+        LL_INFOS("NewRelease") << "Asking GitHub for the newest " << kind << LL_ENDL;
         LLSD result = adapter->getJsonAndSuspend(request, url, headers);
         LLCore::HttpStatus status = LLCoreHttpUtil::HttpCoroutineAdapter::getStatusFromLLSD(
             result[LLCoreHttpUtil::HttpCoroutineAdapter::HTTP_RESULTS]);
