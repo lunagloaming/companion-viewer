@@ -54,7 +54,8 @@ elseif (DARWIN)
     INSTALL_RPATH "@executable_path/../../../../Frameworks;@executable_path/../Frameworks;@executable_path/../Frameworks/plugins"
     MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/slplugin_info.plist
     # <FS:TJ> [FIRE-36985] Fix multiple Firestorm dock icons in macOS 27.2+
-    XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "org.companionviewer.viewer.slplugin"
+    #XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "org.firestormviewer.firestorm.slplugin"
+    XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "org.companionviewer.viewer.slplugin" # <FS:Luna Witch/> Companion branding: our bundle identifier
     # </FS:TJ>
     XCODE_ATTRIBUTE_DEBUG_INFORMATION_FORMAT "dwarf-with-dsym"
   )

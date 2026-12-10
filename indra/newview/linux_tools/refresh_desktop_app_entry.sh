@@ -10,6 +10,12 @@ function install_desktop_entry()
     local installation_prefix="$1"
     local desktop_entries_dir="$2"
 
+    # <FS:Luna Witch> Companion branding: our name, start script, icon and window class; Firestorm's lines were
+    #   Name=Firestorm Viewer
+    #   Exec=${installation_prefix}/firestorm
+    #   Icon=${installation_prefix}/firestorm_icon.png
+    #   StartupWMClass=do-not-directly-run-firestorm-bin
+    # and the entry was written to firestorm-viewer.desktop
     local desktop_entry="\
 [Desktop Entry]\n\
 Name=Companion Viewer\n\
@@ -26,6 +32,7 @@ StartupWMClass=do-not-directly-run-companionviewer-bin"
     echo " - Installing menu entries in ${desktop_entries_dir}"
     mkdir -vp "${desktop_entries_dir}"
     echo -e $desktop_entry > "${desktop_entries_dir}/companionviewer.desktop" || "Failed to install application menu!"
+    # </FS:Luna Witch>
 }
 
 if [ "$UID" == "0" ]; then

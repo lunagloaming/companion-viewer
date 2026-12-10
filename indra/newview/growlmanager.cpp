@@ -209,7 +209,8 @@ void GrowlManager::loadConfig()
         }
         configs.close();
 
-        this->mNotifier->registerApplication("Companion Viewer", notificationTypes);
+        //this->mNotifier->registerApplication("Firestorm Viewer", notificationTypes);
+        this->mNotifier->registerApplication("Companion Viewer", notificationTypes); // <FS:Luna Witch/> Companion branding
     }
     else
     {

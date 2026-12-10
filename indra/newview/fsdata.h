@@ -77,9 +77,10 @@ public:
     static LLSD getSystemInfo();
     static void callbackReqInfo(const LLSD &notification, const LLSD &response);
 
-    // Companion Viewer: MOTD display is disabled until we have our own MOTD source
-    // (fsdata and the grid's login message would show Firestorm/LL text).
+    // <FS:Luna Witch> Companion branding: no message of the day, since Firestorm's (and the
+    // grid's fallback) are not our messages
     static constexpr bool MOTD_ENABLED = false;
+    // </FS:Luna Witch>
 
     std::string getOpenSimMOTD() const { return mOpenSimMOTD; }
     void selectNextMOTD();

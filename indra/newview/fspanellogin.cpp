@@ -93,7 +93,7 @@ std::string FSPanelLogin::sPendingNewGridURI{};
 // For new accounts without a last name "Resident" is added as a last name.
 static std::string canonicalize_username(const std::string& name);
 
-// Companion Viewer: grids that use Firestorm's hosted splash page get the bundled
+// <FS:Luna Witch> Companion branding: grids that use Firestorm's hosted splash page get the bundled
 // skins/*/html/en-us/login/index.html instead. Explicit LoginPage/ForceLoginURL
 // overrides and grids with their own login page are left alone.
 static bool show_bundled_login_page(LLMediaCtrl* web_browser)
@@ -137,6 +137,7 @@ static bool show_bundled_login_page(LLMediaCtrl* web_browser)
     }
     return true;
 }
+// </FS:Luna Witch>
 
 class LLLoginLocationAutoHandler : public LLCommandHandler
 {
@@ -524,12 +525,14 @@ void FSPanelLogin::showLoginWidgets()
         sInstance->getChildView("login_widgets")->setVisible( true);
         LLMediaCtrl* web_browser = sInstance->getChild<LLMediaCtrl>("login_html");
 
+        // <FS:Luna Witch> Companion branding: our bundled page instead of Firestorm's hosted one
         if (!show_bundled_login_page(web_browser))
         {
             // *TODO: Append all the usual login parameters, like first_login=Y etc.
             std::string splash_screen_url = LLGridManager::getInstance()->getLoginPage();
             web_browser->navigateTo( splash_screen_url, HTTP_CONTENT_TEXT_HTML );
         }
+        // </FS:Luna Witch>
         LLUICtrl* username_combo = sInstance->getChild<LLUICtrl>("username_combo");
         username_combo->setFocus(true);
     }
@@ -926,10 +929,12 @@ void FSPanelLogin::loadLoginPage()
 {
     if (!sInstance) return;
 
+    // <FS:Luna Witch> Companion branding: our bundled page instead of Firestorm's hosted one
     if (show_bundled_login_page(sInstance->getChild<LLMediaCtrl>("login_html")))
     {
         return;
     }
+    // </FS:Luna Witch>
 
     LLURI login_page = LLURI(LLGridManager::getInstance()->getLoginPage());
     LLSD params(login_page.queryMap());

@@ -3444,7 +3444,8 @@ bool idle_startup()
         gSavedSettings.setBOOL("FirstLoginThisInstall", false);
 
         // <FS:Techwolf Lupindo> FIRE-6643 Display MOTD when login screens are disabled
-        if (gSavedSettings.getBOOL("FSDisableLoginScreens") && !gAgent.mMOTD.empty())
+        //if (gSavedSettings.getBOOL("FSDisableLoginScreens"))
+        if (gSavedSettings.getBOOL("FSDisableLoginScreens") && !gAgent.mMOTD.empty()) // <FS:Luna Witch/> Companion branding: Firestorm's MOTD is off, so there may be nothing to show
         {
             FSCommon::report_to_nearby_chat(gAgent.mMOTD);
         }
@@ -5003,7 +5004,8 @@ bool process_login_success_response(U32 &first_sim_size_x, U32 &first_sim_size_y
 
     // If MOTD has not been set by fsdata, fallback to LL MOTD
 // <FS:CR> FIRE-8571, FIRE-9274
-    if (FSData::MOTD_ENABLED && (gAgent.mMOTD.empty() || !LLGridManager::getInstance()->isInSLMain()))
+    //if (gAgent.mMOTD.empty() || !LLGridManager::getInstance()->isInSLMain())
+    if (FSData::MOTD_ENABLED && (gAgent.mMOTD.empty() || !LLGridManager::getInstance()->isInSLMain())) // <FS:Luna Witch/> Companion branding: no MOTD at all, not even Linden Lab's fallback
 // </FS:CR>
     {
         gAgent.mMOTD.assign(response["message"]);

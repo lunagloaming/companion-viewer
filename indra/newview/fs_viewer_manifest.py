@@ -4,7 +4,7 @@ import tarfile
 
 class FSViewerManifest:
     def fs_installer_basename(self):
-        # Companion Viewer: packages are named after the channel and the full version,
+        # <FS:Luna Witch> Companion branding: packages are named after the channel and the full version,
         # e.g. CompanionViewer-Nightly-7.4.0.83387, with -AVX2 after the channel for AVX2 builds
         name = self.fs_install_name()
         if self.fs_is_avx2():
@@ -21,6 +21,7 @@ class FSViewerManifest:
         # title, Start menu entry and installed programs list
         variant = self.channel_variant().lstrip("-_ ").strip()
         return " ".join(["Companion Viewer"] + variant.split())
+    # </FS:Luna Witch>
 
     def fs_is_opensim(self):
         return self.args['viewer_flavor'] == 'oss' #Havok would be hvk
