@@ -199,7 +199,7 @@ configuration options for advanced troubleshooters.
 7. OBTAINING AND WORKING WITH THE CLIENT SOURCE CODE
 -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
-Companion Viewer is based on the Firestorm viewer
+Companion is based on the Firestorm viewer
 <https://www.firestormviewer.org>, and its source code is available under
 an Open Source license compatible with the 'LGPL'.
 
