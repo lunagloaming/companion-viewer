@@ -400,7 +400,10 @@ void LLDir::setInstanceCacheSubdir(const std::string& subdir)
     }
 }
 
+// Firestorm's getCacheDir(), renamed: the cache folder without the instance sub-folder
+//const std::string  LLDir::getCacheDir(bool get_default) const
 const std::string  LLDir::getCacheBaseDir(bool get_default) const
+// </FS:Luna Witch>
 {
     if (mCacheDir.empty() || get_default)
     {
