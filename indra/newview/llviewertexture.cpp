@@ -653,6 +653,14 @@ void LLViewerTexture::updateClass()
             target = llclamp(live, target_for(ceiling / 2.f), target);
         }
     }
+    // Without the card's free memory (macOS, most Intel GPUs, a budget set by hand) nothing measures what
+    // render targets and the driver use besides our textures. Keep Firestorm's margin for it there: it
+    // doubled a count without mipmaps, about 1.5 times what is counted now.
+    constexpr F32 UNMEASURED_MARGIN = 1.5f;
+    if (card_free_mb < 0)
+    {
+        target = llmax(target / UNMEASURED_MARGIN, MIN_VRAM_BUDGET);
+    }
 
     // System memory limits the budget the same way. On Linux (seen with NVIDIA) what textures and vertex
     // buffers use shows up about one for one in the viewer's own memory, so a budget taken from a 24 GB card
@@ -795,11 +803,13 @@ void LLViewerTexture::updateClass()
 
     // <FS:Luna Witch> Only a minimized or hidden viewer frees its textures. A visible window without focus did too,
     // so watching one viewer while using another blurred every texture and sharpened them all again later.
-    // With the budget taken from the card, another viewer that needs the memory gets it anyway.
+    // With the budget taken from the card, another viewer that needs the memory gets it anyway; without the
+    // card's free memory it doesn't, so there an unfocused viewer still frees its textures, as in Firestorm.
     //bool in_background = (gViewerWindow && !gViewerWindow->getWindow()->getVisible()) || !gFocusMgr.getAppHasFocus();
     //bool is_minimized  = gViewerWindow && gViewerWindow->getWindow()->getMinimized() && in_background;
     bool is_minimized  = gViewerWindow && gViewerWindow->getWindow()->getMinimized();
-    bool in_background = (gViewerWindow && !gViewerWindow->getWindow()->getVisible()) || is_minimized;
+    bool in_background = (gViewerWindow && !gViewerWindow->getWindow()->getVisible()) || is_minimized
+                         || (card_free_mb < 0 && !gFocusMgr.getAppHasFocus());
     // </FS:Luna Witch>
     if (in_background)
     {
