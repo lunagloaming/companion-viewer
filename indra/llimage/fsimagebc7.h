@@ -90,6 +90,8 @@ namespace FSBC7Compressor
 {
     // Queues a copy of a decoded image; the returned id names the job (never 0).
     U64 queue(const LLPointer<LLImageRaw>& source);
+    // The waiting copies already hold as much memory as allowed: don't make another. Any thread.
+    bool isBacklogged();
     // The job isn't wanted any more: its texture was replaced or freed. Any thread.
     void cancel(U64 id);
     // A finished job, if there is one: its id and the result (null when BC7 would harm the texture,

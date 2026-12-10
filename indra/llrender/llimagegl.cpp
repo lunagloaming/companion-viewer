@@ -2799,6 +2799,9 @@ void LLImageGL::cancelBC7()
 {
     U64 id = 0;
     {
+        // Always lock before looking at mBC7JobId: applyCompressedBC7() clears it before a swap and holds this
+        // lock through the swap, which is what keeps a texture destroyed meanwhile from being freed under it.
+        // An early return without the lock would break that.
         std::lock_guard<std::mutex> lock(sBC7JobMutex);
         if (mBC7JobId == 0)
         {
@@ -2815,10 +2818,21 @@ void LLImageGL::cancelBC7()
 void LLImageGL::applyCompressedBC7()
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
+    // A texture made on the GL thread (RenderGLMultiThreadedTextures) gets its new texture name on the main
+    // thread a little later (syncTexName). A copy finished before then waits for it, a few frames at most,
+    // with its job still listed, so cancelBC7() still covers it.
+    constexpr S32 MAX_WAIT_FRAMES = 30;
+    struct Waiting
+    {
+        U64 id = 0;
+        LLPointer<FSImageBC7> bc7;
+        S32 frames = 0;
+    };
+    static std::vector<Waiting>& waiting = *new std::vector<Waiting>; // main thread only
+
     S32 swapped = 0;
-    U64 id = 0;
-    LLPointer<FSImageBC7> bc7;
-    while (swapped < MAX_BC7_SWAPS_PER_FRAME && FSBC7Compressor::takeResult(id, bc7))
+    // Returns true when the copy was swapped in
+    auto apply = [&](U64 id, const LLPointer<FSImageBC7>& bc7, S32 frames) -> bool
     {
         // Held through the swap: a texture destroyed meanwhile (on any thread) waits in cancelBC7() until it
         // is done, instead of being freed under it
@@ -2826,24 +2840,50 @@ void LLImageGL::applyCompressedBC7()
         auto it = sBC7Jobs.find(id);
         if (it == sBC7Jobs.end())
         {
-            continue;   // cancelled: the texture changed or is gone
+            return false;   // cancelled: the texture changed or is gone
         }
         const BC7Job job = it->second;
-        sBC7Jobs.erase(it);
         LLImageGL* image = job.image;
+        if (bc7.notNull() && image->mTexName != job.tex_name && frames < MAX_WAIT_FRAMES)
+        {
+            waiting.push_back({ id, bc7, frames + 1 }); // not handed to the main thread yet
+            return false;
+        }
+        sBC7Jobs.erase(it);
         if (image->mBC7JobId == id)
         {
             image->mBC7JobId = 0;
         }
-        // Still the texture it was made for, at the same size (a texture made on the GL thread is only
-        // handed to the main thread later: then it is left uncompressed)
+        // Still the texture it was made for, at the same size
         if (bc7.isNull() || image->mIsBC7 || image->mTexName == 0 || image->mTexName != job.tex_name
             || image->mCurrentDiscardLevel != job.discard
             || bc7->getWidth() != (U32)image->getWidth(job.discard) || bc7->getHeight() != (U32)image->getHeight(job.discard))
         {
+            return false;
+        }
+        return image->swapInBC7(*bc7);
+    };
+
+    std::vector<Waiting> retry;
+    retry.swap(waiting);
+    for (const Waiting& w : retry)
+    {
+        if (swapped >= MAX_BC7_SWAPS_PER_FRAME)
+        {
+            waiting.push_back(w); // next frame, without counting this one
             continue;
         }
-        if (image->swapInBC7(*bc7))
+        if (apply(w.id, w.bc7, w.frames))
+        {
+            ++swapped;
+        }
+    }
+
+    U64 id = 0;
+    LLPointer<FSImageBC7> bc7;
+    while (swapped < MAX_BC7_SWAPS_PER_FRAME && FSBC7Compressor::takeResult(id, bc7))
+    {
+        if (apply(id, bc7, 0))
         {
             ++swapped;
         }
