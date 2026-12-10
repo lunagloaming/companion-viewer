@@ -514,8 +514,9 @@ void LLMultiSliderCtrl::onTabInto()
 
 void LLMultiSliderCtrl::reportInvalidData()
 {
-    // Companion Viewer: an out-of-range or invalid number typed into the box is silent.
-    // make_ui_sound("UISndBadKeystroke");
+    // <FS:Luna Witch> An out-of-range or invalid number typed into the box is silent
+    //make_ui_sound("UISndBadKeystroke");
+    // </FS:Luna Witch>
 }
 
 // virtual

@@ -2999,8 +2999,9 @@ bool LLScrollListCtrl::handleUnicodeCharHere(llwchar uni_char)
 
 void LLScrollListCtrl::reportInvalidInput()
 {
-    // Companion Viewer: arrowing past the top or bottom of a list is silent.
-    // make_ui_sound("UISndBadKeystroke");
+    // <FS:Luna Witch> Arrowing past the top or bottom of a list is silent
+    //make_ui_sound("UISndBadKeystroke");
+    // </FS:Luna Witch>
 }
 
 bool LLScrollListCtrl::isRepeatedChars(const LLWString& string) const
