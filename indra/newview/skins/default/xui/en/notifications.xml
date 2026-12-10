@@ -15036,9 +15036,9 @@ Bulk import of Windlights has finished.
    <unique combine = "cancel_old">
      <context>FSAOScriptedNotification</context>
    </unique>
-Companion Viewer Animation Overrider: [AO_MESSAGE]
+Companion Animation Overrider: [AO_MESSAGE]
    <usetemplate
-    ignoretext="Warn me when the Companion Viewer Animation Overrider gets accessed by a scripted object"
+    ignoretext="Warn me when the Companion Animation Overrider gets accessed by a scripted object"
     name="notifyignore"/>
   </notification>
   <notification

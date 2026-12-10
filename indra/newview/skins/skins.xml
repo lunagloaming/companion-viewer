@@ -52,7 +52,7 @@
 
     <map>
       <key>name</key>
-      <string>Companion Viewer</string>
+      <string>Companion</string>
       <key>folder</key>
       <string>firestorm</string>
       <key>themes</key>

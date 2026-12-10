@@ -8,16 +8,16 @@
 		[當前伺服器]
 	</string>
 	<string name="APP_NAME">
-		Companion Viewer
+		Companion
 	</string>
 	<string name="CAPITALIZED_APP_NAME">
-		COMPANION VIEWER
+		COMPANION
 	</string>
 	<string name="SECOND_LIFE_GRID">
 		第二人生
 	</string>
 	<string name="SUPPORT_SITE">
-		Companion Viewer 問題追蹤
+		Companion 問題追蹤
 	</string>
 	<!-- Will be set in fsgridhandler.cpp / llviewernetwork.cpp -->
 	<string name="VIEWER_GENERATION">
@@ -4969,7 +4969,7 @@ support@secondlife.com.
 		[APP_NAME] 安裝中...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		你的 [APP_NAME] 正在更新為最新發行版。可能要等一會，請耐心稍候。
+		你的 [APP_NAME] Viewer 正在更新為最新發行版。可能要等一會，請耐心稍候。
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		更新下載中...

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <strings>
 	<string name="SUPPORT_SITE">
-		system zgłoszeń Companion Viewer
+		system zgłoszeń Companion
 	</string>
 	<string name="StartupLoading">
 		Ładowanie przeglądarki [APP_NAME]...
@@ -2769,16 +2769,16 @@ Jeśli ciągle otrzymujesz tę wiadomość, to skontaktuj się z pomocą technic
 		Rezydent, do którego wysłałeś/aś wiadomość prywatną znajduje się w trybie zajętości i nie chce, aby mu przeszkadzano. Oznacza to, iż Twoja wiadomość zostanie zapisana do przejrzenia na później.
 	</string>
 	<string name="AutoResponseModeDefault">
-		Rezydent, do którego wysłałeś/aś wiadomość prywatną aktywował w [APP_NAME] tryb autoodpowiedzi i nie chce, aby mu przeszkadzano. Oznacza to, iż Twoja wiadomość zostanie zapisana do przejrzenia na później.
+		Rezydent, do którego wysłałeś/aś wiadomość prywatną aktywował w przeglądarce [APP_NAME] tryb autoodpowiedzi i nie chce, aby mu przeszkadzano. Oznacza to, iż Twoja wiadomość zostanie zapisana do przejrzenia na później.
 	</string>
 	<string name="AutoResponseModeNonFriendsDefault">
-		Rezydent, do którego wysłałeś/aś wiadomość prywatną aktywował w [APP_NAME] tryb autoodpowiedzi i nie chce, aby mu przeszkadzano. Oznacza to, iż Twoja wiadomość zostanie zapisana do przejrzenia na później.
+		Rezydent, do którego wysłałeś/aś wiadomość prywatną aktywował w przeglądarce [APP_NAME] tryb autoodpowiedzi i nie chce, aby mu przeszkadzano. Oznacza to, iż Twoja wiadomość zostanie zapisana do przejrzenia na później.
 	</string>
 	<string name="RejectTeleportOffersResponseDefault">
-		Rezydent, do którego wysłałeś/aś wiadomość aktywował w [APP_NAME] tryb odrzucania próśb oraz propozycji teleportacji i nie chce, aby mu nimi przeszkadzano. Możesz w dalszym ciągu wysłać wiadomość prywatną ręcznie.
+		Rezydent, do którego wysłałeś/aś wiadomość aktywował w przeglądarce [APP_NAME] tryb odrzucania próśb oraz propozycji teleportacji i nie chce, aby mu nimi przeszkadzano. Możesz w dalszym ciągu wysłać wiadomość prywatną ręcznie.
 	</string>
 	<string name="RejectFriendshipRequestsResponseDefault">
-		Rezydent, do którego wysłałeś/aś wiadomość aktywował w [APP_NAME] tryb odrzucania zaproszeń do znajomych i nie chce, aby mu nimi przeszkadzano. Możesz w dalszym ciągu wysłać wiadomość prywatną ręcznie.
+		Rezydent, do którego wysłałeś/aś wiadomość aktywował w przeglądarce [APP_NAME] tryb odrzucania zaproszeń do znajomych i nie chce, aby mu nimi przeszkadzano. Możesz w dalszym ciągu wysłać wiadomość prywatną ręcznie.
 	</string>
 	<string name="MutedAvatarsResponseDefault">
 		Rezydent, do którego wysłałeś/aś wiadomość zablokował Cię.
@@ -4685,7 +4685,7 @@ Zainstaluj ponownie [APP_NAME].
 		Instalowanie [APP_NAME]...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		Twoja wersja [APP_NAME] jest aktualizowana do najnowszej wersji. Prosimy o cierpliwość.
+		Twoja wersja klienta [APP_NAME] jest aktualizowana do najnowszej wersji. Prosimy o cierpliwość.
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		Pobieranie aktualizacji...

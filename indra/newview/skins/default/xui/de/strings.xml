@@ -8,7 +8,7 @@
 		Second Life-Grid:
 	</string>
 	<string name="SUPPORT_SITE">
-		Companion Viewer-Fehlertracker
+		Companion-Fehlertracker
 	</string>
 	<string name="StartupLoading">
 		[APP_NAME] wird geladen...
@@ -2823,16 +2823,16 @@ Falls diese Meldung weiterhin angezeigt wird, wenden Sie sich unter http://suppo
 		Dieser Einwohner hat den Nicht-stören-Modus aktiviert und wird Ihre Nachricht später sehen.
 	</string>
 	<string name="AutoResponseModeDefault">
-		Dieser Einwohner hat den [APP_NAME]-Modus „Automatische Antwort“ aktiviert. Dies bedeutet, dass er nicht gestört werden möchte. Er wird Ihre Nachricht später sehen.
+		Dieser Einwohner hat den [APP_NAME]-Viewer-Modus „Automatische Antwort“ aktiviert. Dies bedeutet, dass er nicht gestört werden möchte. Er wird Ihre Nachricht später sehen.
 	</string>
 	<string name="AutoResponseModeNonFriendsDefault">
-		Dieser Einwohner hat den [APP_NAME]-Modus „Automatische Antwort“ aktiviert. Dies bedeutet, dass er nicht gestört werden möchte. Er wird Ihre Nachricht später sehen.
+		Dieser Einwohner hat den [APP_NAME]-Viewer-Modus „Automatische Antwort“ aktiviert. Dies bedeutet, dass er nicht gestört werden möchte. Er wird Ihre Nachricht später sehen.
 	</string>
 	<string name="RejectTeleportOffersResponseDefault">
-		Dieser Einwohner hat den [APP_NAME]-Modus „Teleport-Angebote und -Anforderungen abweisen“ aktiviert. Dies bedeutet, dass er nicht mit Teleport-Angeboten oder -Anforderungen gestört werden möchte. Sie können Ihm weiterhin eine Nachricht senden.
+		Dieser Einwohner hat den [APP_NAME]-Viewer-Modus „Teleport-Angebote und -Anforderungen abweisen“ aktiviert. Dies bedeutet, dass er nicht mit Teleport-Angeboten oder -Anforderungen gestört werden möchte. Sie können Ihm weiterhin eine Nachricht senden.
 	</string>
 	<string name="RejectFriendshipRequestsResponseDefault">
-		Dieser Einwohner hat den [APP_NAME]-Modus „Alle Freundschaftsanfragen abweisen“ aktiviert. Dies bedeutet, dass er nicht mit Freundschaftsanfragen gestört werden möchte. Sie können Ihm weiterhin eine Nachricht senden.
+		Dieser Einwohner hat den [APP_NAME]-Viewer-Modus „Alle Freundschaftsanfragen abweisen“ aktiviert. Dies bedeutet, dass er nicht mit Freundschaftsanfragen gestört werden möchte. Sie können Ihm weiterhin eine Nachricht senden.
 	</string>
 	<string name="MutedAvatarsResponseDefault">
 		Dieser Einwohner hat den Empfang Ihrer Nachrichten blockiert.
@@ -4812,7 +4812,7 @@ Bitte installieren Sie [APP_NAME] erneut.
 		[APP_NAME] wird installiert...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		Ihr [APP_NAME] wird aktualisiert.  Dies kann einen Moment dauern. Wir bitten um Ihr Verständnis.
+		Ihr [APP_NAME]-Viewer wird aktualisiert.  Dies kann einen Moment dauern. Wir bitten um Ihr Verständnis.
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		Aktualisierung wird heruntergeladen...

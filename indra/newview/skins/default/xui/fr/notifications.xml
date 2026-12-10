@@ -5749,7 +5749,7 @@ Veuillez noter que "Utiliser l'environnement partagé" et "Basé sur le cycle jo
 		L'importation par lot des réglages Windlights est terminée.
 	</notification>
 	<notification name="FSAOScriptedNotification">
-		Superviseur d'animation Companion Viewer : [AO_MESSAGE]
+		Superviseur d'animation Companion : [AO_MESSAGE]
 	</notification>
 	<notification name="WarnForceLoginURL">
 		L'URL de l'écran d'accueil de connexion est remplacée à des fins de test.

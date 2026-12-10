@@ -3,14 +3,14 @@
 	<tab_container name="about_tab">
 		<panel label="Informacje" name="support_panel">
 			<text name="support_intro">
-				Companion Viewer jest oparty na Firestormie:
+				Companion jest oparty na Firestormie:
 https://www.firestormviewer.org
 			</text>
 			<button label="Kopiuj do schowka" name="copy_btn"/>
 		</panel>
 		<panel label="Podziękowania" name="credits_panel">
 			<text name="linden_intro">
-				Stworzenie Companion Viewera i Firestorma nie byłoby możliwe bez decyzji Linden Lab o upublicznieniu kodu oryginalnego klienta Second Life.
+				Stworzenie Companiona i Firestorma nie byłoby możliwe bez decyzji Linden Lab o upublicznieniu kodu oryginalnego klienta Second Life.
 Wkład open source od:
 			</text>
 		</panel>

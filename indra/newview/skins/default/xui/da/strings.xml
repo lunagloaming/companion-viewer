@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <strings>
 	<string name="SUPPORT_SITE">
-		Companion Viewers fejlsporing
+		Companions fejlsporing
 	</string>
 	<string name="StartupDetectingHardware">
 		Detekterer hardware...
@@ -3640,7 +3640,7 @@ Din skærm skal også være sat op til at køre "True Color (32-bit)"  i din dis
 		Installerer [APP_NAME]...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		Din [APP_NAME] bliver opdateret til nyeste version.  Dette kan tage noget tid, så venligst vær tålmodig.
+		Din [APP_NAME] klient bliver opdateret til nyeste version.  Dette kan tage noget tid, så venligst vær tålmodig.
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		Download færdig...

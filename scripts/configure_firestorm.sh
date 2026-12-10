@@ -69,7 +69,7 @@ showUsage()
     echo
     echo "  --clean                  : Remove past builds & configuration"
     echo "  --config                 : Generate a new architecture-specific config"
-    echo "  --build                  : Build Companion Viewer"
+    echo "  --build                  : Build Companion"
     echo "  --run-tests              : Enable tests when configuring; run them after building"
     echo "  --version                : Update version number"
     echo "  --chan  [Release|Beta|Private]   : Private is the default, sets channel"

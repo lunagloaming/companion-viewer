@@ -4,7 +4,7 @@
 		Grid do Second Life:
 	</string>
 	<string name="SUPPORT_SITE">
-		rastreador de problemas do Companion Viewer
+		rastreador de problemas do Companion
 	</string>
 	<string name="StartupLoading">
 		Carregando [APP_NAME]...
@@ -2723,16 +2723,16 @@ Se você continuar recebendo esta mensagem, entre em contato com o suporte do Se
 		Este residente ativou o modo Não Perturbe e verá sua mensagem mais tarde.
 	</string>
 	<string name="AutoResponseModeDefault">
-		Este residente ativou o modo "Resposta automática" no [APP_NAME]. Isso significa que ele não quer ser incomodado. Ele verá sua mensagem mais tarde.
+		Este residente ativou o modo "Resposta automática" no viewer [APP_NAME]. Isso significa que ele não quer ser incomodado. Ele verá sua mensagem mais tarde.
 	</string>
 	<string name="AutoResponseModeNonFriendsDefault">
-		Este residente ativou o modo "Resposta automática" no [APP_NAME]. Isso significa que ele não quer ser incomodado. Ele verá sua mensagem mais tarde.
+		Este residente ativou o modo "Resposta automática" no viewer [APP_NAME]. Isso significa que ele não quer ser incomodado. Ele verá sua mensagem mais tarde.
 	</string>
 	<string name="RejectTeleportOffersResponseDefault">
-		Este residente ativou o modo "Recusar ofertas e solicitações de teleporte" no [APP_NAME]. Isso significa que ele não quer ser incomodado com ofertas ou solicitações de teleporte. Você ainda pode enviar mensagem.
+		Este residente ativou o modo "Recusar ofertas e solicitações de teleporte" no viewer [APP_NAME]. Isso significa que ele não quer ser incomodado com ofertas ou solicitações de teleporte. Você ainda pode enviar mensagem.
 	</string>
 	<string name="RejectFriendshipRequestsResponseDefault">
-		Este residente ativou o modo "Recusar todos os pedidos de amizade" no [APP_NAME]. Isso significa que ele não quer ser incomodado com pedidos de amizade. Você ainda pode enviar mensagem.
+		Este residente ativou o modo "Recusar todos os pedidos de amizade" no viewer [APP_NAME]. Isso significa que ele não quer ser incomodado com pedidos de amizade. Você ainda pode enviar mensagem.
 	</string>
 	<string name="MutedAvatarsResponseDefault">
 		Este residente bloqueou o recebimento das suas mensagens.
@@ -4612,7 +4612,7 @@ Reinstale o [APP_NAME].
 		Instalando [APP_NAME]...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		Seu [APP_NAME] está sendo atualizado para a versão mais recente. Isso pode levar algum tempo, então por favor seja paciente.
+		Seu visualizador [APP_NAME] está sendo atualizado para a versão mais recente. Isso pode levar algum tempo, então por favor seja paciente.
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		Fazendo o download da atualização...

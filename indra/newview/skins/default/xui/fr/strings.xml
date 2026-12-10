@@ -8,7 +8,7 @@
 		Grille de Second Life
 	</string>
 	<string name="SUPPORT_SITE">
-		suivi des problèmes de Companion Viewer
+		suivi des problèmes de Companion
 	</string>
 	<string name="StartupLoading">
 		Chargement de [APP_NAME]...
@@ -2767,16 +2767,16 @@ Si vous continuez à recevoir ce message, veuillez contacter l'assistance de Sec
 		Ce résident a activé Ne pas déranger et verra votre message plus tard.
 	</string>
 	<string name="AutoResponseModeDefault">
-		Le résident auquel vous avez envoyé un message a activé le mode réponse automatique de [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé. Votre message sera quand même affiché dans la fenêtre de messagerie instantanée pour être consulté ultèrieurement.
+		Le résident auquel vous avez envoyé un message a activé le mode réponse automatique du client [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé. Votre message sera quand même affiché dans la fenêtre de messagerie instantanée pour être consulté ultèrieurement.
 	</string>
 	<string name="AutoResponseModeNonFriendsDefault">
-		Le résident auquel vous avez envoyé un message a activé le mode réponse automatique de [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé. Votre message sera quand même affiché dans la fenêtre de messagerie instantanée pour être consulté ultèrieurement.
+		Le résident auquel vous avez envoyé un message a activé le mode réponse automatique du client [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé. Votre message sera quand même affiché dans la fenêtre de messagerie instantanée pour être consulté ultèrieurement.
 	</string>
 	<string name="RejectTeleportOffersResponseDefault">
-		Le résident auquel vous avez envoyé un message a activé le mode rejet de toutes les offres ou demandes de téléportation de [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé par les offres ou demandes de téléportations. Vous pouvez quand même lui envoyer un message privé.
+		Le résident auquel vous avez envoyé un message a activé le mode rejet de toutes les offres ou demandes de téléportation du client [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé par les offres ou demandes de téléportations. Vous pouvez quand même lui envoyer un message privé.
 	</string>
 	<string name="RejectFriendshipRequestsResponseDefault">
-		Le résident auquel vous avez envoyé un message a activé le mode rejet de toutes les demandes d'amitié de [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé par les demandes de d'amitié. Vous pouvez quand même lui envoyer un message privé.
+		Le résident auquel vous avez envoyé un message a activé le mode rejet de toutes les demandes d'amitié du client [APP_NAME], ce qui signifie qu'il a demandé à ne pas être dérangé par les demandes de d'amitié. Vous pouvez quand même lui envoyer un message privé.
 	</string>
 	<string name="MutedAvatarsResponseDefault">
 		Le résident à qui vous avez envoyé un message a bloqué l'envoi de tous message de votre part.
@@ -4761,7 +4761,7 @@ Veuillez réinstaller [APP_NAME].
 		Installation de [APP_NAME]...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		[APP_NAME] est en train d&apos;être mis à jour.  Cela peut prendre un certain temps, merci de votre patience.
+		Le client [APP_NAME] est en train d&apos;être mis à jour.  Cela peut prendre un certain temps, merci de votre patience.
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		Mise à jour en cours...

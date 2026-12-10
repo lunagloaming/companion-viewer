@@ -6254,8 +6254,8 @@ Gostaria de salvá-las primeiro?
 		<usetemplate name="okcancelbuttons" notext="Não" yestext="Sim"/>
 	</notification>
 	<notification name="FSAOScriptedNotification">
-		Companion Viewer Animation Overrider: [AO_MESSAGE]
-		<usetemplate ignoretext="Avisar quando o Companion Viewer Animation Overrider for acessado por um objeto com script" name="notifyignore"/>
+		Companion Animation Overrider: [AO_MESSAGE]
+		<usetemplate ignoretext="Avisar quando o Companion Animation Overrider for acessado por um objeto com script" name="notifyignore"/>
 	</notification>
 	<notification name="OmniFilterNewRuleSet">
 		Digite um nome para o novo conjunto de regras:

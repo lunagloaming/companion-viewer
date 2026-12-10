@@ -10,6 +10,13 @@ function install_desktop_entry()
     local installation_prefix="$1"
     local desktop_entries_dir="$2"
 
+    # <FS:Luna Witch> Companion branding: our name, start script, icon and window class; Firestorm's lines were
+    #   Name=Firestorm Viewer
+    #   GenericName=Firestorm Viewer
+    #   Exec=${installation_prefix}/firestorm
+    #   Icon=${installation_prefix}/firestorm_icon.png
+    #   StartupWMClass="org.firestormviewer.firestorm"
+    # and the entry was written to firestorm-viewer.desktop
     local desktop_entry="\
 [Desktop Entry]\n\
 Name=Companion Viewer\n\
@@ -32,6 +39,7 @@ X-Desktop-File-Install-Version=3.0"
     rm -r $WORK_DIR
 
     update-desktop-database "${desktop_entries_dir}"
+    # </FS:Luna Witch>
 }
 
 if [ "$UID" == "0" ]; then
