@@ -3421,7 +3421,10 @@ bool idle_startup()
 
         // Display Avatar Welcome Pack the first time a user logs in
         // (or clears their settings....)
-        if (gSavedSettings.getBOOL("FirstLoginThisInstall"))
+        // <FS:Luna Witch> Don't show the Avatar Welcome Pack on a new install's first login (it is still in the menus)
+        //if (gSavedSettings.getBOOL("FirstLoginThisInstall"))
+        if (false && gSavedSettings.getBOOL("FirstLoginThisInstall"))
+        // </FS:Luna Witch>
         {
             LLFloater* avatar_welcome_pack_floater = LLFloaterReg::findInstance("avatar_welcome_pack");
             if (avatar_welcome_pack_floater != nullptr)
