@@ -107,6 +107,7 @@ public:
     static std::string getStartupStateString() { return startupStateToString(gStartupState); };
     static std::string getScreenLastFilename(); // screenshot taken on exit
     static std::string getScreenHomeFilename(); // screenshot taken on setting Home
+    static std::string getDefaultChatLogsDir(); // <FS:Luna Witch/> conversation logs in Documents when there is one
 
     static void multimediaInit();
         // Initialize LLViewerMedia multimedia engine.
