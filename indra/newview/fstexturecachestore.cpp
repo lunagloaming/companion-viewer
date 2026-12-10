@@ -39,6 +39,12 @@
 #include <filesystem>
 #include <vector>
 
+#if LL_WINDOWS
+#include "llwin32headers.h"
+#include <fcntl.h>
+#include <io.h>
+#endif
+
 namespace
 {
     constexpr char MAGIC[4] = { 'C', 'V', 'T', 'C' };
@@ -49,6 +55,71 @@ namespace
     // A temporary file this old was left by a viewer that stopped mid-write
     constexpr auto STALE_TEMP_AGE = std::chrono::hours(1);
     const char* const HEX = "0123456789abcdef";
+    // The background thread recounts the folder at least this often, and trims at most this often
+    constexpr F64 RECOUNT_SECS = 600.0;
+    constexpr F64 MIN_SCAN_INTERVAL_SECS = 60.0;
+
+    // Opens a cached file for reading. On Windows a file opened with fopen() can't be replaced or deleted
+    // while it is open, so another viewer's rename of a newer copy over it would fail: open it sharing
+    // delete access, as POSIX systems always do.
+    LLFILE* open_for_reading(const std::string& file_name)
+    {
+#if LL_WINDOWS
+        const std::wstring wide = ll_convert_string_to_wide(file_name);
+        HANDLE handle = CreateFileW(wide.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                    nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (handle == INVALID_HANDLE_VALUE)
+        {
+            return nullptr;
+        }
+        const int fd = _open_osfhandle((intptr_t)handle, _O_RDONLY | _O_BINARY);
+        if (fd < 0)
+        {
+            CloseHandle(handle);
+            return nullptr;
+        }
+        LLFILE* fp = _fdopen(fd, "rb");
+        if (!fp)
+        {
+            _close(fd);
+        }
+        return fp;
+#else
+        return LLFile::fopen(file_name, LLFILE_MODE("rb"));
+#endif
+    }
+
+    // Renames a finished temporary file over the cached one. On Windows a reader that opened the file
+    // without sharing delete access (another program, or a viewer without this change) makes it fail for a
+    // moment: try a few times.
+    bool rename_into_place(const std::string& from, const std::string& to)
+    {
+        for (S32 attempt = 0; attempt < 5; ++attempt)
+        {
+            if (LLFile::rename(from, to, attempt < 4 ? EACCES : 0) == 0)
+            {
+                return true;
+            }
+#if LL_WINDOWS
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+#else
+            break; // POSIX renames over open files: a failure won't go away
+#endif
+        }
+        return false;
+    }
+
+    // A directory entry's file name as UTF-8 (std::filesystem::path::string() can throw on Windows for names
+    // outside the ANSI code page)
+    std::string utf8_file_name(const std::filesystem::path& path)
+    {
+        return fsyspath(path.filename()).string();
+    }
+
+    bool has_suffix(const std::string& name, const std::string& suffix)
+    {
+        return name.size() >= suffix.size() && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0;
+    }
 
     S64 file_size_of(LLFILE* fp)
     {
@@ -196,7 +267,7 @@ bool FSTextureCacheStore::read(const LLUUID& id, S32 offset, S32 size, U8*& data
         return false;
     }
     const std::string file_name = getFileName(id);
-    LLFILE* fp = LLFile::fopen(file_name, LLFILE_MODE("rb"));
+    LLFILE* fp = open_for_reading(file_name);
     if (!fp)
     {
         LLMutexLock lock(&mKnownMutex);
@@ -254,7 +325,7 @@ bool FSTextureCacheStore::write(const LLUUID& id, const U8* data, S32 data_size,
     FileHeader header{};
     std::vector<U8> preview;
     S64 old_size = 0;
-    if (LLFILE* fp = LLFile::fopen(file_name, LLFILE_MODE("rb")))
+    if (LLFILE* fp = open_for_reading(file_name))
     {
         old_size = file_size_of(fp);
         FileHeader old{};
@@ -312,7 +383,7 @@ bool FSTextureCacheStore::write(const LLUUID& id, const U8* data, S32 data_size,
     ok = ok && (preview.empty() || fwrite(preview.data(), 1, preview.size(), out) == preview.size());
     ok = ok && fwrite(data, 1, data_size, out) == (size_t)data_size;
     ok = (fclose(out) == 0) && ok;
-    if (!ok || LLFile::rename(temp_name, file_name) != 0)
+    if (!ok || !rename_into_place(temp_name, file_name))
     {
         LLFile::remove(temp_name);
         return false;
@@ -328,7 +399,10 @@ void FSTextureCacheStore::noteStored(const LLUUID& id, S64 old_size, S64 new_siz
         mKnown.insert(id);
     }
     mUsage += new_size - llmax(old_size, (S64)0);
-    if (mCounted && mUsage > mMaxBytes)
+    // This viewer only sees its own writes: recount now and then (other viewers fill the folder too), and
+    // trim when over the limit, but never scan the folder more than once a minute
+    const F64 since_scan = LLTimer::getTotalSeconds() - mLastScan;
+    if (mCounted && since_scan > MIN_SCAN_INTERVAL_SECS && (mUsage > mMaxBytes || since_scan > RECOUNT_SECS))
     {
         startBackgroundWork(false);
     }
@@ -342,7 +416,7 @@ LLPointer<LLImageRaw> FSTextureCacheStore::readPreview(const LLUUID& id, S32& di
     {
         return nullptr;
     }
-    LLFILE* fp = LLFile::fopen(getFileName(id), LLFILE_MODE("rb"));
+    LLFILE* fp = open_for_reading(getFileName(id));
     if (!fp)
     {
         LLMutexLock lock(&mKnownMutex);
@@ -401,13 +475,38 @@ void FSTextureCacheStore::removeAll()
     {
         return;
     }
+    // Nothing may be counting or trimming the folder while it goes: a scan would hold it open (Windows can't
+    // move it then) or report what was in it afterwards
+    stopBackgroundWork();
+    const std::string parent = gDirUtilp->getDirName(mDir);
+    const std::string moved = gDirUtilp->add(parent, LLUUID::generateNewID().asString() + ".old_texturecache");
+    if (LLFile::rename(mDir, moved) == 0)
+    {
+        LLMutexLock lock(&mThreadMutex);
+        mOldCacheDirs.push_back(moved);
+    }
+    else
+    {
+        // Another viewer holds a file in it open (Windows): delete what can be deleted, where it is
+        LL_WARNS("TextureCache") << "Could not move " << mDir << " away to clear it; deleting its files in place" << LL_ENDL;
+        std::error_code ec;
+        for (auto it = std::filesystem::recursive_directory_iterator(fsyspath(mDir), ec);
+             !ec && it != std::filesystem::recursive_directory_iterator(); it.increment(ec))
+        {
+            std::error_code file_ec;
+            if (it->is_regular_file(file_ec))
+            {
+                std::filesystem::remove(it->path(), file_ec);
+            }
+        }
+    }
     {
         LLMutexLock lock(&mKnownMutex);
         mKnown.clear();
     }
-    removeOldCacheDir(mDir); // renamed away at once, deleted in the background
     mUsage = 0;
-    init(mDir, mMaxBytes, mReadOnly);
+    mCounted = false;
+    init(mDir, mMaxBytes, mReadOnly); // counts again, and deletes the moved folder
 }
 
 bool FSTextureCacheStore::contains(const LLUUID& id)
@@ -447,7 +546,7 @@ void FSTextureCacheStore::startBackgroundWork(bool count_first)
 {
     if (mStopping || mBusy.exchange(true))
     {
-        return; // already running; it picks up new old folders before it ends
+        return; // already running: it looks for queued work again before it ends
     }
     std::thread finished;
     {
@@ -462,80 +561,170 @@ void FSTextureCacheStore::startBackgroundWork(bool count_first)
     mThread = std::thread([this, count_first] { backgroundWork(count_first); });
 }
 
+void FSTextureCacheStore::stopBackgroundWork()
+{
+    mStopping = true;
+    std::thread thread;
+    {
+        LLMutexLock lock(&mThreadMutex);
+        thread.swap(mThread);
+    }
+    if (thread.joinable())
+    {
+        thread.join();
+    }
+    mBusy = false;
+    mStopping = false;
+}
+
 void FSTextureCacheStore::backgroundWork(bool count_first)
 {
     ll_set_current_thread_name("TexCacheTrim");
-    if (count_first)
+    try
     {
-        // Count what is there (other viewers' files too), and drop temporary files left by a crash
-        LLTimer timer;
-        S64 total = 0;
-        std::unordered_set<LLUUID> found;
-        std::error_code ec;
-        const auto now = std::filesystem::file_time_type::clock::now();
-        for (auto it = std::filesystem::recursive_directory_iterator(fsyspath(mDir), ec);
-             !ec && it != std::filesystem::recursive_directory_iterator() && !mStopping; it.increment(ec))
+        bool do_count = count_first || !mCounted;
+        while (!mStopping)
         {
-            if (!it->is_regular_file(ec))
+            if (do_count)
             {
+                count();
+                do_count = false;
+            }
+            std::string old_dir;
+            {
+                LLMutexLock lock(&mThreadMutex);
+                if (!mOldCacheDirs.empty())
+                {
+                    old_dir = mOldCacheDirs.back();
+                    mOldCacheDirs.pop_back();
+                }
+            }
+            if (!old_dir.empty())
+            {
+                deleteOldDir(old_dir);
                 continue;
             }
-            const std::filesystem::path& path = it->path();
-            const std::string ext = path.extension().string();
-            if (ext == ".tex")
+            if (!mReadOnly && mCounted && LLTimer::getTotalSeconds() - mLastScan > MIN_SCAN_INTERVAL_SECS
+                && (mUsage > mMaxBytes || LLTimer::getTotalSeconds() - mLastScan > RECOUNT_SECS))
             {
-                LLUUID id;
-                if (id.set(path.stem().string(), false))
-                {
-                    found.insert(id);
-                    total += (S64)it->file_size(ec);
-                }
+                scanAndTrim();
             }
-            else if (path.string().find(".tex.tmp") != std::string::npos)
-            {
-                const auto written = it->last_write_time(ec);
-                if (!ec && now - written > STALE_TEMP_AGE && !mReadOnly)
-                {
-                    std::filesystem::remove(path, ec);
-                }
-            }
-        }
-        {
-            LLMutexLock lock(&mKnownMutex);
-            mKnown.insert(found.begin(), found.end());
-        }
-        mUsage = total;
-        mCounted = true;
-        LL_INFOS("TextureCache") << "Shared texture cache holds " << found.size() << " textures, " << total / (1024 * 1024)
-                                 << " MB (counted in " << timer.getElapsedTimeF32() << " s)" << LL_ENDL;
-    }
-
-    while (!mStopping)
-    {
-        std::string old_dir;
-        {
+            // Ends only with nothing queued, checked under the lock queuing takes, so nothing is left behind
             LLMutexLock lock(&mThreadMutex);
             if (mOldCacheDirs.empty())
             {
                 break;
             }
-            old_dir = mOldCacheDirs.back();
-            mOldCacheDirs.pop_back();
         }
-        std::error_code ec;
-        std::filesystem::remove_all(fsyspath(old_dir), ec);
-        LL_INFOS("TextureCache") << "Deleted the old texture cache " << old_dir << (ec ? " (incompletely: " + ec.message() + ")" : "")
-                                 << LL_ENDL;
     }
-
-    if (!mStopping && !mReadOnly && mUsage > mMaxBytes)
+    catch (const std::exception& e)
     {
-        trim();
+        LL_WARNS("TextureCache") << "Shared texture cache background work stopped: " << e.what() << LL_ENDL;
+    }
+    catch (...)
+    {
+        LL_WARNS("TextureCache") << "Shared texture cache background work stopped" << LL_ENDL;
     }
     mBusy = false;
 }
 
-void FSTextureCacheStore::trim()
+void FSTextureCacheStore::count()
+{
+    // Counts what is there (other viewers' files too), drops temporary files left by a crash, and queues old
+    // caches left behind by an earlier session
+    LLTimer timer;
+    S64 total = 0;
+    std::unordered_set<LLUUID> found;
+    const auto now = std::filesystem::file_time_type::clock::now();
+    std::error_code ec;
+    for (auto it = std::filesystem::recursive_directory_iterator(fsyspath(mDir), ec);
+         !ec && it != std::filesystem::recursive_directory_iterator() && !mStopping; it.increment(ec))
+    {
+        std::error_code file_ec;
+        if (!it->is_regular_file(file_ec))
+        {
+            continue;
+        }
+        const std::string name = utf8_file_name(it->path());
+        if (has_suffix(name, ".tex"))
+        {
+            LLUUID id;
+            const uintmax_t size = it->file_size(file_ec);
+            if (!file_ec && id.set(name.substr(0, name.size() - 4), false))
+            {
+                found.insert(id);
+                total += (S64)size;
+            }
+        }
+        else if (!mReadOnly && name.find(".tex.tmp") != std::string::npos)
+        {
+            const auto written = it->last_write_time(file_ec);
+            if (!file_ec && now - written > STALE_TEMP_AGE)
+            {
+                std::filesystem::remove(it->path(), file_ec);
+            }
+        }
+    }
+    if (mStopping)
+    {
+        return;
+    }
+    {
+        LLMutexLock lock(&mKnownMutex);
+        mKnown.insert(found.begin(), found.end());
+    }
+    mUsage = total;
+    mLastScan = LLTimer::getTotalSeconds();
+    mCounted = true;
+    LL_INFOS("TextureCache") << "Shared texture cache holds " << found.size() << " textures, " << total / (1024 * 1024)
+                             << " MB (counted in " << timer.getElapsedTimeF32() << " s)" << LL_ENDL;
+
+    if (!mReadOnly)
+    {
+        // Old caches moved aside before a quit or crash ended their deletion
+        std::error_code dir_ec;
+        const std::string parent = gDirUtilp->getDirName(mDir);
+        for (auto it = std::filesystem::directory_iterator(fsyspath(parent), dir_ec);
+             !dir_ec && it != std::filesystem::directory_iterator(); it.increment(dir_ec))
+        {
+            std::error_code file_ec;
+            if (it->is_directory(file_ec) && has_suffix(utf8_file_name(it->path()), ".old_texturecache"))
+            {
+                LLMutexLock lock(&mThreadMutex);
+                const std::string old_dir = fsyspath(it->path()).string();
+                if (std::find(mOldCacheDirs.begin(), mOldCacheDirs.end(), old_dir) == mOldCacheDirs.end())
+                {
+                    mOldCacheDirs.push_back(old_dir);
+                }
+            }
+        }
+    }
+}
+
+void FSTextureCacheStore::deleteOldDir(const std::string& dir)
+{
+    // File by file, so a quit doesn't wait for gigabytes to go; what is left is found again next time
+    S32 removed = 0;
+    std::error_code ec;
+    for (auto it = std::filesystem::recursive_directory_iterator(fsyspath(dir), ec);
+         !ec && it != std::filesystem::recursive_directory_iterator() && !mStopping; it.increment(ec))
+    {
+        std::error_code file_ec;
+        if (it->is_regular_file(file_ec) && std::filesystem::remove(it->path(), file_ec))
+        {
+            ++removed;
+        }
+    }
+    if (!mStopping)
+    {
+        std::error_code dir_ec;
+        std::filesystem::remove_all(fsyspath(dir), dir_ec); // the emptied folders
+    }
+    LL_INFOS("TextureCache") << "Deleted " << removed << " files of the old texture cache " << dir
+                             << (mStopping ? " (the rest at the next start)" : "") << LL_ENDL;
+}
+
+void FSTextureCacheStore::scanAndTrim()
 {
     LLTimer timer;
     struct CachedFile
@@ -543,6 +732,7 @@ void FSTextureCacheStore::trim()
         std::filesystem::file_time_type time;
         S64 size;
         std::filesystem::path path;
+        LLUUID id;
     };
     std::vector<CachedFile> files;
     S64 total = 0;
@@ -550,19 +740,43 @@ void FSTextureCacheStore::trim()
     for (auto it = std::filesystem::recursive_directory_iterator(fsyspath(mDir), ec);
          !ec && it != std::filesystem::recursive_directory_iterator() && !mStopping; it.increment(ec))
     {
-        if (it->is_regular_file(ec) && it->path().extension() == ".tex")
+        // Other viewers delete files meanwhile: an entry that vanished is skipped, the scan goes on
+        std::error_code file_ec;
+        if (!it->is_regular_file(file_ec))
         {
-            const S64 size = (S64)it->file_size(ec);
-            const auto time = it->last_write_time(ec);
-            if (!ec)
-            {
-                files.push_back({ time, size, it->path() });
-                total += size;
-            }
+            continue;
         }
+        const std::string name = utf8_file_name(it->path());
+        LLUUID id;
+        if (!has_suffix(name, ".tex") || !id.set(name.substr(0, name.size() - 4), false))
+        {
+            continue;
+        }
+        const uintmax_t size = it->file_size(file_ec);
+        if (file_ec)
+        {
+            continue;
+        }
+        const auto time = it->last_write_time(file_ec);
+        if (file_ec)
+        {
+            continue;
+        }
+        files.push_back({ time, (S64)size, it->path(), id });
+        total += (S64)size;
     }
-    std::sort(files.begin(), files.end(), [](const CachedFile& a, const CachedFile& b) { return a.time < b.time; });
+    if (mStopping)
+    {
+        return;
+    }
+    mLastScan = LLTimer::getTotalSeconds();
+    if (total <= mMaxBytes)
+    {
+        mUsage = total; // just a recount
+        return;
+    }
 
+    std::sort(files.begin(), files.end(), [](const CachedFile& a, const CachedFile& b) { return a.time < b.time; });
     const S64 target = (S64)(mMaxBytes * TRIM_LOW_WATER);
     S32 removed = 0;
     for (const CachedFile& file : files)
@@ -571,18 +785,15 @@ void FSTextureCacheStore::trim()
         {
             break;
         }
-        if (std::filesystem::remove(file.path, ec))
+        std::error_code file_ec;
+        if (std::filesystem::remove(file.path, file_ec))
         {
             total -= file.size;
             ++removed;
-            LLUUID id;
-            if (id.set(file.path.stem().string(), false))
-            {
-                LLMutexLock lock(&mKnownMutex);
-                mKnown.erase(id);
-            }
+            LLMutexLock lock(&mKnownMutex);
+            mKnown.erase(file.id);
         }
-        // a file another viewer has open can't be removed on Windows: it is trimmed next time
+        // a file another program holds open can't be removed on Windows: it is trimmed next time
     }
     mUsage = total;
     LL_INFOS("TextureCache") << "Shared texture cache trimmed: " << removed << " textures removed, " << total / (1024 * 1024)

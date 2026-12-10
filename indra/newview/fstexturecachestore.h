@@ -103,8 +103,11 @@ private:
     bool readHeader(LLFILE* fp, S64 file_size, FileHeader& header);
     void noteStored(const LLUUID& id, S64 old_size, S64 new_size);
     void startBackgroundWork(bool count_first);
+    void stopBackgroundWork(); // waits for it; new work can be started again afterwards
     void backgroundWork(bool count_first);
-    void trim(); // background thread: deletes the oldest files down to the low water mark
+    void count();              // background thread: what the folder holds, and stale temporary files
+    void scanAndTrim();        // background thread: the real total, and the oldest files deleted if over the limit
+    void deleteOldDir(const std::string& dir); // background thread: file by file, so quitting isn't held up
 
     std::string mDir;
     S64 mMaxBytes = 0;
@@ -119,6 +122,7 @@ private:
     std::thread mThread;
     std::atomic<bool> mBusy{ false };
     std::atomic<bool> mStopping{ false };
+    std::atomic<F64> mLastScan{ 0.0 }; // LLTimer::getTotalSeconds() of the last count or trim
     std::vector<std::string> mOldCacheDirs; // guarded by mThreadMutex
 };
 

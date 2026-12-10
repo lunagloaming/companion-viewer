@@ -576,7 +576,9 @@ bool LLTextureCacheRemoteWorker::doWrite()
     {
         if (!mCache->mSharedStore.write(mID, mWriteData, mDataSize, mImageSize, mRawImage, mRawDiscardLevel))
         {
-            mDataSize = -1; // failed
+            // Failed, but what is cached stays: -1 would remove the file (endWork), which may be good and in use
+            // by another viewer. Only a corrupt file found by a read is removed.
+            mDataSize = 0;
         }
         done = true;
     }
