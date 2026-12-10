@@ -269,9 +269,7 @@ private:
     void cancelBC7();   // the texture is changing: a BC7 copy on its way would be stale
     bool swapInBC7(const FSImageBC7& bc7);
     U64 mBC7JobId = 0;  // guarded by the job list's mutex
-    bool setImageBC7(const FSImageBC7& bc7, const U8* raw_data);
     bool scaleDownBC7(S32 desired_discard);
-    LLPointer<FSImageBC7> mPendingBC7; // handed over by createGLTexture for the next setImage
     bool mIsBC7 = false;
     bool mBC7AlphaIsOne = false; // an opaque BC7 texture: its alpha is sampled as 1 (GL_TEXTURE_SWIZZLE_A)
     U32 mBC7Format = 0;
