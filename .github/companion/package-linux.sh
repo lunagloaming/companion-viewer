@@ -2,16 +2,17 @@
 # Makes the Linux packages of a Companion Viewer build: .deb, .rpm and Arch
 # .pkg.tar.zst, with nfpm (on PATH, or NFPM=/path/to/nfpm).
 #
-#   .github/companion/package-linux.sh <packaged dir> <nightly|release> <version> <out dir>
+#   .github/companion/package-linux.sh <packaged dir> <nightly|beta|release> <version> <out dir>
 #
 # <packaged dir> is build-linux-x86_64/newview/packaged. Nightlies install as
-# companion-viewer-nightly in /opt/companion-viewer-nightly, releases as
-# companion-viewer in /opt/companion-viewer, so both can be installed at once.
+# companion-viewer-nightly in /opt/companion-viewer-nightly, betas as
+# companion-viewer-beta in /opt/companion-viewer-beta, releases as
+# companion-viewer in /opt/companion-viewer, so all three can be installed at once.
 # The packages carry the viewer's own version (7.4.0.83479) with package
 # revision 1.
 set -euo pipefail
 
-packaged="${1:?usage: $0 <packaged dir> <nightly|release> <version> <out dir>}"
+packaged="${1:?usage: $0 <packaged dir> <nightly|beta|release> <version> <out dir>}"
 kind="${2:?}"
 version="${3:?}"
 out="${4:?}"
@@ -22,6 +23,11 @@ case "$kind" in
         pkg=companion-viewer-nightly
         label="Companion Viewer Nightly"
         summary="Nightly build of the CVNIGHTLY branch, untested."
+        ;;
+    beta)
+        pkg=companion-viewer-beta
+        label="Companion Viewer Beta"
+        summary="Beta build of the CVBETA branch, for testing."
         ;;
     release)
         pkg=companion-viewer
