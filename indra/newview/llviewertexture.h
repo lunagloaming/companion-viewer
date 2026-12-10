@@ -240,7 +240,7 @@ public:
 
     // estimated free memory for textures, by bias calculation
     static F32 sFreeVRAMMegabytes;
-    static F32 sTargetVRAMMegabytes; // <FS:Luna Witch/> what textures and vertex buffers may use
+    static F32 sTargetVRAMMegabytes; // <FS:Ansariel> Better texture memory diagnostics
 
     enum EDebugTexels
     {

@@ -636,28 +636,17 @@ void LLGLTexMemBar::draw()
     gGL.color4f(0.5f, 0.5f, 0.5f, 0.75f);
     gl_rect_2d(left, top, right, bottom);
 
-    // <FS:Luna Witch> What is used against the budget. "Est. Free" was measured against the budget, not the
-    // card, so "card size - Est. Free" showed memory nobody was using.
-    //U32 gpu_used = gGLManager.mVRAM - (S32)LLViewerTexture::sFreeVRAMMegabytes;
-    //color = (gpu_used < (U32)llfloor(gGLManager.mVRAM * 0.85f)) ? LLColor4::green :
-    //    (gpu_used < gGLManager.mVRAM) ? LLColor4::yellow : LLColor4::red;
-    //color[VALPHA] = .75f;
-    //
-    //bar_scale = (F32)bar_width / gGLManager.mVRAM;
-    //right = left + llfloor(gpu_used * bar_scale);
-    //
-    //gl_rect_2d(left, top, right, bottom, color);
-    const F32 budget_mb = llmax(LLViewerTexture::sTargetVRAMMegabytes, 1.f);
-    color = (budget_used_mb < budget_mb * 0.85f) ? LLColor4::green :
-        (budget_used_mb < budget_mb) ? LLColor4::yellow : LLColor4::red;
+    U32 gpu_used = (U32)LLViewerTexture::sTargetVRAMMegabytes - (U32)LLViewerTexture::sFreeVRAMMegabytes;
+    color = (gpu_used < (U32)llfloor(LLViewerTexture::sTargetVRAMMegabytes * 0.85f)) ? LLColor4::green :
+        (gpu_used < (U32)LLViewerTexture::sTargetVRAMMegabytes) ? LLColor4::yellow : LLColor4::red;
     color[VALPHA] = .75f;
 
-    bar_scale = (F32)bar_width / budget_mb;
-    right = left + llmin(llfloor(budget_used_mb * bar_scale), bar_width);
+    bar_scale = (F32)bar_width / LLViewerTexture::sTargetVRAMMegabytes;
+    right = left + llfloor(gpu_used * bar_scale);
 
     gl_rect_2d(left, top, right, bottom, color);
 
-    // A white mark for what the whole card uses, scaled to the card
+    // <FS:Luna Witch> A white mark for what the whole card uses, scaled to the card
     if (card_free_mb >= 0 && gGLManager.mVRAM > 0)
     {
         const S32 card_used_mb = llmax((S32)gGLManager.mVRAM - card_free_mb, 0);
@@ -665,9 +654,13 @@ void LLGLTexMemBar::draw()
         gl_rect_2d(mark - 1, top + 2, mark + 1, bottom - 2, LLColor4::white);
     }
     // </FS:Luna Witch>
+
+    text = llformat("%d MB / %d MB", gpu_used, (S32)LLViewerTexture::sTargetVRAMMegabytes);
+    LLFontGL::getFontMonospace()->renderUTF8(text, 0, left + bar_width + 5, v_offset + line_height * 8, text_color, LLFontGL::LEFT,
+                                             LLFontGL::TOP);
     // </FS:Ansariel>
     // <FS:Beq> Texture cache bars
-    bar_left = left + bar_width + bar_space;
+    bar_left = left + bar_width + bar_space + 150;
     left = bar_left;
     // VRAM Mem Bar
     text = "CACHE";
@@ -688,6 +681,10 @@ void LLGLTexMemBar::draw()
     right = left + llfloor(cache_usage * bar_scale);
 
     gl_rect_2d(left, top, right, bottom, color);
+
+    text = llformat("%.1f MB / %.1f MB", cache_usage, cache_max_usage);
+    LLFontGL::getFontMonospace()->renderUTF8(text, 0, left + bar_width + 5, v_offset + line_height * 8, text_color, LLFontGL::LEFT,
+        LLFontGL::TOP);
     // </FS:Beq>
 
     text = llformat("Images: %d   Raw: %d (%.2f MB)  Saved: %d (%.2f MB) Aux: %d (%.2f MB)", image_count, raw_image_count, raw_image_bytes_MB,

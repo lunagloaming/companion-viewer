@@ -112,7 +112,7 @@ F32 LLViewerTexture::sCurrentTime = 0.0f;
 constexpr F32 MEMORY_CHECK_WAIT_TIME = 1.0f;
 //constexpr F32 MIN_VRAM_BUDGET = 768.f; // <FS:Ansariel> Expose max texture VRAM setting
 F32 LLViewerTexture::sFreeVRAMMegabytes = MIN_VRAM_BUDGET;
-F32 LLViewerTexture::sTargetVRAMMegabytes = MIN_VRAM_BUDGET; // <FS:Luna Witch/>
+F32 LLViewerTexture::sTargetVRAMMegabytes = (F32)gGLManager.mVRAM; // <FS:Ansariel> Better texture memory diagnostics
 
 LLViewerTexture::EDebugTexels LLViewerTexture::sDebugTexelsMode = LLViewerTexture::DEBUG_TEXELS_OFF;
 
@@ -560,6 +560,7 @@ void LLViewerTexture::updateClass()
     // 'bias' calculation to kick in.
     F32 target = llmax(llmin(budget - 512.f, budget * 0.8f), MIN_VRAM_BUDGET);
     sFreeVRAMMegabytes = llmax(target - used, 0.f);
+    sTargetVRAMMegabytes = target; // <FS:Ansariel> Better texture memory diagnostics
 
     F32 over_pct = (used - target) / target;
 
