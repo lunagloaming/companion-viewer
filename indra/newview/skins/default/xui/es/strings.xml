@@ -7,7 +7,7 @@
 		Companion
 	</string>
 	<string name="CAPITALIZED_APP_NAME">
-		COMPANION VIEWER
+		COMPANION
 	</string>
 	<string name="SECOND_LIFE_GRID">
 		Red de Second Life
@@ -4465,7 +4465,7 @@ Comprueba también que tu monitor esta configurado para Color Verdadero (32-bit)
 		Instalando [APP_NAME]...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		Tu [APP_NAME] se está actualizando a la última versión.  Llevará algún tiempo, paciencia.
+		Tu visor [APP_NAME] se está actualizando a la última versión.  Llevará algún tiempo, paciencia.
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		Descargando la actualización...

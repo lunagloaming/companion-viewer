@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <strings>
 	<string name="SUPPORT_SITE">
-		tracker dei problemi di Companion Viewer
+		tracker dei problemi di Companion
 	</string>
 	<string name="StartupDetectingHardware">
 		Ricerca hardware...
@@ -4641,7 +4641,7 @@ Reinstallare [APP_NAME].
 		Installazione di [APP_NAME]...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		[APP_NAME] si sta aggiornando all&apos;ultima versione. Potrebbe volerci del tempo, attendere.
+		Il viewer [APP_NAME] si sta aggiornando all&apos;ultima versione. Potrebbe volerci del tempo, attendere.
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		Scaricamento dell&apos;aggiornamento...

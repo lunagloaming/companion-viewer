@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <panel label="UI-Pref" name="Display panel">
-<tab_container label="Preferências do Companion Viewer" name="tabs">
+<tab_container label="Preferências do Companion" name="tabs">
 
 	
 	<panel label="Mundo 3D" name="UI Prefs Panel">

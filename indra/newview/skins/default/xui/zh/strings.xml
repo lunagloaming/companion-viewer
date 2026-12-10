@@ -11,7 +11,7 @@
 		Companion
 	</string>
 	<string name="CAPITALIZED_APP_NAME">
-		COMPANION VIEWER
+		COMPANION
 	</string>
 	<string name="SECOND_LIFE_GRID">
 		第二人生
@@ -4960,7 +4960,7 @@ support@secondlife.com.
 		[APP_NAME] 安裝中...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		你的 [APP_NAME] 正在更新為最新發行版。可能要等一會，請耐心稍候。
+		你的 [APP_NAME] Viewer 正在更新為最新發行版。可能要等一會，請耐心稍候。
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		更新下載中...

@@ -7,13 +7,17 @@
 	<string name="SECOND_LIFE">
 		Second Life
 	</string>
-	<string name="APP_NAME">Companion Viewer</string>
-	<string name="CAPITALIZED_APP_NAME">COMPANION VIEWER</string>
+	<string name="APP_NAME">
+		Second Life
+	</string>
+	<string name="CAPITALIZED_APP_NAME">
+		SECOND LIFE
+	</string>
 	<string name="SECOND_LIFE_GRID">
 		Second Life Ağı
 	</string>
 	<string name="SUPPORT_SITE">
-		Companion Viewer hata izleyicisi
+		Companion hata izleyicisi
 	</string>
 	<string name="StartupDetectingHardware">
 		Donanım saptanıyor...
@@ -4463,7 +4467,7 @@ Ayrıca Denetim Masaları &gt; Ekran &gt; Ayarlar içerisinde ekranınız için 
 		[APP_NAME] yükleniyor...
 	</string>
 	<string name="UpdaterUpdatingDescriptive">
-		[APP_NAME] uygulamanız en son sürüme güncelleştiriliyor.  Bu biraz zaman alabilir, bu nedenle sabırlı olun.
+		[APP_NAME] Görüntüleyiciniz en son sürüme güncelleştiriliyor.  Bu biraz zaman alabilir, bu nedenle sabırlı olun.
 	</string>
 	<string name="UpdaterProgressBarTextWithEllipses">
 		Güncelleştirme karşıdan yükleniyor...
