@@ -3421,8 +3421,7 @@ bool idle_startup()
 
         // Display Avatar Welcome Pack the first time a user logs in
         // (or clears their settings....)
-        // Companion Viewer: don't show the Avatar Welcome Pack on first run (still available from the menu)
-        if (false && gSavedSettings.getBOOL("FirstLoginThisInstall"))
+        if (gSavedSettings.getBOOL("FirstLoginThisInstall"))
         {
             LLFloater* avatar_welcome_pack_floater = LLFloaterReg::findInstance("avatar_welcome_pack");
             if (avatar_welcome_pack_floater != nullptr)
