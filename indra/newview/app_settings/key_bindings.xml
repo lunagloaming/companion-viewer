@@ -36,8 +36,10 @@
     <binding key="C" mask="NONE" command="push_down"/>
 
 <!-- <FS:Chanayane> Camera roll key bindings -->
+    <!-- Companion Viewer: no camera roll keys. Firestorm's:
     <binding key="R" mask="NONE" command="roll_left"/>
     <binding key="T" mask="NONE" command="roll_right"/>
+    -->
 <!-- </FS:Chanayane> -->
     <binding key="F" mask="NONE" command="toggle_fly"/>
 
@@ -129,8 +131,10 @@
     <binding key="C" mask="NONE" command="spin_under_sitting"/>
 
 <!-- <FS:Chanayane> Camera roll key bindings -->
+    <!-- Companion Viewer: no camera roll keys. Firestorm's:
     <binding key="R" mask="NONE" command="roll_left" />
     <binding key="T" mask="NONE" command="roll_right" />
+    -->
 <!-- </FS:Chanayane> -->
 
     <binding key="LEFT" mask="NONE" command="spin_around_cw_sitting"/>
