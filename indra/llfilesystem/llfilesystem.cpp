@@ -33,6 +33,9 @@
 #include "llfilesystem.h"
 #include "llfasttimer.h"
 #include "lldiskcache.h"
+#include "llapr.h" // <FS:Luna Witch/> LLAPRFile, apr_file_lock()
+
+#include <mutex> // <FS:Luna Witch/>
 
 constexpr S32 LLFileSystem::READ        = 0x00000001;
 constexpr S32 LLFileSystem::WRITE       = 0x00000002;
@@ -228,42 +231,107 @@ bool LLFileSystem::write(const U8* buffer, S32 bytes)
     //        success = true;
     //    }
     //}
-    if (mMode == APPEND)
+    // <FS:Luna Witch> Appending and writing at a position build the new file whole from the current one and
+    // rename it into place, as whole writes do below: a mesh is filled in part by part, and another viewer
+    // sharing the cache must never read one half-written. The old in-place writes:
+    //if (mMode == APPEND)
+    //{
+    //    LLFILE* ofs = LLFile::fopen(mPath, LLFILE_MODE("a+b"));
+    //    if (ofs)
+    //    {
+    //        S32 bytes_written = static_cast<S32>(fwrite(buffer, 1, bytes, ofs));
+    //        mPosition = ftell(ofs);
+    //        fclose(ofs);
+    //        success = (bytes_written == bytes);
+    //    }
+    //}
+    //else if (mMode == READ_WRITE)
+    //{
+    //    LLFILE* ofs = LLFile::fopen(mPath, LLFILE_MODE("r+b"));
+    //    if (ofs)
+    //    {
+    //        if (fseek(ofs, mPosition, SEEK_SET) == 0)
+    //        {
+    //            S32 bytes_written = static_cast<S32>(fwrite(buffer, 1, bytes, ofs));
+    //            mPosition = ftell(ofs);
+    //            fclose(ofs);
+    //            success = (bytes_written == bytes);
+    //        }
+    //    }
+    //    else
+    //    {
+    //        ofs = LLFile::fopen(mPath, LLFILE_MODE("wb"));
+    //        if (ofs)
+    //        {
+    //            S32 bytes_written = static_cast<S32>(fwrite(buffer, 1, bytes, ofs));
+    //            mPosition = ftell(ofs);
+    //            fclose(ofs);
+    //            success = (bytes_written == bytes);
+    //        }
+    //    }
+    //}
+    if (mMode == APPEND || mMode == READ_WRITE)
     {
-        LLFILE* ofs = LLFile::fopen(mPath, LLFILE_MODE("a+b"));
-        if (ofs)
+        // One viewer at a time patches a file: two that read it together and each renamed their own copy into
+        // place would lose the other's part. An exclusive lock on one file in the cache folder, held only while
+        // patching, keeps viewers apart; the mutex keeps this viewer's threads apart (POSIX file locks don't).
+        static std::mutex& patch_mutex = *new std::mutex; // never destroyed: caches may be written during exit
+        std::lock_guard<std::mutex> patch_guard(patch_mutex);
+        LLAPRFile lock_file;
+        const std::string lock_name = fsyspath(mPath.parent_path() / "patch.lock").string();
+        const bool locked = lock_file.open(lock_name, LL_APR_AB) == APR_SUCCESS && lock_file.getFileHandle()
+                            && apr_file_lock(lock_file.getFileHandle(), APR_FLOCK_EXCLUSIVE) == APR_SUCCESS;
+        if (!locked)
         {
-            S32 bytes_written = static_cast<S32>(fwrite(buffer, 1, bytes, ofs));
-            mPosition = ftell(ofs);
-            fclose(ofs);
-            success = (bytes_written == bytes);
+            LL_WARNS_ONCE("LLFileSystem") << "Could not lock " << lock_name << "; patching cache files unlocked" << LL_ENDL;
         }
-    }
-    else if (mMode == READ_WRITE)
-    {
-        LLFILE* ofs = LLFile::fopen(mPath, LLFILE_MODE("r+b"));
-        if (ofs)
+
+        std::vector<U8> contents;
+        if (LLFILE* ifs = LLFile::fopen(mPath, LLFILE_MODE("rb")))
         {
-            if (fseek(ofs, mPosition, SEEK_SET) == 0)
+            if (fseek(ifs, 0, SEEK_END) == 0)
             {
-                S32 bytes_written = static_cast<S32>(fwrite(buffer, 1, bytes, ofs));
-                mPosition = ftell(ofs);
-                fclose(ofs);
-                success = (bytes_written == bytes);
+                const long size = ftell(ifs);
+                if (size > 0 && fseek(ifs, 0, SEEK_SET) == 0)
+                {
+                    contents.resize((size_t)size);
+                    if (fread(contents.data(), 1, contents.size(), ifs) != contents.size())
+                    {
+                        contents.clear();
+                    }
+                }
+            }
+            fclose(ifs);
+        }
+        const size_t position = mMode == APPEND ? contents.size() : (size_t)llmax(mPosition, 0);
+        if (contents.size() < position + (size_t)bytes)
+        {
+            contents.resize(position + (size_t)bytes, 0);
+        }
+        memcpy(contents.data() + position, buffer, (size_t)bytes);
+
+        std::filesystem::path tmp_path = mPath;
+        tmp_path += ".tmp" + LLUUID::generateNewID().asString();
+        if (LLFILE* ofs = LLFile::fopen(tmp_path, LLFILE_MODE("wb")))
+        {
+            const bool written = fwrite(contents.data(), 1, contents.size(), ofs) == contents.size();
+            success = (fclose(ofs) == 0) && written && (LLFile::rename(tmp_path, mPath) == 0);
+            if (success)
+            {
+                mPosition = (S32)(position + (size_t)bytes);
+            }
+            else
+            {
+                LLFile::remove(tmp_path);
             }
         }
-        else
+        if (locked)
         {
-            ofs = LLFile::fopen(mPath, LLFILE_MODE("wb"));
-            if (ofs)
-            {
-                S32 bytes_written = static_cast<S32>(fwrite(buffer, 1, bytes, ofs));
-                mPosition = ftell(ofs);
-                fclose(ofs);
-                success = (bytes_written == bytes);
-            }
+            apr_file_unlock(lock_file.getFileHandle());
         }
+        lock_file.close();
     }
+    // </FS:Luna Witch>
     else
     {
         // <FS:Luna Witch> Write whole files to a temporary name and rename it into place, so another viewer
