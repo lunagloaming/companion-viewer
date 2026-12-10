@@ -191,6 +191,7 @@ set(viewer_SOURCE_FILES
     fsscrolllistctrl.cpp
     fsslurlcommand.cpp
     fstexturebudget.cpp
+    fstexturecachestore.cpp
     fsvirtualtrackpad.cpp
     fsworldmapmessage.cpp
     lggbeamcolormapfloater.cpp
@@ -1073,6 +1074,7 @@ set(viewer_HEADER_FILES
     fsslurl.h
     fsslurlcommand.h
     fstexturebudget.h
+    fstexturecachestore.h
     fsvirtualtrackpad.h
     fsworldmapmessage.h
     lggbeamcolormapfloater.h

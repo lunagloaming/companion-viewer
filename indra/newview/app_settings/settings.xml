@@ -3093,6 +3093,17 @@
       <key>Value</key>
       <real>10.0</real>
     </map>
+    <key>FSSharedCache</key>
+    <map>
+      <key>Comment</key>
+      <string>Viewers running at the same time share one texture cache (one file per texture) and one asset cache (meshes, sounds, animations) in the cache folder, so what one has downloaded the others can use. Off: Linden Lab's texture cache, and caches of their own for each viewer. Requires restart.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
     <key>FSReadOnlyCacheRefreshSecs</key>
     <map>
       <key>Comment</key>

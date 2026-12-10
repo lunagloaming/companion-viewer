@@ -33,6 +33,7 @@
 #include "lluuid.h"
 
 #include "llworkerthread.h"
+#include "fstexturecachestore.h" // <FS:Luna Witch/> shared texture cache
 
 class LLImageFormatted;
 class LLTextureCacheWorker;
@@ -142,9 +143,14 @@ public:
     // debug
     S32 getNumReads() { return static_cast<S32>(mReaders.size()); }
     S32 getNumWrites() { return static_cast<S32>(mWriters.size()); }
-    S64Bytes getUsage() { return S64Bytes(mTexturesSizeTotal); }
-    S64Bytes getMaxUsage() { return S64Bytes(sCacheMaxTexturesSize); }
-    U32 getEntries() { return mHeaderEntriesInfo.mEntries; }
+    // <FS:Luna Witch> shared texture cache (FSSharedCache)
+    //S64Bytes getUsage() { return S64Bytes(mTexturesSizeTotal); }
+    //S64Bytes getMaxUsage() { return S64Bytes(sCacheMaxTexturesSize); }
+    //U32 getEntries() { return mHeaderEntriesInfo.mEntries; }
+    S64Bytes getUsage() { return S64Bytes(mUseSharedStore ? mSharedStore.getUsage() : mTexturesSizeTotal); }
+    S64Bytes getMaxUsage() { return S64Bytes(mUseSharedStore ? mSharedStore.getMaxUsage() : sCacheMaxTexturesSize); }
+    U32 getEntries() { return mUseSharedStore ? mSharedStore.getEntries() : mHeaderEntriesInfo.mEntries; }
+    // </FS:Luna Witch>
     U32 getMaxEntries() { return sCacheMaxEntries; };
     bool isInCache(const LLUUID& id) ;
     bool isInLocal(const LLUUID& id) ; //not thread safe at the moment
@@ -217,6 +223,13 @@ private:
     responder_list_t mCompletedList;
 
     bool mReadOnly;
+
+    // <FS:Luna Witch> With FSSharedCache, textures are kept one file each in a folder every running viewer shares
+    // (fstexturecachestore.h); Linden Lab's header, entries and fast cache files are not used
+    bool mUseSharedStore = false;
+    bool mPurgeSharedStoreOnInit = false; // Clear Cache asked for before the store was set up
+    FSTextureCacheStore mSharedStore;
+    // </FS:Luna Witch>
 
     // <FS:Luna Witch> A read-only instance periodically re-reads the header index written by the owning instance
     U32 mReadOnlyRefreshSecs;

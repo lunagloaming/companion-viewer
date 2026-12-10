@@ -5797,7 +5797,12 @@ bool LLAppViewer::initCache()
     }
     // </FS:Ansariel>
 
-    const std::string cache_dir = gDirUtilp->getExpandedFilename(LL_PATH_CACHE, cache_dir_name);
+    // <FS:Luna Witch> With FSSharedCache the asset cache is shared by every running viewer, in the base cache folder
+    // (files are written whole and renamed into place, so several writers are safe)
+    //const std::string cache_dir = gDirUtilp->getExpandedFilename(LL_PATH_CACHE, cache_dir_name);
+    const std::string cache_dir = gSavedSettings.getBOOL("FSSharedCache") ? gDirUtilp->add(gDirUtilp->getCacheBaseDir(), cache_dir_name)
+                                                                          : gDirUtilp->getExpandedFilename(LL_PATH_CACHE, cache_dir_name);
+    // </FS:Luna Witch>
     // <FS:Beq> Improve cache purge triggering
     // LLDiskCache::initParamSingleton(cache_dir, disk_cache_size, enable_cache_debug_info);
     LLDiskCache::initParamSingleton(cache_dir, disk_cache_size, enable_cache_debug_info, gSavedSettings.getF32("FSDiskCacheHighWaterPercent"), gSavedSettings.getF32("FSDiskCacheLowWaterPercent"));
