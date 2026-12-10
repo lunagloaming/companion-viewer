@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<panel label="Companion" name="firestorm">
+<panel label="Viewer" name="firestorm">
 
 <panel.string name="BeamsOffLabel">
 	=== AUS ===

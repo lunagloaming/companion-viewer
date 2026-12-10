@@ -7,7 +7,7 @@
  left="1"
  top="1"
  width="540"
- label="Companion"
+ label="Viewer"
  name="firestorm">
  
 <panel.string name="BeamsOffLabel">
