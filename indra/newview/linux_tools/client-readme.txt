@@ -1,7 +1,7 @@
-Companion Viewer - Linux README
+Companion - Linux README
 -=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
-This document contains information about the Companion Viewer Linux
+This document contains information about the Companion Linux
 client
 
 1. Introduction
@@ -25,7 +25,7 @@ client
 1. INTRODUCTION
 -=-=-=-=-=-=-=-
 
-Hi!  This is a BETA release of the Companion Viewer client for Linux.
+Hi!  This is a BETA release of the Companion client for Linux.
 The 'beta' status means that although we're still smoothing-out a few rough
 edges, this version of the client is functionally complete and should
 work quite well 'out of the box'.
@@ -59,10 +59,10 @@ Minimum requirements:
           o OR ATI Radeon 8500, 9250, or better
           (nVidia cards are recommended for the Linux client)
 
-      **NOTE**: Companion Viewer absolutely requires you to have recent, correctly-
+      **NOTE**: Companion absolutely requires you to have recent, correctly-
       configured OpenGL 3D drivers for your hardware - the graphics drivers
       that came with your operating system may not be good enough!  See the
-      TROUBLESHOOTING section if you encounter problems starting Companion Viewer.
+      TROUBLESHOOTING section if you encounter problems starting Companion.
 
 For a more comfortable experience, the RECOMMENDED hardware for the Second
 Life Linux client is very similar to that for Windows, as detailed at:
@@ -72,11 +72,11 @@ Life Linux client is very similar to that for Windows, as detailed at:
 3. INSTALLING & RUNNING
 -=-=-=-=-=-=-=-=-=-=-=-
 
-The Companion Viewer Linux client can entirely run from the directory you have
+The Companion Linux client can entirely run from the directory you have
 unpacked it into - no installation step is required.  If you wish to
 perform a separate installation step anyway, you may run './install.sh'
 
-Run './companionviewer' from the installation directory to start Companion Viewer.
+Run './companionviewer' from the installation directory to start Companion.
 
 For in-world MOVIE and MUSIC PLAYBACK, you will need (32-bit) GStreamer 0.10
 installed on your system.  This is optional - it is not required for general
@@ -111,7 +111,7 @@ VOICE PROBLEMS?  See the separate README-linux-voice.txt file for Voice
 SPACENAVIGATOR OR JOYSTICK PROBLEMS?  See the separate
   README-linux-joystick.txt file for configuration information.
 
-PROBLEM 1:- Companion Viewer fails to start up, with a warning on the console like:
+PROBLEM 1:- Companion fails to start up, with a warning on the console like:
    'Error creating window.' or
    'Unable to create window, be sure screen is set at 32-bit color' or
    'SDL: Couldn't find matching GLX visual.'
@@ -128,21 +128,21 @@ SOLUTION:- Usually this indicates that your graphics card does not meet
    required Linux drivers straight from your graphics card manufacturer:
    - <https://wiki.firestormviewer.org/downloads#video_drivers>
 
-PROBLEM 2:- My whole system seems to hang when running Companion Viewer.
+PROBLEM 2:- My whole system seems to hang when running Companion.
 SOLUTION:- This is typically a hardware/driver issue.  The first thing to
    do is to check that you have the most recent official drivers for your
    graphics card (see PROBLEM 1).
 SOLUTION:- Some residents with ATI cards have reported that running
-   'sudo aticonfig --locked-userpages=off' before running Companion Viewer solves
+   'sudo aticonfig --locked-userpages=off' before running Companion solves
    their stability issues.
-SOLUTION:- As a last resort, you can disable most of Companion Viewer's advanced
+SOLUTION:- As a last resort, you can disable most of Companion's advanced
    graphics features by editing the 'companionviewer' script and removing the '#'
    from the line which reads '#export LL_GL_NOEXT=x'
 
-PROBLEM 3:- After I minimize the Companion Viewer window, it's just blank when
+PROBLEM 3:- After I minimize the Companion window, it's just blank when
    it comes back.
 SOLUTION:- Some Linux desktop 'Visual Effects' features are incompatible
-   with Companion Viewer.  One reported solution is to use your desktop
+   with Companion.  One reported solution is to use your desktop
    configuration program to disable such effects.  For example, on Ubuntu 7.10,
    use the desktop toolbar menu to select System -> Preferences -> Appearance,
    then change 'Visual Effects' to 'None'.
@@ -150,17 +150,17 @@ SOLUTION:- Some Linux desktop 'Visual Effects' features are incompatible
 PROBLEM 4:- Music and sound effects are silent or very stuttery.
 SOLUTION:- The most common solution is to ensure that you have the 'esd'
    program (part of the 'esound' package) installed and running before you
-   start Companion Viewer.  Users of Ubuntu (and some other) Linux systems can
+   start Companion.  Users of Ubuntu (and some other) Linux systems can
    simply run the following to install and configure 'esound':
      sudo apt-get install esound
   For others, simply running 'esd&' from a command-line should get it running.
 
 PROBLEM 5:- Using the 'Alt' key to control the camera doesn't work or just
-   moves the Companion Viewer window.
+   moves the Companion window.
 SOLUTION:- Some window managers eat the Alt key for their own purposes; you
    can configure your window manager to use a different key instead (for
    example, the 'Windows' key!) which will allow the Alt key to function
-   properly with mouse actions in Companion Viewer and other applications.
+   properly with mouse actions in Companion and other applications.
 
 PROBLEM 6:- In-world movie, music, or Flash playback doesn't work for me.
 SOLUTION:- You need to have a working installation of GStreamer 0.10; this
@@ -170,18 +170,18 @@ SOLUTION:- You need to have a working installation of GStreamer 0.10; this
    from your vendor (i.e. the 'Ugly' plugins) or an appropriate third party.
    For Flash playback, you need to have Flash 10 installed for your normal
    web browser (for example, Firefox).  PulseAudio is required for Flash
-   volume control / muting to fully function inside Companion Viewer.
+   volume control / muting to fully function inside Companion.
 
 
 6. ADVANCED TROUBLESHOOTING
 -=-=-=-=-=-=-=-=-=-=-=-=-=-
 
-The 'companionviewer' script which launches Companion Viewer contains some
+The 'companionviewer' script which launches Companion contains some
 configuration options for advanced troubleshooters.
 
 * AUDIO - Edit the 'secondlife' script and you will see these audio
   options: LL_BAD_OPENAL_DRIVER, LL_BAD_FMODSTUDIO_DRIVER.
-  Companion Viewer tries to use OpenAL, FMODSTUDIO (PULSEAUDIO, ALSA)
+  Companion tries to use OpenAL, FMODSTUDIO (PULSEAUDIO, ALSA)
   audio drivers in this order; you may uncomment the corresponding LL_BAD_*
   option to skip an audio driver which you believe may be causing you trouble.
 

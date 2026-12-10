@@ -7,7 +7,7 @@
 
 	<!-- Default Args - these arguments will be replaced in all strings -->
 	<string name="SECOND_LIFE">[CURRENT_GRID]</string>
-	<string name="APP_NAME">Companion Viewer</string>
+	<string name="APP_NAME">Companion</string>
 	<string name="CAPITALIZED_APP_NAME">COMPANION VIEWER</string>
 	<string name="SECOND_LIFE_GRID">Second Life Grid</string>
 	<string name="SUPPORT_SITE">Companion Viewer issue tracker</string>

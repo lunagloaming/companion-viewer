@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Companion Viewer
+Name=Companion
 Exec=companionviewer
 Comment=Client for virtual worlds
 Icon=companionviewer_icon

@@ -58,7 +58,7 @@ static LLPanelInjector<LLFlickrPhotoPanel> t_panel_photo("llflickrphotopanel");
 static LLPanelInjector<LLFlickrAccountPanel> t_panel_account("llflickraccountpanel");
 
 // <FS:Ansariel> Don't assume we're always in Second Life
-const std::string DEFAULT_TAG_TEXT = "CompanionViewer ";
+const std::string DEFAULT_TAG_TEXT = "Companion ";
 static std::string FLICKR_MACHINE_TAGS_NAMESPACE = "secondlife";
 // </FS:Ansariel>
 

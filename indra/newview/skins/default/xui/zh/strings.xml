@@ -8,7 +8,7 @@
 		[當前伺服器]
 	</string>
 	<string name="APP_NAME">
-		Companion Viewer
+		Companion
 	</string>
 	<string name="CAPITALIZED_APP_NAME">
 		COMPANION VIEWER
@@ -17,7 +17,7 @@
 		第二人生
 	</string>
 	<string name="SUPPORT_SITE">
-		Companion Viewer 問題追蹤
+		Companion 問題追蹤
 	</string>
 	<!-- Will be set in fsgridhandler.cpp / llviewernetwork.cpp -->
 	<string name="VIEWER_GENERATION">

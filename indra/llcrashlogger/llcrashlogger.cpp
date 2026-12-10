@@ -697,7 +697,7 @@ bool LLCrashLogger::init()
 
     // <FS:ND> Change default to Firestorm
     //  mProductName = "Second Life";
-    mProductName = "Companion Viewer";
+    mProductName = "Companion";
     // </FS:ND>
 
     // Rename current log file to ".old"

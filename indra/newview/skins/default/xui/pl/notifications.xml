@@ -5565,8 +5565,8 @@ Pamiętaj, że nie można wybrać "otoczenia współdzielonego" i "bazowanego na
 		Zakończył się zbiorowy import Windlightów.
 	</notification>
 	<notification name="FSAOScriptedNotification">
-		Animator Companion Viewera: [AO_MESSAGE]
-		<usetemplate ignoretext="Ostrzegaj mnie, gdy Animator Companion Viewera jest proszony o dostęp przez oskryptowany obiekt" name="notifyignore" />
+		Animator Companiona: [AO_MESSAGE]
+		<usetemplate ignoretext="Ostrzegaj mnie, gdy Animator Companiona jest proszony o dostęp przez oskryptowany obiekt" name="notifyignore" />
 	</notification>
 	<notification name="WarnForceLoginURL">
 		Wygląda na to, że adres URL ekranu logowania jest zastępowany w celach testowych.

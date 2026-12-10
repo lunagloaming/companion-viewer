@@ -17,46 +17,46 @@ LangString MULTIUSER_INNERTEXT_INSTALLMODE_CURRENTUSER ${LANG_GERMAN} "Nur für 
 
 ; installation directory text
 LangString DirectoryChooseTitle ${LANG_GERMAN} "Installations-Ordner"
-LangString DirectoryChooseUpdate ${LANG_GERMAN} "Wählen Sie den Companion Viewer Ordner für dieses Update:"
-LangString DirectoryChooseSetup ${LANG_GERMAN} "Pfad in dem Companion Viewer installiert werden soll:"
+LangString DirectoryChooseUpdate ${LANG_GERMAN} "Wählen Sie den Companion Ordner für dieses Update:"
+LangString DirectoryChooseSetup ${LANG_GERMAN} "Pfad in dem Companion installiert werden soll:"
 
 LangString MUI_TEXT_DIRECTORY_TITLE ${LANG_GERMAN} "Installationsverzeichnis"
-LangString MUI_TEXT_DIRECTORY_SUBTITLE ${LANG_GERMAN} "Wählen Sie das Verzeichnis aus, in dem Companion Viewer installiert werden soll:"
+LangString MUI_TEXT_DIRECTORY_SUBTITLE ${LANG_GERMAN} "Wählen Sie das Verzeichnis aus, in dem Companion installiert werden soll:"
 
-LangString MUI_TEXT_INSTALLING_TITLE ${LANG_GERMAN} "Companion Viewer wird installiert..."
-LangString MUI_TEXT_INSTALLING_SUBTITLE ${LANG_GERMAN} "Companion Viewer wird im Verzeichnis $INSTDIR installiert"
+LangString MUI_TEXT_INSTALLING_TITLE ${LANG_GERMAN} "Companion wird installiert..."
+LangString MUI_TEXT_INSTALLING_SUBTITLE ${LANG_GERMAN} "Companion wird im Verzeichnis $INSTDIR installiert"
 
-LangString MUI_TEXT_FINISH_TITLE ${LANG_GERMAN} "Companion Viewer wird installiert"
-LangString MUI_TEXT_FINISH_SUBTITLE ${LANG_GERMAN} "Companion Viewer wurde im Verzeichnis $INSTDIR installiert."
+LangString MUI_TEXT_FINISH_TITLE ${LANG_GERMAN} "Companion wird installiert"
+LangString MUI_TEXT_FINISH_SUBTITLE ${LANG_GERMAN} "Companion wurde im Verzeichnis $INSTDIR installiert."
 
 LangString MUI_TEXT_ABORT_TITLE ${LANG_GERMAN} "Installation abgebrochen"
-LangString MUI_TEXT_ABORT_SUBTITLE ${LANG_GERMAN} "Companion Viewer wird nicht im Verzeichnis $INSTDIR installiert."
+LangString MUI_TEXT_ABORT_SUBTITLE ${LANG_GERMAN} "Companion wird nicht im Verzeichnis $INSTDIR installiert."
 
 ; CheckStartupParams message box
 LangString CheckStartupParamsMB ${LANG_GERMAN} "Konnte Programm '$INSTNAME' nicht finden. Stilles Update fehlgeschlagen."
 
 ; installation success dialog
-LangString InstSuccesssQuestion ${LANG_GERMAN} "Companion Viewer starten?"
+LangString InstSuccesssQuestion ${LANG_GERMAN} "Companion starten?"
 
 ; remove old NSIS version
 LangString RemoveOldNSISVersion ${LANG_GERMAN} "Überprüfe alte Version ..."
 
 ; check windows version
 LangString CheckWindowsVersionDP ${LANG_GERMAN} "Überprüfung der Windows Version ..."
-LangString CheckWindowsVersionMB ${LANG_GERMAN} 'Companion Viewer unterstützt nur Windows Vista mit Service Pack 2 und höher.$\nEine Installation auf diesem Betriebssystem wird nicht unterstützt. Installation wird beendet...'
-LangString CheckWindowsServPackMB ${LANG_GERMAN} "Es wird empfohlen, das aktuellste Service Pack des Betriebssystems für Companion Viewer zu verwenden.$\nEs ist hilftreich für Performance und Stabilität des Programms."
+LangString CheckWindowsVersionMB ${LANG_GERMAN} 'Companion unterstützt nur Windows Vista mit Service Pack 2 und höher.$\nEine Installation auf diesem Betriebssystem wird nicht unterstützt. Installation wird beendet...'
+LangString CheckWindowsServPackMB ${LANG_GERMAN} "Es wird empfohlen, das aktuellste Service Pack des Betriebssystems für Companion zu verwenden.$\nEs ist hilftreich für Performance und Stabilität des Programms."
 LangString UseLatestServPackDP ${LANG_GERMAN} "Bitte Windows Update benutzen, um das aktuellste Service Pack zu installieren."
 
 ; checkifadministrator function (install)
 LangString CheckAdministratorInstDP ${LANG_GERMAN} "Überprüfung der Installations-Berechtigungen ..."
-LangString CheckAdministratorInstMB ${LANG_GERMAN} 'Sie besitzen ungenügende Berechtigungen.$\nSie müssen ein "administrator" sein, um Companion Viewer installieren zu können.'
+LangString CheckAdministratorInstMB ${LANG_GERMAN} 'Sie besitzen ungenügende Berechtigungen.$\nSie müssen ein "administrator" sein, um Companion installieren zu können.'
 
 ; checkifadministrator function (uninstall)
 LangString CheckAdministratorUnInstDP ${LANG_GERMAN} "Überprüfung der Entfernungs-Berechtigungen ..."
-LangString CheckAdministratorUnInstMB ${LANG_GERMAN} 'Sie besitzen ungenügende Berechtigungen.$\nSie müssen ein "administrator" sein, um Companion Viewer entfernen zu können..'
+LangString CheckAdministratorUnInstMB ${LANG_GERMAN} 'Sie besitzen ungenügende Berechtigungen.$\nSie müssen ein "administrator" sein, um Companion entfernen zu können..'
 
 ; checkcpuflags
-LangString MissingSSE2 ${LANG_GERMAN} "Dieser PC besitzt möglicherweise keinen Prozessor mit SSE2-Unterstützung, die für die Ausführung von Companion Viewer ${VERSION_LONG} benötigt wird. Trotzdem installieren?"
+LangString MissingSSE2 ${LANG_GERMAN} "Dieser PC besitzt möglicherweise keinen Prozessor mit SSE2-Unterstützung, die für die Ausführung von Companion ${VERSION_LONG} benötigt wird. Trotzdem installieren?"
 
 ; Extended cpu checks (AVX2)
 LangString MissingAVX2 ${LANG_GERMAN} "Ihre CPU unterstützt keine AVX2-Anweisungen, die dieser Build von Companion Viewer benötigt."
@@ -65,35 +65,35 @@ LangString AVX2OverrideConfirmation ${LANG_GERMAN} "Falls Sie glauben, dass Ihr 
 LangString AVX2OverrideNote ${LANG_GERMAN} "Durch das Übersteuern des Installers installieren Sie möglicherweise eine Version, die beim Starten direkt abstürzt. In diesem Fall installieren Sie bitte stattdessen die Standard-Version."
 
 ; closesecondlife function (install)
-LangString CloseSecondLifeInstDP ${LANG_GERMAN} "Warten auf die Beendigung von Companion Viewer ..."
-LangString CloseSecondLifeInstMB ${LANG_GERMAN} "Companion Viewer kann nicht installiert oder ersetzt werden, wenn es bereits läuft.$\n$\nBeenden Sie, was Sie gerade tun und klicken Sie OK, um Companion Viewer zu beenden.$\nKlicken Sie ABBRECHEN, um die Installation abzubrechen."
-LangString CloseSecondLifeInstRM ${LANG_GERMAN} "Companion Viewer konnte einige Dateien einer vorherigen Installation nicht entfernen."
+LangString CloseSecondLifeInstDP ${LANG_GERMAN} "Warten auf die Beendigung von Companion ..."
+LangString CloseSecondLifeInstMB ${LANG_GERMAN} "Companion kann nicht installiert oder ersetzt werden, wenn es bereits läuft.$\n$\nBeenden Sie, was Sie gerade tun und klicken Sie OK, um Companion zu beenden.$\nKlicken Sie ABBRECHEN, um die Installation abzubrechen."
+LangString CloseSecondLifeInstRM ${LANG_GERMAN} "Companion konnte einige Dateien einer vorherigen Installation nicht entfernen."
 
 ; closesecondlife function (uninstall)
-LangString CloseSecondLifeUnInstDP ${LANG_GERMAN} "Warten auf die Beendigung von Companion Viewer ..."
-LangString CloseSecondLifeUnInstMB ${LANG_GERMAN} "Companion Viewer kann nicht entfernt werden, wenn es bereits läuft.$\n$\nBeenden Sie, was Sie gerade tun und klicken Sie OK, um Companion Viewer zu beenden.$\nKlicken Sie CANCEL, um abzubrechen."
+LangString CloseSecondLifeUnInstDP ${LANG_GERMAN} "Warten auf die Beendigung von Companion ..."
+LangString CloseSecondLifeUnInstMB ${LANG_GERMAN} "Companion kann nicht entfernt werden, wenn es bereits läuft.$\n$\nBeenden Sie, was Sie gerade tun und klicken Sie OK, um Companion zu beenden.$\nKlicken Sie CANCEL, um abzubrechen."
 
 ; CheckNetworkConnection
 LangString CheckNetworkConnectionDP ${LANG_GERMAN} "Prüfe Netzwerkverbindung..."
 
 ; error during installation
-LangString ErrorSecondLifeInstallRetry ${LANG_GERMAN} "Companion Viewer konnte nicht korrekt installiert werden, einige Dateien wurden eventuell nicht korrekt von der Installationroutine kopiert."
+LangString ErrorSecondLifeInstallRetry ${LANG_GERMAN} "Companion konnte nicht korrekt installiert werden, einige Dateien wurden eventuell nicht korrekt von der Installationroutine kopiert."
 LangString ErrorSecondLifeInstallSupport ${LANG_GERMAN} "Bitte installieren Sie den Viewer erneut."
 
 ; ask to remove user's data files
 LangString RemoveDataFilesMB ${LANG_GERMAN} "Einstellungs- und Cache-Dateien in Dokumente und Einstellungen löschen?"
 
 ; delete program files
-LangString DeleteProgramFilesMB ${LANG_GERMAN} "Es existieren weiterhin Dateien in Ihrem Companion Viewer Programm-Ordner.$\n$\nDies sind möglicherweise Dateien, die sie modifiziert oder bewegt haben:$\n$INSTDIR$\n$\nMöchten Sie diese ebenfalls löschen?"
+LangString DeleteProgramFilesMB ${LANG_GERMAN} "Es existieren weiterhin Dateien in Ihrem Companion Programm-Ordner.$\n$\nDies sind möglicherweise Dateien, die sie modifiziert oder bewegt haben:$\n$INSTDIR$\n$\nMöchten Sie diese ebenfalls löschen?"
 
 ; uninstall text
-LangString UninstallTextMsg ${LANG_GERMAN} "Dies wird Companion Viewer ${VERSION_LONG} von Ihrem System entfernen."
+LangString UninstallTextMsg ${LANG_GERMAN} "Dies wird Companion ${VERSION_LONG} von Ihrem System entfernen."
 
 ; ask to remove protocol handler registry entries registry keys that still might be needed by other viewers that are installed
-LangString DeleteRegistryKeysMB ${LANG_GERMAN} "Möchten Sie Companion Viewer als Standardverknüpfung zum Öffnen von Virtuelle-Welten-Protokollen entfernen?$\n$\nEs wird empfohlen, diese zu behalten, falls Sie noch andere Versionen von Companion Viewer installiert haben."
+LangString DeleteRegistryKeysMB ${LANG_GERMAN} "Möchten Sie Companion als Standardverknüpfung zum Öffnen von Virtuelle-Welten-Protokollen entfernen?$\n$\nEs wird empfohlen, diese zu behalten, falls Sie noch andere Versionen von Companion installiert haben."
 
 ; <FS:Ansariel> Ask to create protocol handler registry entries
-LangString CreateUrlRegistryEntries ${LANG_GERMAN} "Möchten Sie Companion Viewer als Standardverknüpfung zum Öffnen von Virtuelle-Welten-Protokollen festlegen?$\n$\nFalls Sie andere Versionen von Companion Viewer installiert haben, werden bereits bestehenden Verknüpfungen überschrieben."
+LangString CreateUrlRegistryEntries ${LANG_GERMAN} "Möchten Sie Companion als Standardverknüpfung zum Öffnen von Virtuelle-Welten-Protokollen festlegen?$\n$\nFalls Sie andere Versionen von Companion installiert haben, werden bereits bestehenden Verknüpfungen überschrieben."
 
 ; <FS:Ansariel> Optional start menu entry
 LangString CreateStartMenuEntry ${LANG_GERMAN} "Eintrag im Startmenü erstellen?"
@@ -102,8 +102,8 @@ LangString CreateStartMenuEntry ${LANG_GERMAN} "Eintrag im Startmenü erstellen?
 LangString ForOpenSimSuffix ${LANG_GERMAN} "für OpenSimulator"
 
 LangString DeleteDocumentAndSettingsDP ${LANG_GERMAN} 'Dateien unterhalb von "Dokumente und Einstellungen werden gelöscht.'
-LangString UnChatlogsNoticeMB ${LANG_GERMAN} "Diese Deinstallation löscht NICHT die Companion-Viewer-Chatprotokolle und andere private Dateien. Sollen diese gelöscht werden, muss das CompanionViewer-Verzeichnis im Anwendungsdaten-Verzeichnis manuell gelöscht werden."
-LangString UnRemovePasswordsDP ${LANG_GERMAN} "Lösche gespeicherte Companion-Viewer-Passwörter."
+LangString UnChatlogsNoticeMB ${LANG_GERMAN} "Diese Deinstallation löscht NICHT die Companion-Chatprotokolle und andere private Dateien. Sollen diese gelöscht werden, muss das CompanionViewer-Verzeichnis im Anwendungsdaten-Verzeichnis manuell gelöscht werden."
+LangString UnRemovePasswordsDP ${LANG_GERMAN} "Lösche gespeicherte Companion-Passwörter."
 
 LangString MUI_TEXT_LICENSE_TITLE ${LANG_GERMAN} "VivoxVoice System Lizenz-Vereinbarung"
 LangString MUI_TEXT_LICENSE_SUBTITLE ${LANG_GERMAN} "Zusätzliche Lizenz-Vereinbarung für die Vivox-Voice-System-Komponenten."
