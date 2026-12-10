@@ -22,6 +22,9 @@ function install_desktop_entry()
     local installation_prefix="$1"
     local desktop_entries_dir="$2"
 
+    # <FS:Luna Witch> Companion branding: our icon and window class; Firestorm's lines were
+    #   Icon=${installation_prefix}/firestorm_icon.png
+    #   StartupWMClass="org.firestormviewer.firestorm"
     local desktop_entry="\
 [Desktop Entry]\n\
 Name=Second Life SLURL handler\n\
@@ -35,6 +38,7 @@ StartupWMClass="io.github.lunagloaming.CompanionViewer"\n\
 NoDisplay=true\n\
 MimeType=x-scheme-handler/secondlife\n\
 X-Desktop-File-Install-Version=3.0"
+    # </FS:Luna Witch>
 
     echo " - Installing protocol entries in ${desktop_entries_dir}"
     WORK_DIR=`mktemp -d`

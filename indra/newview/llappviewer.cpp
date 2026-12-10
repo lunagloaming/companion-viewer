@@ -3254,8 +3254,7 @@ bool LLAppViewer::initConfiguration()
                 //<< "and contact https://www.firestormviewer.org/support if issue persists after reinstall. "
                 << "Please reinstall the viewer. "
                 // </FS:Luna Witch>
-                << "Install type: " << run_context
-                << LL_ENDL;
+                << "Install type: " << run_context                << LL_ENDL;
         }
     }
 
