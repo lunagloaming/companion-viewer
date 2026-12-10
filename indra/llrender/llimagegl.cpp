@@ -2852,12 +2852,14 @@ namespace
 void LLImageGL::queueBC7(const LLPointer<LLImageRaw>& source, LLGLuint tex_name)
 {
     cancelBC7();
+    // Registered under the same lock as it is queued, so a job finished at once (this can run on the GL
+    // thread) is never taken for a cancelled one
+    std::lock_guard<std::mutex> lock(sBC7JobMutex);
     const U64 id = FSBC7Compressor::queue(source);
     if (id == 0)
     {
         return;
     }
-    std::lock_guard<std::mutex> lock(sBC7JobMutex);
     sBC7Jobs[id] = { this, tex_name, mCurrentDiscardLevel };
     mBC7JobId = id;
 }
@@ -2887,6 +2889,8 @@ void LLImageGL::applyCompressedBC7()
     LLPointer<FSImageBC7> bc7;
     while (swapped < MAX_BC7_SWAPS_PER_FRAME && FSBC7Compressor::takeResult(id, bc7))
     {
+        // Held through the swap: a texture destroyed meanwhile (on any thread) waits in cancelBC7() until it
+        // is done, instead of being freed under it
         std::lock_guard<std::mutex> lock(sBC7JobMutex);
         auto it = sBC7Jobs.find(id);
         if (it == sBC7Jobs.end())
