@@ -27589,7 +27589,7 @@ Change of this parameter will affect the layout of buttons in notification toast
     <key>FSLimitTextureVRAMUsage</key>
     <map>
       <key>Comment</key>
-      <string>If enabled, limits the amount of VRAM used for textures to the value of RenderMaxVRAMBudget.</string>
+      <string>If enabled, limits the amount of VRAM used for textures to the value of RenderMaxVRAMBudget. Companion Viewer keeps the target 1.5 times lower than that, as Firestorm did by counting used memory twice, and a viewer without focus frees its textures after TextureDiscardBackgroundedTime.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -27600,7 +27600,7 @@ Change of this parameter will affect the layout of buttons in notification toast
     <key>FSTextureBudgetFromCard</key>
     <map>
       <key>Comment</key>
-      <string>Size the automatic texture memory budget from what the graphics card reports free (NVIDIA, or Mesa with GL_ATI_meminfo), so a viewer can use what other viewers and programs leave. When off, or when the card can't say, the budget is the card's memory divided by RenderTextureVRAMDivisor.</string>
+      <string>Size the automatic texture memory budget from what the graphics card reports free (NVIDIA, or Mesa with GL_ATI_meminfo), so a viewer can use what other viewers and programs leave. When off, or when the card can't say, the budget is the card's memory divided by RenderTextureVRAMDivisor, kept 1.5 times lower to leave room for what isn't counted (Firestorm's margin), and a viewer without focus frees its textures after TextureDiscardBackgroundedTime, as in Firestorm.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>

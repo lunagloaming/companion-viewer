@@ -29,6 +29,7 @@
 
 #include "fsimagebc7.h"
 
+#include <atomic>
 #include <cerrno>
 #include <condition_variable>
 #include <deque>
@@ -336,6 +337,9 @@ namespace
 {
     // Jobs left waiting this long behind the others are stale: the oldest are dropped
     constexpr size_t MAX_QUEUED_JOBS = 1024;
+    // Each waiting job holds a full uncompressed copy of its image: past this much, the oldest are dropped
+    // and decoding stops making copies (isBacklogged), so a backlog after a teleport can't fill memory
+    constexpr S64 MAX_QUEUED_BYTES = 256LL * 1024 * 1024;
 
     struct CompressJob
     {
@@ -349,15 +353,23 @@ namespace
         LLPointer<FSImageBC7> bc7;
     };
 
-    std::mutex sCompressMutex;
-    std::condition_variable sCompressWake;
-    std::deque<CompressJob> sCompressJobs;
-    std::deque<CompressResult> sCompressResults;
-    std::unordered_set<U64> sCompressingJobs;  // taken by a thread, not yet in the results
-    std::unordered_set<U64> sCancelledJobs;    // of those, the ones whose result is to be dropped
-    std::vector<std::thread> sCompressThreads;
+    // Never destroyed, like LLImageGL's job list: textures held by globals are destroyed after these
+    // would be, and still cancel their jobs
+    std::mutex& sCompressMutex = *new std::mutex;
+    std::condition_variable& sCompressWake = *new std::condition_variable;
+    std::deque<CompressJob>& sCompressJobs = *new std::deque<CompressJob>;
+    std::deque<CompressResult>& sCompressResults = *new std::deque<CompressResult>;
+    std::unordered_set<U64>& sCompressingJobs = *new std::unordered_set<U64>; // taken by a thread, not yet in the results
+    std::unordered_set<U64>& sCancelledJobs = *new std::unordered_set<U64>;   // of those, the ones whose result is to be dropped
+    std::vector<std::thread>& sCompressThreads = *new std::vector<std::thread>;
     U64 sNextJobId = 1;
     bool sCompressStopping = false;
+    std::atomic<S64> sQueuedBytes{ 0 }; // the waiting jobs' copies; read without the lock by isBacklogged()
+
+    S64 jobBytes(const CompressJob& job)
+    {
+        return job.source.notNull() ? (S64)job.source->getDataSize() : 0;
+    }
 
     // A little below normal: compressing gives way to decoding and the main thread, but is never starved
     void lowerThreadPriority()
@@ -388,6 +400,7 @@ namespace
             }
             CompressJob job = std::move(sCompressJobs.front());
             sCompressJobs.pop_front();
+            sQueuedBytes -= jobBytes(job);
             CompressResult result;
             result.id = job.id;
             sCompressingJobs.insert(job.id);
@@ -420,13 +433,17 @@ U64 FSBC7Compressor::queue(const LLPointer<LLImageRaw>& source)
             sCompressThreads.emplace_back(compressThread);
         }
     }
-    while (sCompressJobs.size() >= MAX_QUEUED_JOBS)
+    const S64 bytes = source.notNull() ? (S64)source->getDataSize() : 0;
+    while (!sCompressJobs.empty()
+           && (sCompressJobs.size() >= MAX_QUEUED_JOBS || sQueuedBytes + bytes > MAX_QUEUED_BYTES))
     {
+        sQueuedBytes -= jobBytes(sCompressJobs.front());
         sCompressResults.push_back({ sCompressJobs.front().id, nullptr });
         sCompressJobs.pop_front();
     }
     const U64 id = sNextJobId++;
     sCompressJobs.push_back({ id, source });
+    sQueuedBytes += bytes;
     sCompressWake.notify_one();
     return id;
 }
@@ -443,6 +460,7 @@ void FSBC7Compressor::cancel(U64 id)
         if (it->id == id)
         {
             // Not started: answered at once, so the image copy is freed now
+            sQueuedBytes -= jobBytes(*it);
             sCompressResults.push_back({ id, nullptr });
             sCompressJobs.erase(it);
             return;
@@ -454,6 +472,11 @@ void FSBC7Compressor::cancel(U64 id)
     {
         sCancelledJobs.insert(id);
     }
+}
+
+bool FSBC7Compressor::isBacklogged()
+{
+    return sQueuedBytes >= MAX_QUEUED_BYTES;
 }
 
 bool FSBC7Compressor::takeResult(U64& id, LLPointer<FSImageBC7>& result)
@@ -484,6 +507,7 @@ void FSBC7Compressor::shutdown()
     }
     std::lock_guard<std::mutex> lock(sCompressMutex);
     sCompressJobs.clear();
+    sQueuedBytes = 0;
     sCompressResults.clear();
     sCompressingJobs.clear();
     sCancelledJobs.clear();

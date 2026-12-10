@@ -237,7 +237,7 @@ bool ImageRequest::processRequest()
         // <FS:Luna Witch> Compressed after it is shown, on FSBC7Compressor's threads, never here or on the main
         // thread: a copy, since the image itself may be changed once it is handed over. Only colour images:
         // FSImageBC7::compress() turns down luminance (1 or 2 components), so they aren't copied.
-        if (mDecodedRaw && mCompressBC7 && mDecodedImageRaw->getComponents() >= 3)
+        if (mDecodedRaw && mCompressBC7 && mDecodedImageRaw->getComponents() >= 3 && !FSBC7Compressor::isBacklogged())
         {
             mDecodedImageRaw->mBC7Source = new LLImageRaw(mDecodedImageRaw->getData(), mDecodedImageRaw->getWidth(),
                                                           mDecodedImageRaw->getHeight(), mDecodedImageRaw->getComponents());
