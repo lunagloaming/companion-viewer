@@ -331,6 +331,30 @@ void FSNearbyChat::showDefaultChatBar(bool visible, const char* text) const
         return;
     }
 
+    // <FS:Luna Witch> With the bottom chat bar disabled it stays hidden; Enter, "/" and the chat
+    // bar button focus the Nearby Chat window's input instead, if that window is open
+    static LLCachedControl<bool> main_chat_bar_disabled(gSavedSettings, "FSMainChatBarDisabled");
+    if (main_chat_bar_disabled)
+    {
+        mDefaultChatBar->getParent()->setVisible(false);
+        mDefaultChatBar->setVisible(false);
+        gFloaterView->setSnapOffsetChatBar(0);
+
+        FSFloaterNearbyChat* nearby_chat = FSFloaterNearbyChat::findInstance();
+        LLChatEntry* chat_box = nearby_chat ? nearby_chat->getChatBox() : nullptr;
+        if (visible && chat_box && nearby_chat->getVisible())
+        {
+            chat_box->setFocus(true);
+            if (text && chat_box->getText().empty())
+            {
+                chat_box->setText(LLStringExplicit(text));
+                chat_box->endOfDoc();
+            }
+        }
+        return;
+    }
+    // </FS:Luna Witch>
+
     // change settings control to signal button state
     gSavedSettings.setBOOL("MainChatbarVisible", visible);
 
