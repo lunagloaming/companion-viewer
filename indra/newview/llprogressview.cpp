@@ -157,7 +157,8 @@ bool LLProgressView::postBuild()
     mLayoutMOTD = getChild<LLView>("panel_motd");
     mLayoutMOTDRectInitial = mLayoutMOTD->getRect();
 
-    getChild<LLTextBox>("title_text")->setText(LLStringExplicit(LLAppViewer::instance()->getSecondLifeTitle()));
+    //getChild<LLTextBox>("title_text")->setText(LLStringExplicit(LLAppViewer::instance()->getSecondLifeTitle()));
+    getChild<LLTextBox>("title_text")->setText(LLStringExplicit("Companion Viewer")); // <FS:Luna Witch/> Companion branding: the full name above the progress bar
 
     getChild<LLTextBox>("message_text")->setClickedCallback(onClickMessage, this);
 
