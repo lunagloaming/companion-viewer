@@ -3,11 +3,9 @@
 	<message_set name="errors">
 		<message name="invalid_tport">
 			Işınlama talebiniz işlenirken bir sorunla karşılaşıldı. Işınlanabilmek için yeniden oturum açmanız gerekebilir.
-Bu mesajı almaya devam ederseniz, lütfen [SUPPORT_SITE] bölümüne başvurun.
 		</message>
 		<message name="invalid_region_handoff">
 			Bölge değiştirme talebiniz işlenirken sorunla karşılaşıldı. Bölge geçebilmek için yeniden oturum açmanız gerekebilir.
-Bu mesajı almaya devam ederseniz, lütfen [SUPPORT_SITE] bölümüne başvurun.
 		</message>
 		<message name="blocked_tport">
 			Üzgünüz, ışınlama şu anda engellenmiş durumda. Bir dakika sonra tekrar deneyin.
@@ -22,7 +20,6 @@ Bir dakika sonra tekrar deneyin.
 		</message>
 		<message name="NoHelpIslandTP">
 			Karşılama Ada'sına geri ışınlanamazsınız.
-Öğreticiyi tekrarlamak için [http://maps.secondlife.com/secondlife/Firestorm%20Social%20Island/8/6/2701 Firestorm Tutorial] na gidin.
 		</message>
 		<message name="noaccess_tport">
 			Üzgünüz, bu ışınlanma hedef konumuna erişim hakkına sahip değilsiniz.

@@ -6,7 +6,6 @@
 		</message>
 		<message name="invalid_region_handoff">
 			Bölgə sərhədini keçərkən bir problem yarandı. Sərhədi keçməzdən əvvəl yenidən daxil olmağınız tələb oluna bilər.
-Bu xəbər təkrarlanarsa, [SUPPORT_SITE] saytını ziyarət edin.
 		</message>
 		<message name="blocked_tport">
 			Teləportasiya hal-hazırda bloklanıb. Bir az sonra yenidən cəhd edin.
@@ -21,7 +20,6 @@ Bir az sonra yenidən cəhd edin.
 		</message>
 		<message name="NoHelpIslandTP">
 			Gəlmə adasına yenidən teləport oluna bilməz.
-Təlimi təkrarlamaq üçün [http://maps.secondlife.com/secondlife/Firestorm%20Social%20Island/8/6/2701 Firestorm Tutorial] nöqtəsinə keçin.
 		</message>
 		<message name="noaccess_tport">
 			Bu teleporun nöqtəsinə giriş üçün sizin giriş hüququnuz yoxdur.

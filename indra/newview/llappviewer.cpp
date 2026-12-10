@@ -811,11 +811,13 @@ LLAppViewer::LLAppViewer()
 
     // <FS:ND> Init our custom directories, not from SecondLife
     // gDirUtilp->initAppDirs("SecondLife");
-#if ADDRESS_SIZE == 64
-    gDirUtilp->initAppDirs(APP_NAME + "_x64");
-#else
+    // <FS:Luna Witch> Companion branding: no "_x64" suffix, so the user-data folder is ~/.companionviewer (Linux)
+    //#if ADDRESS_SIZE == 64
+    //gDirUtilp->initAppDirs(APP_NAME + "_x64");
+    //#else
     gDirUtilp->initAppDirs(APP_NAME);
-#endif
+    //#endif
+    // </FS:Luna Witch>
     // </FS:ND>
 
     //
@@ -2794,7 +2796,8 @@ void errorCallback(LLError::ELevel level, const std::string &error_string)
 
         if (error_display_string.find("MissingString(") != std::string::npos)
         {
-            error_display_string = "We are sorry, but Firestorm has crashed and needs to be closed. If you see this issue happening repeatedly, please contact our support team and submit the following message:\n\n[ERROR_DETAILS]";
+            //error_display_string = "We are sorry, but Firestorm has crashed and needs to be closed. If you see this issue happening repeatedly, please contact our support team and submit the following message:\n\n[ERROR_DETAILS]";
+            error_display_string = "We are sorry, but Companion has crashed and needs to be closed. If you see this issue happening repeatedly, please contact our support team and submit the following message:\n\n[ERROR_DETAILS]"; // <FS:Luna Witch/> Companion branding
             LLStringUtil::format(error_display_string, map);
         }
         if (caption.find("MissingString(") != std::string::npos)
@@ -3234,8 +3237,11 @@ bool LLAppViewer::initConfiguration()
         if (gDirUtilp->fileExists(settings_file_list))
         {
             LL_ERRS() << "Cannot load default configuration file settings_files.xml. "
-                << "Please reinstall viewer from https://www.firestormviewer.org/choose-your-platform/ "
-                << "and contact https://www.firestormviewer.org/support if issue persists after reinstall. "
+                // <FS:Luna Witch> Companion branding: no pointers to Firestorm's download and support pages
+                //<< "Please reinstall viewer from https://www.firestormviewer.org/choose-your-platform/ "
+                //<< "and contact https://www.firestormviewer.org/support if issue persists after reinstall. "
+                << "Please reinstall the viewer. "
+                // </FS:Luna Witch>
                 << "Reason: " << (parse_error.empty() ? "unknown (file is present but could not be parsed)" : parse_error)
                 << ". Install type: " << run_context
                 << LL_ENDL;
@@ -3243,8 +3249,11 @@ bool LLAppViewer::initConfiguration()
         else
         {
             LL_ERRS() << "Default configuration file settings_files.xml not found. "
-                << "Please reinstall viewer from https://www.firestormviewer.org/choose-your-platform/ "
-                << "and contact https://www.firestormviewer.org/support if issue persists after reinstall. "
+                // <FS:Luna Witch> Companion branding: no pointers to Firestorm's download and support pages
+                //<< "Please reinstall viewer from https://www.firestormviewer.org/choose-your-platform/ "
+                //<< "and contact https://www.firestormviewer.org/support if issue persists after reinstall. "
+                << "Please reinstall the viewer. "
+                // </FS:Luna Witch>
                 << "Install type: " << run_context                << LL_ENDL;
         }
     }
@@ -4329,7 +4338,14 @@ LLSD LLAppViewer::getViewerInfo() const
     //    url += LLURI::escape(versionInfo.getVersion()) + ".html";
     //}
     //info["VIEWER_RELEASE_NOTES_URL"] = url;
-    std::string url = LLTrans::getString("RELEASE_NOTES_BASE_URL") + LLURI::escape(versionInfo.getVersion());
+    // <FS:Luna Witch> Companion branding: we have no release notes page, so an empty base URL stays empty
+    //std::string url = LLTrans::getString("RELEASE_NOTES_BASE_URL") + LLURI::escape(versionInfo.getVersion());
+    std::string url = LLTrans::getString("RELEASE_NOTES_BASE_URL");
+    if (!url.empty())
+    {
+        url += LLURI::escape(versionInfo.getVersion());
+    }
+    // </FS:Luna Witch>
     info["VIEWER_RELEASE_NOTES_URL"] = url;
     // </FS:Ansariel>
 
@@ -5975,11 +5991,13 @@ void LLAppViewer::purgeCacheImmediate()
 
 std::string LLAppViewer::getSecondLifeTitle() const
 {
-#if ADDRESS_SIZE == 64
-    return LLTrans::getString( "APP_NAME" ) + "_x64";
-#else
+    // <FS:Luna Witch> Companion branding: no "_x64" suffix in user-facing names; it's wrong on Apple Silicon and meaningless to users
+    //#if ADDRESS_SIZE == 64
+    //return LLTrans::getString( "APP_NAME" ) + "_x64";
+    //#else
     return LLTrans::getString("APP_NAME");
-#endif
+    //#endif
+    // </FS:Luna Witch>
 }
 
 std::string LLAppViewer::getWindowTitle() const
@@ -6071,8 +6089,12 @@ void LLAppViewer::badNetworkHandler()
         "Try uninstalling and reinstalling to see if this resolves \n"
         "the issue. \n"
         " \n"
-        "If the problem continues, see the Tech Support FAQ at: \n"
-        "www.firestormviewer.org/support";
+        // <FS:Luna Witch> Companion branding: no pointer to Firestorm's support page
+        //"If the problem continues, see the Tech Support FAQ at: \n"
+        //"www.firestormviewer.org/support";
+        "If the problem continues, please report it to the \n"
+        "Companion developers.";
+        // </FS:Luna Witch>
     forceDisconnect(message.str());
 
     LLApp::instance()->writeMiniDump();
