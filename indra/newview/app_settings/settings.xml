@@ -151,7 +151,7 @@
     <key>Type</key>
     <string>Boolean</string>
     <key>Value</key>
-    <integer>1</integer>
+    <integer>0</integer>
   </map>
   <key>GridListDownload</key>
   <map>
@@ -910,7 +910,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
 
   <key>RadarReportChatRangeLeave</key>
@@ -1330,7 +1330,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <boolean>1</boolean>
+      <boolean>0</boolean>
     </map>
     <key>RestrainedLoveDebug</key>
     <map>
@@ -1880,7 +1880,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>ApplyColorImmediately</key>
     <map>
@@ -1925,7 +1925,7 @@
     <key>Type</key>
     <string>Boolean</string>
     <key>Value</key>
-    <integer>1</integer>
+    <integer>0</integer>
   </map>
   <key>PrivateLocalLookAtTarget</key>
   <map>
@@ -1936,7 +1936,7 @@
     <key>Type</key>
     <string>Boolean</string>
     <key>Value</key>
-    <integer>1</integer>
+    <integer>0</integer>
   </map>
   <key>PrivatePointAtTarget</key>
   <map>
@@ -1947,7 +1947,7 @@
     <key>Type</key>
     <string>Boolean</string>
     <key>Value</key>
-    <integer>1</integer>
+    <integer>0</integer>
   </map>
   <key>ArrowKeysAlwaysMove</key>
     <map>
@@ -1991,7 +1991,7 @@
       <key>Type</key>
       <string>F32</string>
       <key>Value</key>
-      <real>0.0</real>
+      <real>0.5</real>
     </map>
     <key>AudioLevelMaster</key>
     <map>
@@ -2013,7 +2013,7 @@
       <key>Type</key>
       <string>F32</string>
       <key>Value</key>
-      <real>1</real>
+      <real>0.3</real>
     </map>
     <key>AudioLevelMic</key>
     <map>
@@ -2024,7 +2024,7 @@
       <key>Type</key>
       <string>F32</string>
       <key>Value</key>
-      <real>0.0</real>
+      <real>1.0</real>
     </map>
     <key>AudioLevelMusic</key>
     <map>
@@ -2035,7 +2035,7 @@
       <key>Type</key>
       <string>F32</string>
       <key>Value</key>
-      <real>1</real>
+      <real>0.3</real>
     </map>
     <key>AudioLevelSFX</key>
     <map>
@@ -2046,7 +2046,7 @@
       <key>Type</key>
       <string>F32</string>
       <key>Value</key>
-      <real>0.0</real>
+      <real>0.5</real>
     </map>
     <key>AudioLevelUI</key>
     <map>
@@ -2057,7 +2057,7 @@
       <key>Type</key>
       <string>F32</string>
       <key>Value</key>
-      <real>1.0</real>
+      <real>0.5</real>
     </map>
     <key>AudioLevelVoice</key>
     <map>
@@ -2068,7 +2068,7 @@
       <key>Type</key>
       <string>F32</string>
       <key>Value</key>
-      <real>0.0</real>
+      <real>0.7</real>
     </map>
     <key>AudioLevelWind</key>
     <map>
@@ -3001,7 +3001,7 @@
       <key>Type</key>
       <string>U32</string>
       <key>Value</key>
-      <integer>19968</integer>
+      <integer>2048</integer>
     </map>
     <key>FSDiskCacheHighWaterPercent</key>
     <map>
@@ -3155,7 +3155,7 @@
       <key>Type</key>
       <string>U32</string>
       <key>Value</key>
-      <integer>19968</integer>
+      <integer>2048</integer>
     </map>
     <key>CacheValidateCounter</key>
     <map>
@@ -3418,7 +3418,7 @@
       <key>Type</key>
       <string>S32</string>
       <key>Value</key>
-      <integer>2</integer>
+      <integer>1</integer>
     </map>
     <key>ChatConsoleFontSize</key>
     <map>
@@ -5151,7 +5151,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>DisableCrashLogger</key>
     <map>
@@ -5291,7 +5291,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>DoubleClickShowWorldMap</key>
     <map>
@@ -5434,7 +5434,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>EnableCollisionSounds</key>
     <map>
@@ -5445,7 +5445,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>EnableMouselook</key>
     <map>
@@ -5456,7 +5456,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
       <key>Backup</key>
       <integer>0</integer>
     </map>
@@ -5480,7 +5480,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>EventURL</key>
     <map>
@@ -8279,7 +8279,7 @@
     <key>Type</key>
     <string>Boolean</string>
     <key>Value</key>
-    <integer>0</integer>
+    <integer>1</integer>
   </map>
   <key>MediaOnAPrimUI</key>
   <map>
@@ -9022,7 +9022,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>MuteAudio</key>
     <map>
@@ -9066,7 +9066,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>MuteUI</key>
     <map>
@@ -9088,7 +9088,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>MuteWhenMinimized</key>
     <map>
@@ -10027,7 +10027,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>PlayTypingAnim</key>
     <map>
@@ -10038,7 +10038,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>PlaySoundFriendIM</key>
     <map>
@@ -10247,7 +10247,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>U32</string>
       <key>Value</key>
-	  <integer>42</integer>
+	  <integer>13</integer>
     </map>
   <key>PreviewRenderSize</key>  
   <map>
@@ -14852,7 +14852,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
 	<key>ShowScriptErrorsLocation</key>
     <map>
@@ -15137,7 +15137,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
 	<key>FSSearchGroupMaturity</key>
     <map>
@@ -15150,7 +15150,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>U32</string>
       <key>Value</key>
-	  <integer>42</integer>
+	  <integer>13</integer>
     </map>
     <key>ShowPGEvents</key>
     <map>
@@ -15189,7 +15189,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>ShowPGLand</key>
     <map>
@@ -15228,7 +15228,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>ShowPGClassifieds</key>
     <map>
@@ -15267,7 +15267,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>ShowPGSims</key>
     <map>
@@ -15306,7 +15306,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>ShowNearClip</key>
     <map>
@@ -15418,7 +15418,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>ShowStartLocation</key>
     <map>
@@ -16676,7 +16676,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <real>1</real>
+      <real>0</real>
     </map>
     <key>UIResizeBarHeight</key>
     <map>
@@ -17639,7 +17639,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>UseDefaultColorPicker</key>
     <map>
@@ -17683,7 +17683,7 @@ Change of this parameter will affect the layout of buttons in notification toast
         <key>Type</key>
         <string>Boolean</string>
         <key>Value</key>
-        <integer>0</integer>
+        <integer>1</integer>
     </map>
     <key>EnvironmentPersistAcrossLogin</key>
     <map>
@@ -19283,7 +19283,7 @@ Change of this parameter will affect the layout of buttons in notification toast
 			<key>Type</key>
 			<string>Boolean</string>
 			<key>Value</key>
-			<integer>0</integer>
+			<integer>1</integer>
 		</map>
 		<key>FSCmdLineAnnounceToChannel</key>
 		<map>
@@ -19659,7 +19659,7 @@ Change of this parameter will affect the layout of buttons in notification toast
 			<key>Type</key>
 			<string>Boolean</string>
 			<key>Value</key>
-			<integer>1</integer>
+			<integer>0</integer>
 		</map>
 		<key>DebugLookAtShowNames</key>
 		<map>
@@ -22106,7 +22106,7 @@ Change of this parameter will affect the layout of buttons in notification toast
     <key>Type</key>
     <string>Boolean</string>
     <key>Value</key>
-    <integer>0</integer>
+    <integer>1</integer>
   </map>
   <key>FSChatNameDoubleClickZoom</key>
   <map>
@@ -22719,7 +22719,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
   <key>FSAreaSearchDoubleClickZoom</key>
   <map>
@@ -23007,7 +23007,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>U32</string>
       <key>Value</key>
-      <integer>2</integer>
+      <integer>1</integer>
     </map>
     <key>PlayModeUISndNewIncomingGroupIMSession</key>
     <map>
@@ -23018,7 +23018,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>U32</string>
       <key>Value</key>
-      <integer>2</integer>
+      <integer>1</integer>
     </map>
     <key>PlayModeUISndNewIncomingConfIMSession</key>
     <map>
@@ -23029,7 +23029,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>U32</string>
       <key>Value</key>
-      <integer>2</integer>
+      <integer>1</integer>
     </map>
     <key>PlayModeUISndStartIM</key>
     <map>
@@ -23128,7 +23128,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>PlayModeUISndTrackerBeacon</key>
     <map>
@@ -23293,7 +23293,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>PlayModeUISndWindowClose</key>
     <map>
@@ -23461,7 +23461,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>UISndRadarChatEnter</key>
     <map>
@@ -25491,7 +25491,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>FSRadarShowMutedAndDerendered</key>
     <map>
@@ -25765,7 +25765,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>FSUseShiftWhisper</key>
     <map>
@@ -25776,7 +25776,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>FSUseAltOOC</key>
     <map>
@@ -25787,7 +25787,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>FSComboboxSubstringSearch</key>
     <map>
@@ -26373,7 +26373,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>FSLegacyNameCacheExpiration</key>
     <map>
@@ -26948,7 +26948,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>FSWearableFavoritesSortOrder</key>
     <map>
@@ -27487,7 +27487,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>FSUseChatMentionAutoComplete</key>
     <map>
@@ -27594,7 +27594,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>FSLimitTextureVRAMUsage</key>
     <map>
