@@ -793,7 +793,7 @@ void Omnifilter::onLogLine(time_t time, const std::string& log_line)
         mFilterLogCtrl->setScrollPos(INT32_MAX);
     }
 
-    time_str = "[year, datetime, slt]-[mthnum, datetime, slt]-[day, datetime, slt] [hour,datetime,slt]:[min,datetime,slt]:[second,datetime,slt] SLT";
+    time_str = "[year, datetime, slt]-[mthnum, datetime, slt]-[day, datetime, slt] [hour,datetime,slt]:[min,datetime,slt]:[second,datetime,slt] [timezone,datetime,slt]"; // <FS:Luna Witch/> Use UTC: zone label follows the setting
     LLStringUtil::format(time_str, substitution);
     item->getColumn(LOG_DATE_COLUMN)->setToolTip(time_str);
 }
@@ -852,6 +852,18 @@ bool Omnifilter::postBuild()
     mNeedleListCtrl->setCommitOnSelectionChange(true);
 
     mFilterLogCtrl->deleteAllItems();
+
+    // <FS:Luna Witch> Use UTC: the time column's header says UTC, not SLT, while SLT times show as UTC
+    if (LLStringOps::getUseUTC())
+    {
+        if (LLScrollListColumn* column = mFilterLogCtrl->getColumn("timestamp"))
+        {
+            std::string label = column->mLabel.getString();
+            LLStringUtil::replaceString(label, std::string("SLT"), std::string("UTC"));
+            mFilterLogCtrl->setColumnLabel("timestamp", label);
+        }
+    }
+    // </FS:Luna Witch>
 
     auto& instance = OmnifilterEngine::instance();
 

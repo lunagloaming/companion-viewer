@@ -482,6 +482,9 @@ LLTeleportHistoryPanel::LLTeleportHistoryPanel()
     mCommitCallbackRegistrar.add("TeleportHistory.TimeZone.Set", boost::bind(&LLTeleportHistoryPanel::onTimeZoneChecked, this, _2));
     mEnableCallbackRegistrar.add("TeleportHistory.TimeZone.Check", boost::bind(&LLTeleportHistoryPanel::isTimeZoneChecked, this, _2));
     // </FS:Beq>
+    // <FS:Luna Witch> Use UTC: no separate SLT choice while SLT times show as UTC
+    mEnableCallbackRegistrar.add("TeleportHistory.TimeZone.Visible", [](LLUICtrl*, const LLSD&) { return !LLStringOps::getUseUTC(); });
+    // </FS:Luna Witch>
     buildFromFile( "panel_teleport_history.xml");
 }
 
@@ -1162,6 +1165,12 @@ bool LLTeleportHistoryPanel::isTimeZoneChecked(const LLSD& userdata)
     static LLCachedControl<std::string> sFSTPHistoryTZ(gSavedSettings, "FSTPHistoryTZ");
 
     const std::string zone_string = userdata.asString();
+    // <FS:Luna Witch> Use UTC: with the SLT choice hidden, a saved SLT shows as UTC
+    if (zone_string == "utc" && sFSTPHistoryTZ() == "slt" && LLStringOps::getUseUTC())
+    {
+        return true;
+    }
+    // </FS:Luna Witch>
     return (sFSTPHistoryTZ() == zone_string);
 }
 // </FS:Beq>
