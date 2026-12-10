@@ -37,7 +37,7 @@
 		[MESSAGE]
 	</notification>
 	<notification name="BadInstallation">
-		Произошла ошибка при обновлении [APP_NAME]. [https://www.firestormviewer.org/downloads Загрузите последнюю версию] клиента.
+		Произошла ошибка при обновлении [APP_NAME]. Загрузите последнюю версию клиента.
 	</notification>
 	<notification name="LoginFailedNoNetwork">
 		Не удалось подключиться к [CURRENT_GRID].
@@ -665,13 +665,13 @@
 		Невозможно записать файл [[FILE]]
 	</notification>
 	<notification name="UnsupportedHardware">
-		К вашему сведению: ваш компьютер не соответствует минимальным системным требованиям [APP_NAME]. Это может привести к снижению производительности. К сожалению, [SUPPORT_SITE] не оказывает техническую поддержку для неподдерживаемых конфигураций систем.
+		К вашему сведению: ваш компьютер не соответствует минимальным системным требованиям [APP_NAME]. Это может привести к снижению производительности.
 
 [MINSPECS]
 
 Найти более подробную информацию на [_URL]?
 		<url name="url">
-			https://wiki.firestormviewer.org/fs_system_requirements
+			https://secondlife.com/system-requirements/
 		</url>
 		<usetemplate ignoretext="Оборудование моего компьютера не поддерживается" name="okcancelignore" notext="Нет" yestext="Да"/>
 	</notification>
@@ -969,7 +969,6 @@
 	</notification>
 	<notification name="invalid_region_handoff">
 		При пересечении границы региона возникла проблема. Возможно, для пересечения границы придется повторить вход в программу.
-Если данное сообщение повторится, посетите сайт [SUPPORT_SITE].
 	</notification>
 	<notification name="blocked_tport">
 		Телепортация сейчас заблокирована. Повторите попытку позже.  Если все равно не удается телепортироваться, выйдите из программы и войдите снова, чтобы устранить проблему.
@@ -1516,23 +1515,21 @@
 	<notification name="LoginPacketNeverReceived">
 		Возникли неполадки при подключении. Возможно, проблема с вашим подключением к интернету или [CURRENT_GRID] временно недоступна.
 
-Вы можете проверить подключение к интернету, повторить попытку через несколько минут, нажать кнопку «Помощь» для перехода на [SUPPORT_SITE] или нажать кнопку «Телепортация», чтобы телепортироваться домой.
+Вы можете проверить подключение к интернету и повторить попытку через несколько минут или нажать кнопку «Телепортация», чтобы телепортироваться домой.
 		<url name="url">
 			http://secondlife.com/support/
 		</url>
 		<form name="form">
 			<button name="OK" text="OK"/>
-			<button name="Help" text="Помощь"/>
 			<button name="Teleport" text="Телепортация"/>
 		</form>
 	</notification>
 	<notification name="LoginPacketNeverReceivedNoTP">
 		Возникли неполадки при подключении. Возможно, проблема с вашим подключением к интернету или [CURRENT_GRID] временно недоступна.
 
-Вы можете проверить подключение к интернету, повторить попытку через несколько минут, нажать кнопку «Справка» для перехода на [SUPPORT_SITE].
+Проверьте подключение к интернету и повторите попытку через несколько минут.
 		<form name="form">
 			<button name="OK" text="OK"/>
-			<button name="Help" text="Помощь"/>
 		</form>
 	</notification>
 	<notification name="LoginRemoveMultiGridUserData">
@@ -1780,7 +1777,7 @@
 		<usetemplate canceltext="Не сейчас" name="yesnocancelbuttons" notext="Пропустить" yestext="Установить"/>
 	</notification>
 	<notification name="LoginFailedUnknown">
-		Извините, ошибка входа по неустановленной причине. Если данное сообщение повторится, посетите веб-сайт [SUPPORT_SITE].
+		Извините, ошибка входа по неустановленной причине.
 		<usetemplate name="okbutton" yestext="Выйти"/>
 	</notification>
 	<notification name="DeedObjectToGroup">
@@ -3780,12 +3777,12 @@ URL: [AUDIOURL]
 	</notification>
 	<notification name="MeshUploadErrorDetails">
 		[LABEL] не удалось загрузить: [MESSAGE]
-[DETAILS] Смотри подробности в файле журнала Firestorm.log
+[DETAILS] Смотри подробности в файле журнала CompanionViewer.log
 	</notification>
 	<notification name="MeshUploadError">
 		Не удалось загрузить [LABEL]: [MESSAGE]
 
-Подробности смотрите в файле журнала Firestorm.log.
+Подробности смотрите в файле журнала CompanionViewer.log.
 	</notification>
 	<notification name="MeshUploadPermError">
 		Ошибка при запросе разрешений на загрузку меша.
@@ -3887,7 +3884,6 @@ URL: [AUDIOURL]
 Отключите любую функцию SIP ALG в вашем маршрутизаторе.
 
 Голосовая связь будет недоступна.
-https://wiki.firestormviewer.org/fs_voice
 		<usetemplate ignoretext="Возникли проблемы соединения с голосовым сервером" name="okignore" yestext="Да"/>
 	</notification>
 	<notification name="NoVoiceConnect-GIAB">
@@ -3895,7 +3891,6 @@ https://wiki.firestormviewer.org/fs_voice
 
 Голосовое общение будет недоступно.
 Проверьте настройки сети и брандмауэра.
-[https://wiki.firestormviewer.org/fs_voice]
 	</notification>
 	<notification name="AvatarRezLeftNotification">
 		( [EXISTENCE] сек. жизни )
@@ -4172,7 +4167,7 @@ https://wiki.firestormviewer.org/fs_voice
 		- Системная память вашего компьютера не удовлетворяет минимальным требованиям.
 	</global>
 	<global name="LLLeapUpdaterFailure">
-		Не удалось запустить службу обновления  [UPDATER_APP]. Убедитесь, что программа просмотра установлена правильно и имеет необходимые разрешения для запуска. Если у вас по-прежнему возникают проблемы, посетите [SUPPORT_SITE].
+		Не удалось запустить службу обновления  [UPDATER_APP]. Убедитесь, что программа просмотра установлена правильно и имеет необходимые разрешения для запуска.
 	</global>
 	<global name="Вы можете установить положение &quot;Дом&quot; только на суше">
 		Если у вас есть участок земли, вы можете сделать его своим домом (домашним местоположением).
@@ -5175,8 +5170,7 @@ https://wiki.firestormviewer.org/fs_voice
 [EWHAT]
 	</notification>
 	<notification name="NoHavok">
-		Некоторые функции, такие как [FEATURE] не включены в [APP_NAME] с OpenSimulator. Если вы хотели бы использовать [FEATURE], пожалуйста, скачайте [APP_NAME] для Second Life.
-[DOWNLOAD_URL]
+		Некоторые функции, такие как [FEATURE] не включены в [APP_NAME] с OpenSimulator.
 		<form name="form">
 			<ignore name="ignore" text="Предупреждение Havok"/>
 		</form>
@@ -5411,8 +5405,8 @@ https://wiki.firestormviewer.org/fs_voice
 	</notification>
 	<notification name="CurrencyURIOverrideReceived">
 Этот регион решил указать сторонний валютный портал.
-Обратите внимание, что покупки валюты, сделанные через Firestorm Viewer, являются транзакциями между вами (пользователем) и поставщиком (ами) или продавцом (ами) валюты.
-Ни Firestorm Viewer, ни Phoenix Firestorm Viewer Project Inc., ни его команда не несут ответственности за любые расходы или ущерб, возникшие прямо или косвенно в результате любой такой транзакции.
+Обратите внимание, что покупки валюты, сделанные через Companion Viewer, являются транзакциями между вами (пользователем) и поставщиком (ами) или продавцом (ами) валюты.
+Ни Companion Viewer, ни Phoenix Firestorm Viewer Project Inc., ни его команда не несут ответственности за любые расходы или ущерб, возникшие прямо или косвенно в результате любой такой транзакции.
 Если вы не согласны с этими условиями использования, никакие финансовые транзакции не должны проводиться с использованием этого средства просмотра.
 		<usetemplate ignoretext="Когда регион устанавливает новый валютный помощник." name="okignore" yestext="Да"/>
 	</notification>
@@ -5667,10 +5661,6 @@ https://wiki.firestormviewer.org/fs_voice
 Чтобы улучшить производительность [APP_NAME], пожалуйста, внесите его в белый список.
 
 Некоторые антивирусные программы могут ошибочно блокировать части [APP_NAME], снижая его производительность и вызывая сбои в работе некоторых функций. Чтобы предотвратить подобные проблемы, мы настоятельно рекомендуем добавить [APP_NAME] в белый список (или список исключений) вашей антивирусной программы. Это обеспечит бесперебойную работу программы просмотра.
-
-Для получения подробных инструкций о том, как внести [APP_NAME] в белый список, включая список файлов и папок, которые необходимо исключить, ознакомьтесь с нашим руководством:
-
-https://wiki.firestormviewer.org/antivirus_whitelisting
 	</notification>
 
 	<notification label="Подтвердить перезапись позы" name="ConfirmPoserOverwrite">
