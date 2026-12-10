@@ -22,7 +22,7 @@ Terminal=false\n\
 Type=Application\n\
 Categories=Game;Simulation;\n\
 StartupNotify=true\n\
-StartupWMClass="org.firestormviewer.firestorm"\n\
+StartupWMClass="io.github.lunagloaming.CompanionViewer"\n\
 X-Desktop-File-Install-Version=3.0"
 
     echo " - Installing menu entries in ${desktop_entries_dir}"
