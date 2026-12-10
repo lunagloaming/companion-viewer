@@ -169,7 +169,7 @@ F32 FSTextureBudget::chooseBias(F32 current_bias, const Inputs& in)
         rise_timer.reset();
     }
 
-    // <FS:Luna Witch> logged only with the debug setting FSMemoryDiagnostics
+    // Logged only with the debug setting FSMemoryDiagnostics
     static LLCachedControl<bool> diagnostics(gSavedSettings, "FSMemoryDiagnostics");
     if (chosen != current)
     {

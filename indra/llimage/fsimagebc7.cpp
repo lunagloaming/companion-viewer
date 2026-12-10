@@ -353,7 +353,8 @@ namespace
     std::condition_variable sCompressWake;
     std::deque<CompressJob> sCompressJobs;
     std::deque<CompressResult> sCompressResults;
-    std::unordered_set<U64> sCancelledJobs;
+    std::unordered_set<U64> sCompressingJobs;  // taken by a thread, not yet in the results
+    std::unordered_set<U64> sCancelledJobs;    // of those, the ones whose result is to be dropped
     std::vector<std::thread> sCompressThreads;
     U64 sNextJobId = 1;
     bool sCompressStopping = false;
@@ -389,16 +390,15 @@ namespace
             sCompressJobs.pop_front();
             CompressResult result;
             result.id = job.id;
-            if (sCancelledJobs.erase(job.id) == 0)
+            sCompressingJobs.insert(job.id);
+            lock.unlock();
+            result.bc7 = FSImageBC7::compress(job.source);
+            job.source = nullptr;
+            lock.lock();
+            sCompressingJobs.erase(job.id);
+            if (sCancelledJobs.erase(job.id) != 0)
             {
-                lock.unlock();
-                result.bc7 = FSImageBC7::compress(job.source);
-                job.source = nullptr;
-                lock.lock();
-                if (sCancelledJobs.erase(job.id) != 0)
-                {
-                    result.bc7 = nullptr;
-                }
+                result.bc7 = nullptr;
             }
             sCompressResults.push_back(std::move(result));
         }
@@ -448,15 +448,11 @@ void FSBC7Compressor::cancel(U64 id)
             return;
         }
     }
-    // Being compressed: its result is dropped when done. Already done: nothing to do.
-    sCancelledJobs.insert(id);
-    for (const CompressResult& result : sCompressResults)
+    // Being compressed: its result is dropped when done. Already done (its result waiting or taken): nothing
+    // to do, the caller no longer knows the id.
+    if (sCompressingJobs.count(id) != 0)
     {
-        if (result.id == id)
-        {
-            sCancelledJobs.erase(id);
-            break;
-        }
+        sCancelledJobs.insert(id);
     }
 }
 
@@ -489,5 +485,6 @@ void FSBC7Compressor::shutdown()
     std::lock_guard<std::mutex> lock(sCompressMutex);
     sCompressJobs.clear();
     sCompressResults.clear();
+    sCompressingJobs.clear();
     sCancelledJobs.clear();
 }

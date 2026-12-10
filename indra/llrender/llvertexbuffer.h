@@ -266,8 +266,7 @@ public:
     U32 getIndicesSize() const              { return mIndicesSize; }
     U8* getMappedData() const               { return mMappedData; }
     U8* getMappedIndices() const            { return mMappedIndexData; }
-    // <FS:Luna Witch> for buffers whose striders are kept and written without mapping again
-    void setKeepStaging()                   { mKeepStaging = true; }
+    void setKeepStaging()                   { mKeepStaging = true; } // <FS:Luna Witch/> for buffers whose striders are kept and written without mapping again
     U32 getOffset(AttributeType type) const { return mOffsets[type]; }
 
     // these functions assume (and assert on) the current VBO being bound

@@ -880,22 +880,12 @@ bool LLImageGL::setImage(const U8* data_in, bool data_hasmips /* = false */, S32
 
     gGL.getTexUnit(0)->bind(this, false, false, usename);
 
-    // <FS:Luna Witch> The BC7 copy the decode thread made, when createGLTexture handed one over
+    // <FS:Luna Witch> Uncompressed again: a BC7 copy, if any, is swapped in later (applyCompressedBC7)
     mIsBC7 = false;
     if (mBC7AlphaIsOne)
     {
         glTexParameteri(mTarget, GL_TEXTURE_SWIZZLE_A, GL_ALPHA); // this texture name held an opaque BC7 image
         mBC7AlphaIsOne = false;
-    }
-    if (mPendingBC7.notNull())
-    {
-        LLPointer<FSImageBC7> bc7 = mPendingBC7;
-        mPendingBC7 = nullptr;
-        if (data_in && mUseMipMaps && setImageBC7(*bc7, data_in))
-        {
-            mGLTextureCreated = true;
-            return true;
-        }
     }
     // </FS:Luna Witch>
 
@@ -1792,21 +1782,12 @@ bool LLImageGL::createGLTexture(S32 discard_level, const LLImageRaw* imageraw, S
 
     setCategory(category);
     const U8* rawdata = imageraw->getData();
-    // <FS:Luna Witch> A BC7 copy made by the decode thread, while it still matches the image
-    mPendingBC7 = nullptr;
-    const FSImageBC7* bc7 = imageraw->mBC7.get();
-    if (bc7 && bc7Supported() && mUseMipMaps
-        && bc7->getWidth() == (U32)raw_w && bc7->getHeight() == (U32)raw_h
-        && bc7->getSourceComponents() == imageraw->getComponents())
-    {
-        mPendingBC7 = imageraw->mBC7;
-    }
-    // A copy to compress to BC7 once this upload is shown (FSBC7Compressor). The image only lends it once.
+    // <FS:Luna Witch> A copy to compress to BC7 once this upload is shown (FSBC7Compressor). The image only lends it once.
     LLPointer<LLImageRaw> bc7_source;
     if (imageraw->mBC7Source.notNull())
     {
         const LLImageRaw* source = imageraw->mBC7Source.get();
-        if (bc7Supported() && mUseMipMaps && mPendingBC7.isNull() && source->getWidth() == raw_w
+        if (bc7Supported() && mUseMipMaps && source->getWidth() == raw_w
             && source->getHeight() == raw_h && source->getComponents() == imageraw->getComponents())
         {
             bc7_source = imageraw->mBC7Source;
@@ -2781,56 +2762,6 @@ bool LLImageGL::bc7Supported()
 #endif
 }
 
-bool LLImageGL::setImageBC7(const FSImageBC7& bc7, const U8* raw_data)
-{
-    const bool srgb = mFormatInternal == GL_SRGB8_ALPHA8 || mFormatInternal == GL_SRGB8
-                      || mFormatInternal == GL_SRGB_ALPHA || mFormatInternal == GL_SRGB;
-    const U32 format = srgb ? GL_COMPRESSED_SRGB_ALPHA_BPTC_UNORM : GL_COMPRESSED_RGBA_BPTC_UNORM;
-    const std::vector<FSImageBC7::Level>& levels = bc7.getLevels();
-    // The levels GL_TEXTURE_MAX_LEVEL asks for (see createGLTexture), as glGenerateMipmap makes
-    const S32 count = llmin((S32)levels.size(), llmax((S32)mMaxDiscardLevel - (S32)mCurrentDiscardLevel, 0) + 1);
-    if (count <= 0)
-    {
-        return false;
-    }
-
-    clear_glerror();
-    for (S32 i = 0; i < count; ++i)
-    {
-        const FSImageBC7::Level& level = levels[i];
-        glCompressedTexImage2D(mTarget, i, format, level.width, level.height, 0, (GLsizei)level.blocks.size(), level.blocks.data());
-        if (i == 0)
-        {
-            alloc_tex_bytes(level.blocks.size(), level.width, level.height);
-        }
-        else
-        {
-            add_tex_bytes(level.blocks.size());
-        }
-    }
-    if (glGetError() != GL_NO_ERROR)
-    {
-        LL_WARNS_ONCE("Texture") << "Uploading a BC7 texture failed; textures that fail stay uncompressed" << LL_ENDL;
-        return false; // setImage uploads the image uncompressed instead, redefining every level
-    }
-    glTexParameteri(mTarget, GL_TEXTURE_MAX_LEVEL, count - 1);
-    // BC7 can only give an opaque texture alpha 254 in places; sample exactly what the source had
-    if (bc7.isOpaque())
-    {
-        glTexParameteri(mTarget, GL_TEXTURE_SWIZZLE_A, GL_ONE);
-        mBC7AlphaIsOne = true;
-    }
-
-    const S32 w = levels[0].width;
-    const S32 h = levels[0].height;
-    mMipLevels = count - 1;
-    analyzeAlpha(raw_data, w, h);
-    updatePickMask(w, h, raw_data);
-    mIsBC7 = true;
-    mBC7Format = format;
-    return true;
-}
-
 namespace
 {
     // BC7 copies being made after upload (FSBC7Compressor), by job id
@@ -2852,12 +2783,14 @@ namespace
 void LLImageGL::queueBC7(const LLPointer<LLImageRaw>& source, LLGLuint tex_name)
 {
     cancelBC7();
+    // Registered under the same lock as it is queued, so a job finished at once (this can run on the GL
+    // thread) is never taken for a cancelled one
+    std::lock_guard<std::mutex> lock(sBC7JobMutex);
     const U64 id = FSBC7Compressor::queue(source);
     if (id == 0)
     {
         return;
     }
-    std::lock_guard<std::mutex> lock(sBC7JobMutex);
     sBC7Jobs[id] = { this, tex_name, mCurrentDiscardLevel };
     mBC7JobId = id;
 }
@@ -2887,6 +2820,8 @@ void LLImageGL::applyCompressedBC7()
     LLPointer<FSImageBC7> bc7;
     while (swapped < MAX_BC7_SWAPS_PER_FRAME && FSBC7Compressor::takeResult(id, bc7))
     {
+        // Held through the swap: a texture destroyed meanwhile (on any thread) waits in cancelBC7() until it
+        // is done, instead of being freed under it
         std::lock_guard<std::mutex> lock(sBC7JobMutex);
         auto it = sBC7Jobs.find(id);
         if (it == sBC7Jobs.end())
