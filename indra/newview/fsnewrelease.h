@@ -35,7 +35,7 @@ class LLCheckBoxCtrl;
 namespace FSNewRelease
 {
     // Once per session, before login: asks GitHub's public API for the newest release of the same
-    // kind (release or nightly) and, when it is newer than this viewer, opens the notice. Nothing
+    // kind (release, beta or nightly) and, when it is newer than this viewer, opens the notice. Nothing
     // is sent but the request itself. When the notice is turned off (its "don't show again" box,
     // or the FSNewRelease entry in Preferences > Notifications > Alerts), no request is made at all.
     void checkAtStartup();
