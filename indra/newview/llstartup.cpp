@@ -102,6 +102,7 @@
 
 #if LL_WINDOWS
 #   include <process.h>     // _spawnl()
+#   include <shlobj.h>      // SHGetKnownFolderPath() // <FS:Luna Witch/> conversation logs in Documents
 #else
 #   include <sys/stat.h>        // mkdir()
 #endif
@@ -1668,7 +1669,8 @@ bool idle_startup()
         // provided in pre 2.0 viewer. See EXT-6661
         if (gSavedPerAccountSettings.getString("InstantMessageLogPath").empty())
         {
-            gDirUtilp->setChatLogsDir(gDirUtilp->getOSUserAppDir());
+            //gDirUtilp->setChatLogsDir(gDirUtilp->getOSUserAppDir());
+            gDirUtilp->setChatLogsDir(LLStartUp::getDefaultChatLogsDir()); // <FS:Luna Witch/> conversation logs in Documents
             gSavedPerAccountSettings.setString("InstantMessageLogPath", gDirUtilp->getChatLogsDir());
         }
         else
@@ -4110,6 +4112,56 @@ std::string LLStartUp::getScreenHomeFilename()
 {
     return get_screen_filename(SCREEN_HOME_FILENAME);
 }
+
+// <FS:Luna Witch> The default place for conversation logs and transcripts, set when an avatar first
+// logs in: "Companion Viewer" in the user's Documents folder, where people look for their files.
+// Without a Documents folder, the viewer's settings folder, as before.
+//static
+std::string LLStartUp::getDefaultChatLogsDir()
+{
+    std::string documents;
+#if LL_WINDOWS
+    PWSTR path = nullptr;
+    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Documents, 0, nullptr, &path)))
+    {
+        documents = ll_convert_wide_to_string(path);
+    }
+    CoTaskMemFree(path);
+#else
+    const char* home_env = getenv("HOME");
+    const std::string home = home_env ? home_env : "";
+    if (!home.empty())
+    {
+        documents = home + "/Documents";
+#if LL_LINUX
+        // The desktop's own name for it, from its XDG user dirs ("$HOME/Dokumente" and the like)
+        const char* config_env = getenv("XDG_CONFIG_HOME");
+        const std::string config = (config_env && *config_env) ? config_env : home + "/.config";
+        llifstream user_dirs(config + "/user-dirs.dirs");
+        std::string line;
+        while (std::getline(user_dirs, line))
+        {
+            static const std::string key = "XDG_DOCUMENTS_DIR=\"";
+            if (line.compare(0, key.size(), key) == 0 && line.size() > key.size() && line.back() == '"')
+            {
+                documents = line.substr(key.size(), line.size() - key.size() - 1);
+                LLStringUtil::replaceString(documents, std::string("$HOME"), home);
+                break;
+            }
+        }
+#endif
+    }
+#endif
+    // A desktop without a Documents folder points it at the home folder itself
+    if (documents.empty() || !LLFile::isdir(documents) || documents == gDirUtilp->getOSUserDir())
+    {
+        return gDirUtilp->getOSUserAppDir();
+    }
+    const std::string logs = gDirUtilp->add(documents, "Companion Viewer");
+    LLFile::mkdir(logs);
+    return logs;
+}
+// </FS:Luna Witch>
 
 //static
 void LLStartUp::loadInitialOutfit( const std::string& outfit_folder_name,

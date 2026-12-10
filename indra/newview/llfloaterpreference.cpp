@@ -2631,7 +2631,8 @@ void LLFloaterPreference::onClickResetLogPath()
     //gSavedPerAccountSettings.setString("InstantMessageLogPath", gDirUtilp->getChatLogsDir());
 
     mPriorInstantMessageLogPath = gDirUtilp->getChatLogsDir();
-    gSavedPerAccountSettings.setString("InstantMessageLogPath", gDirUtilp->getOSUserAppDir());
+    //gSavedPerAccountSettings.setString("InstantMessageLogPath", gDirUtilp->getOSUserAppDir());
+    gSavedPerAccountSettings.setString("InstantMessageLogPath", LLStartUp::getDefaultChatLogsDir()); // <FS:Luna Witch/> conversation logs in Documents
 
     // enable/disable 'Delete transcripts button
     updateDeleteTranscriptsButton();
@@ -2745,7 +2746,8 @@ void LLFloaterPreference::setPersonalInfo(const std::string& visibility, bool im
     getChildView("LogNearbyChat")->setEnabled(true);    // <FS:CR>
     //getChildView("log_nearby_chat")->setEnabled(true); // <FS:Ansariel> Does not exist as of 12-09-2014
     //[FIX FIRE-2765 : SJ] Set Chatlog Reset Button on enabled when Chatlogpath isn't the default folder
-    if (gSavedPerAccountSettings.getString("InstantMessageLogPath") != gDirUtilp->getOSUserAppDir())
+    //if (gSavedPerAccountSettings.getString("InstantMessageLogPath") != gDirUtilp->getOSUserAppDir())
+    if (gSavedPerAccountSettings.getString("InstantMessageLogPath") != LLStartUp::getDefaultChatLogsDir()) // <FS:Luna Witch/> conversation logs in Documents
     {
         getChildView("reset_logpath")->setEnabled(true);
     }
