@@ -30,6 +30,7 @@
 #include "llcheckboxctrl.h"
 #include "llcombobox.h"
 #include "llfeaturemanager.h"
+#include "llimagegl.h" // <FS:Luna Witch/> LLImageGL::bc7Supported()
 #include "llfloaterpreference.h"
 #include "llfloaterreg.h"
 #include "llnotificationsutil.h"
@@ -377,6 +378,13 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshEnabledState()
     {
         getChildView("texture compression")->setEnabled(false);
     }
+    // <FS:Luna Witch> Where BC7 is available its checkbox (FSTextureCompressBC7) takes the place of Firestorm's
+    // driver compression (RenderCompressTextures), which stays in Debug Settings; elsewhere (macOS, OpenGL
+    // before 4.3) Firestorm's checkbox is shown
+    const bool bc7_supported = LLImageGL::bc7Supported();
+    getChildView("texture compression")->setVisible(!bc7_supported);
+    getChildView("bc7 texture compression")->setVisible(bc7_supported);
+    // </FS:Luna Witch>
 
     getChildView("antialiasing restart")->setVisible(!LLFeatureManager::getInstance()->isFeatureAvailable("RenderDeferred"));
 

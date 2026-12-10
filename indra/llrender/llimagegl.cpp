@@ -41,6 +41,7 @@
 #include "llrender.h"
 #include "llwindow.h"
 #include "llframetimer.h"
+#include <mutex>
 #include <unordered_set>
 
 extern LL_COMMON_API bool on_main_thread();
@@ -63,31 +64,130 @@ U32 LLImageGL::sFrameCount = 0;
 
 // texture memory accounting (for macOS)
 static LLMutex sTexMemMutex;
-static std::unordered_map<U32, U64> sTextureAllocs;
+// <FS:Luna Witch> Per texture: bytes counted, level 0 size, and whether mipmap levels are already included.
+// Before, each glTexImage call replaced the texture's count, so mipmaps made by glGenerateMipmap were never
+// counted, a texture given its mipmaps one level at a time was counted at its smallest level, and only the
+// last cube map face counted.
+//static std::unordered_map<U32, U64> sTextureAllocs;
+struct TextureAlloc
+{
+    U64 bytes = 0;
+    U32 width = 0;
+    U32 height = 0;
+    bool has_mips = false;
+};
+static std::unordered_map<U32, TextureAlloc> sTextureAllocs;
+// </FS:Luna Witch>
 static U64 sTextureBytes = 0;
+
+// <FS:Luna Witch>
+static U32 bound_tex_name()
+{
+    U32 texUnit = gGL.getCurrentTexUnitIndex();
+    llassert(texUnit == 0); // allocations should always be done on tex unit 0
+    return gGL.getTexUnit(texUnit)->getCurrTexture();
+}
+
+// Replaces texName's count with a level 0 of this many bytes.
+static void set_tex_bytes(U32 texName, U64 size, U32 width, U32 height)
+{
+    LLMutexLock lock(&sTexMemMutex);
+    TextureAlloc& alloc = sTextureAllocs[texName];
+    llassert(alloc.bytes <= sTextureBytes);
+    sTextureBytes -= alloc.bytes;
+    alloc = { size, width, height, false };
+    sTextureBytes += size;
+}
+
+// Adds a mipmap level or cube map face to texName's count.
+static void add_tex_bytes_to(U32 texName, U64 size, bool is_mip)
+{
+    LLMutexLock lock(&sTexMemMutex);
+    TextureAlloc& alloc = sTextureAllocs[texName];
+    alloc.bytes += size;
+    alloc.has_mips |= is_mip;
+    sTextureBytes += size;
+}
+// </FS:Luna Witch>
 
 // track a texture alloc on the currently bound texture.
 // asserts that no currently tracked alloc exists
 void LLImageGLMemory::alloc_tex_image(U32 width, U32 height, U32 intformat, U32 count)
 {
-    U32 texUnit = gGL.getCurrentTexUnitIndex();
-    llassert(texUnit == 0); // allocations should always be done on tex unit 0
-    U32 texName = gGL.getTexUnit(texUnit)->getCurrTexture();
+    // <FS:Luna Witch> Replace whatever was counted for this texture before
+    //U32 texUnit = gGL.getCurrentTexUnitIndex();
+    //llassert(texUnit == 0); // allocations should always be done on tex unit 0
+    //U32 texName = gGL.getTexUnit(texUnit)->getCurrTexture();
+    //U64 size = LLImageGL::dataFormatBytes(intformat, width, height);
+    //size *= count;
+    //
+    //llassert(size >= 0);
+    //
+    //sTexMemMutex.lock();
+    //
+    //// it is a precondition that no existing allocation exists for this texture
+    //llassert(sTextureAllocs.find(texName) == sTextureAllocs.end());
+    //
+    //sTextureAllocs[texName] = size;
+    //sTextureBytes += size;
+    //
+    //sTexMemMutex.unlock();
     U64 size = LLImageGL::dataFormatBytes(intformat, width, height);
     size *= count;
-
-    llassert(size >= 0);
-
-    sTexMemMutex.lock();
-
-    // it is a precondition that no existing allocation exists for this texture
-    llassert(sTextureAllocs.find(texName) == sTextureAllocs.end());
-
-    sTextureAllocs[texName] = size;
-    sTextureBytes += size;
-
-    sTexMemMutex.unlock();
+    set_tex_bytes(bound_tex_name(), size, width, height);
+    // </FS:Luna Witch>
 }
+
+// <FS:Luna Witch>
+void LLImageGLMemory::add_tex_image(U32 width, U32 height, U32 intformat, U32 count)
+{
+    U64 size = LLImageGL::dataFormatBytes(intformat, width, height);
+    size *= count;
+    add_tex_bytes_to(bound_tex_name(), size, true);
+}
+
+void LLImageGLMemory::alloc_tex_bytes(U64 bytes, U32 width, U32 height)
+{
+    set_tex_bytes(bound_tex_name(), bytes, width, height);
+}
+
+void LLImageGLMemory::add_tex_bytes(U64 bytes)
+{
+    add_tex_bytes_to(bound_tex_name(), bytes, true);
+}
+
+void LLImageGLMemory::count_generated_mips(U32 texName)
+{
+    if (texName == 0)
+    {
+        texName = bound_tex_name();
+    }
+
+    LLMutexLock lock(&sTexMemMutex);
+    auto iter = sTextureAllocs.find(texName);
+    if (iter == sTextureAllocs.end() || iter->second.has_mips || !iter->second.width || !iter->second.height)
+    {
+        return; // not counted, or its mipmaps already are
+    }
+
+    TextureAlloc& alloc = iter->second;
+    const U64 base_texels = (U64)alloc.width * alloc.height;
+    U64 chain_texels = 0;
+    for (U32 w = alloc.width, h = alloc.height;; w = llmax(w / 2, 1U), h = llmax(h / 2, 1U))
+    {
+        chain_texels += (U64)w * h;
+        if (w == 1 && h == 1)
+        {
+            break;
+        }
+    }
+
+    const U64 with_mips = alloc.bytes * chain_texels / base_texels;
+    sTextureBytes += with_mips - alloc.bytes;
+    alloc.bytes = with_mips;
+    alloc.has_mips = true;
+}
+// </FS:Luna Witch>
 
 // track texture free on given texName
 void LLImageGLMemory::free_tex_image(U32 texName)
@@ -96,9 +196,14 @@ void LLImageGLMemory::free_tex_image(U32 texName)
     auto iter = sTextureAllocs.find(texName);
     if (iter != sTextureAllocs.end()) // sometimes a texName will be "freed" before allocated (e.g. first call to setManualImage for a given texName)
     {
-        llassert(iter->second <= sTextureBytes); // sTextureBytes MUST NOT go below zero
+        // <FS:Luna Witch>
+        //llassert(iter->second <= sTextureBytes); // sTextureBytes MUST NOT go below zero
+        //
+        //sTextureBytes -= iter->second;
+        llassert(iter->second.bytes <= sTextureBytes); // sTextureBytes MUST NOT go below zero
 
-        sTextureBytes -= iter->second;
+        sTextureBytes -= iter->second.bytes;
+        // </FS:Luna Witch>
 
         sTextureAllocs.erase(iter);
     }
@@ -309,6 +414,10 @@ S32 LLImageGL::dataFormatBits(S32 dataformat)
     case GL_COMPRESSED_LUMINANCE:                   return 8;
     case GL_COMPRESSED_LUMINANCE_ALPHA:             return 16;
     case GL_COMPRESSED_ALPHA:                       return 8;
+    // <FS:Luna Witch> BC7
+    case GL_COMPRESSED_RGBA_BPTC_UNORM:             return 8;
+    case GL_COMPRESSED_SRGB_ALPHA_BPTC_UNORM:       return 8;
+    // </FS:Luna Witch>
     case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:          return 4;
     case GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT1_EXT:    return 4;
     case GL_COMPRESSED_RGBA_S3TC_DXT3_EXT:          return 8;
@@ -363,6 +472,8 @@ S64 LLImageGL::dataFormatBytes(S32 dataformat, S32 width, S32 height)
     case GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT3_EXT:
     case GL_COMPRESSED_RGBA_S3TC_DXT5_EXT:
     case GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT:
+    case GL_COMPRESSED_RGBA_BPTC_UNORM: // <FS:Luna Witch/>
+    case GL_COMPRESSED_SRGB_ALPHA_BPTC_UNORM: // <FS:Luna Witch/>
         if (width < 4) width = 4;
         if (height < 4) height = 4;
         break;
@@ -510,6 +621,7 @@ LLImageGL::LLImageGL(
 
 LLImageGL::~LLImageGL()
 {
+    cancelBC7(); // <FS:Luna Witch/>
     if (!mExternalTexture && gGLManager.mInited)
     {
         LLImageGL::cleanup();
@@ -748,6 +860,7 @@ void LLImageGL::setImage(const LLImageRaw* imageraw)
 bool LLImageGL::setImage(const U8* data_in, bool data_hasmips /* = false */, S32 usename /* = 0 */)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
+    cancelBC7(); // <FS:Luna Witch/>
 
     const bool is_compressed = isCompressed();
 
@@ -766,6 +879,15 @@ bool LLImageGL::setImage(const U8* data_in, bool data_hasmips /* = false */, S32
     }
 
     gGL.getTexUnit(0)->bind(this, false, false, usename);
+
+    // <FS:Luna Witch> Uncompressed again: a BC7 copy, if any, is swapped in later (applyCompressedBC7)
+    mIsBC7 = false;
+    if (mBC7AlphaIsOne)
+    {
+        glTexParameteri(mTarget, GL_TEXTURE_SWIZZLE_A, GL_ALPHA); // this texture name held an opaque BC7 image
+        mBC7AlphaIsOne = false;
+    }
+    // </FS:Luna Witch>
 
     if (data_in == nullptr)
     {
@@ -798,6 +920,16 @@ bool LLImageGL::setImage(const U8* data_in, bool data_hasmips /* = false */, S32
                     GLsizei tex_size = (GLsizei)dataFormatBytes(mFormatPrimary, w, h);
                     glCompressedTexImage2D(mTarget, gl_level, mFormatPrimary, w, h, 0, tex_size, (GLvoid *)data_in);
                     stop_glerror();
+                    // <FS:Luna Witch> count compressed uploads too
+                    if (gl_level == 0)
+                    {
+                        alloc_tex_bytes(tex_size, w, h);
+                    }
+                    else
+                    {
+                        add_tex_bytes(tex_size);
+                    }
+                    // </FS:Luna Witch>
                 }
                 else
                 {
@@ -861,6 +993,7 @@ bool LLImageGL::setImage(const U8* data_in, bool data_hasmips /* = false */, S32
                         LL_PROFILE_GPU_ZONE("generate mip map");
                         glGenerateMipmap(mTarget);
                     }
+                    count_generated_mips(); // <FS:Luna Witch/> also made by GL_GENERATE_MIPMAP without the core profile
                     stop_glerror();
                 }
             }
@@ -992,6 +1125,7 @@ bool LLImageGL::setImage(const U8* data_in, bool data_hasmips /* = false */, S32
             GLsizei tex_size = (GLsizei)dataFormatBytes(mFormatPrimary, w, h);
             glCompressedTexImage2D(mTarget, 0, mFormatPrimary, w, h, 0, tex_size, (GLvoid *)data_in);
             stop_glerror();
+            alloc_tex_bytes(tex_size, w, h); // <FS:Luna Witch/> count compressed uploads too
         }
         else
         {
@@ -1123,6 +1257,14 @@ bool LLImageGL::setSubImage(const U8* datap, S32 data_width, S32 data_height, S3
     {
         return true;
     }
+    cancelBC7(); // <FS:Luna Witch/>
+    // <FS:Luna Witch> BC7 textures only come from fetched images, never updated in parts
+    if (mIsBC7)
+    {
+        LL_WARNS_ONCE("Texture") << "Refusing to update part of a BC7 texture" << LL_ENDL;
+        return false;
+    }
+    // </FS:Luna Witch>
     LLGLuint tex_name = use_name != 0 ? use_name : mTexName;
     if (0 == tex_name)
     {
@@ -1234,6 +1376,7 @@ bool LLImageGL::setSubImage(const LLImageRaw* imageraw, S32 x_pos, S32 y_pos, S3
 // Copy sub image from frame buffer
 bool LLImageGL::setSubImageFromFrameBuffer(S32 fb_x, S32 fb_y, S32 x_pos, S32 y_pos, S32 width, S32 height)
 {
+    cancelBC7(); // <FS:Luna Witch/>
     if (gGL.getTexUnit(0)->bind(this, false, true))
     {
         glCopyTexSubImage2D(GL_TEXTURE_2D, 0, fb_x, fb_y, x_pos, y_pos, width, height);
@@ -1283,6 +1426,7 @@ static std::vector<U32> sFreeList[DELETE_DELAY+1];
 void LLImageGL::updateClass()
 {
     sFrameCount++;
+    applyCompressedBC7(); // <FS:Luna Witch/>
 
     // wait a few frames before actually deleting the textures to avoid
     // synchronization issues with the GPU
@@ -1461,7 +1605,15 @@ void LLImageGL::setManualImage(U32 target, S32 miplevel, S32 intformat, S32 widt
         LL_PROFILE_ZONE_NUM(width);
         LL_PROFILE_ZONE_NUM(height);
 
-        free_cur_tex_image();
+        // <FS:Luna Witch> Mipmap levels and cube map faces after the first add to the texture's count
+        //free_cur_tex_image();
+        const bool first_image = miplevel == 0 &&
+            !(target > GL_TEXTURE_CUBE_MAP_POSITIVE_X && target <= GL_TEXTURE_CUBE_MAP_NEGATIVE_Z);
+        if (first_image)
+        {
+            free_cur_tex_image();
+        }
+        // </FS:Luna Witch>
         const bool use_sub_image = should_stagger_image_set(compress);
         if (!use_sub_image)
         {
@@ -1483,7 +1635,17 @@ void LLImageGL::setManualImage(U32 target, S32 miplevel, S32 intformat, S32 widt
                 sub_image_lines(target, miplevel, 0, 0, width, height, pixformat, pixtype, src, width);
             }
         }
-        alloc_tex_image(width, height, intformat, 1);
+        // <FS:Luna Witch>
+        //alloc_tex_image(width, height, intformat, 1);
+        if (first_image)
+        {
+            alloc_tex_image(width, height, intformat, 1);
+        }
+        else
+        {
+            add_tex_image(width, height, intformat, 1);
+        }
+        // </FS:Luna Witch>
     }
     stop_glerror();
 }
@@ -1620,7 +1782,28 @@ bool LLImageGL::createGLTexture(S32 discard_level, const LLImageRaw* imageraw, S
 
     setCategory(category);
     const U8* rawdata = imageraw->getData();
-    return createGLTexture(discard_level, rawdata, false, usename, defer_copy, tex_name);
+    // <FS:Luna Witch> A copy to compress to BC7 once this upload is shown (FSBC7Compressor). The image only lends it once.
+    LLPointer<LLImageRaw> bc7_source;
+    if (imageraw->mBC7Source.notNull())
+    {
+        const LLImageRaw* source = imageraw->mBC7Source.get();
+        if (bc7Supported() && mUseMipMaps && source->getWidth() == raw_w
+            && source->getHeight() == raw_h && source->getComponents() == imageraw->getComponents())
+        {
+            bc7_source = imageraw->mBC7Source;
+        }
+        imageraw->mBC7Source = nullptr;
+    }
+    LLGLuint created_name = 0;
+    LLGLuint* name_out = tex_name ? tex_name : &created_name;
+    //return createGLTexture(discard_level, rawdata, false, usename, defer_copy, tex_name);
+    const bool created = createGLTexture(discard_level, rawdata, false, usename, defer_copy, name_out);
+    if (created && bc7_source.notNull() && *name_out != 0)
+    {
+        queueBC7(bc7_source, *name_out);
+    }
+    return created;
+    // </FS:Luna Witch>
 }
 
 bool LLImageGL::createGLTexture(S32 discard_level, const U8* data_in, bool data_hasmips, S32 usename, bool defer_copy, LLGLuint* tex_name)
@@ -1938,6 +2121,7 @@ bool LLImageGL::readBackRaw(S32 discard_level, LLImageRaw* imageraw, bool compre
 void LLImageGL::destroyGLTexture()
 {
     checkActiveThread();
+    cancelBC7(); // <FS:Luna Witch/>
 
     if (mTexName != 0)
     {
@@ -1950,6 +2134,8 @@ void LLImageGL::destroyGLTexture()
         mCurrentDiscardLevel = -1 ; //invalidate mCurrentDiscardLevel.
         mTexName = 0;
         mGLTextureCreated = false ;
+        mIsBC7 = false; // <FS:Luna Witch/>
+        mBC7AlphaIsOne = false; // <FS:Luna Witch/>
     }
 
     // Invalidate pending jobs
@@ -2052,7 +2238,8 @@ S64 LLImageGL::getBytes(S32 discard_level) const
     S32 h = mHeight>>discard_level;
     if (w == 0) w = 1;
     if (h == 0) h = 1;
-    return dataFormatBytes(mFormatPrimary, w, h);
+    //return dataFormatBytes(mFormatPrimary, w, h);
+    return dataFormatBytes(mIsBC7 ? mBC7Format : mFormatPrimary, w, h); // <FS:Luna Witch/>
 }
 
 S64 LLImageGL::getMipBytes(S32 discard_level) const
@@ -2063,14 +2250,18 @@ S64 LLImageGL::getMipBytes(S32 discard_level) const
     }
     S32 w = mWidth>>discard_level;
     S32 h = mHeight>>discard_level;
-    S64 res = dataFormatBytes(mFormatPrimary, w, h);
+    // <FS:Luna Witch> a BC7 texture is counted in its compressed size
+    //S64 res = dataFormatBytes(mFormatPrimary, w, h);
+    const S32 format = mIsBC7 ? mBC7Format : mFormatPrimary;
+    S64 res = dataFormatBytes(format, w, h);
+    // </FS:Luna Witch>
     if (mUseMipMaps)
     {
         while (w > 1 && h > 1)
         {
             w >>= 1; if (w == 0) w = 1;
             h >>= 1; if (h == 0) h = 1;
-            res += dataFormatBytes(mFormatPrimary, w, h);
+            res += dataFormatBytes(format, w, h); // <FS:Luna Witch/> was mFormatPrimary
         }
     }
     return res;
@@ -2559,9 +2750,325 @@ void LLImageGL::resetCurTexSizebar()
     sCurTexPickSize = -1 ;
 }
 
+// <FS:Luna Witch> BC7 textures (fsimagebc7.h)
+//static
+bool LLImageGL::bc7Supported()
+{
+    // BPTC is core in OpenGL 4.2, glCopyImageSubData in 4.3
+#if LL_DARWIN
+    return false; // macOS stops at OpenGL 4.1
+#else
+    return gGLManager.mInited && gGLManager.mGLVersion >= 4.29f;
+#endif
+}
+
+namespace
+{
+    // BC7 copies being made after upload (FSBC7Compressor), by job id
+    struct BC7Job
+    {
+        LLImageGL*  image = nullptr;
+        LLGLuint    tex_name = 0;   // the texture the copy replaces
+        S32         discard = -1;
+    };
+    // Never destroyed: textures still held by globals at exit are destroyed after this file's
+    // own globals, and locking a destroyed mutex throws on macOS
+    std::mutex& sBC7JobMutex = *new std::mutex;
+    std::unordered_map<U64, BC7Job>& sBC7Jobs = *new std::unordered_map<U64, BC7Job>;
+
+    // Swapped in per frame at most: each is a few glCompressedTexImage2D calls
+    constexpr S32 MAX_BC7_SWAPS_PER_FRAME = 8;
+}
+
+void LLImageGL::queueBC7(const LLPointer<LLImageRaw>& source, LLGLuint tex_name)
+{
+    cancelBC7();
+    // Registered under the same lock as it is queued, so a job finished at once (this can run on the GL
+    // thread) is never taken for a cancelled one
+    std::lock_guard<std::mutex> lock(sBC7JobMutex);
+    const U64 id = FSBC7Compressor::queue(source);
+    if (id == 0)
+    {
+        return;
+    }
+    sBC7Jobs[id] = { this, tex_name, mCurrentDiscardLevel };
+    mBC7JobId = id;
+}
+
+void LLImageGL::cancelBC7()
+{
+    U64 id = 0;
+    {
+        // Always lock before looking at mBC7JobId: applyCompressedBC7() clears it before a swap and holds this
+        // lock through the swap, which is what keeps a texture destroyed meanwhile from being freed under it.
+        // An early return without the lock would break that.
+        std::lock_guard<std::mutex> lock(sBC7JobMutex);
+        if (mBC7JobId == 0)
+        {
+            return;
+        }
+        id = mBC7JobId;
+        mBC7JobId = 0;
+        sBC7Jobs.erase(id);
+    }
+    FSBC7Compressor::cancel(id);
+}
+
+//static
+void LLImageGL::applyCompressedBC7()
+{
+    LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
+    // A texture made on the GL thread (RenderGLMultiThreadedTextures) gets its new texture name on the main
+    // thread a little later (syncTexName). A copy finished before then waits for it, a few frames at most,
+    // with its job still listed, so cancelBC7() still covers it.
+    constexpr S32 MAX_WAIT_FRAMES = 30;
+    struct Waiting
+    {
+        U64 id = 0;
+        LLPointer<FSImageBC7> bc7;
+        S32 frames = 0;
+    };
+    static std::vector<Waiting>& waiting = *new std::vector<Waiting>; // main thread only
+
+    S32 swapped = 0;
+    // Returns true when the copy was swapped in
+    auto apply = [&](U64 id, const LLPointer<FSImageBC7>& bc7, S32 frames) -> bool
+    {
+        // Held through the swap: a texture destroyed meanwhile (on any thread) waits in cancelBC7() until it
+        // is done, instead of being freed under it
+        std::lock_guard<std::mutex> lock(sBC7JobMutex);
+        auto it = sBC7Jobs.find(id);
+        if (it == sBC7Jobs.end())
+        {
+            return false;   // cancelled: the texture changed or is gone
+        }
+        const BC7Job job = it->second;
+        LLImageGL* image = job.image;
+        if (bc7.notNull() && image->mTexName != job.tex_name && frames < MAX_WAIT_FRAMES)
+        {
+            waiting.push_back({ id, bc7, frames + 1 }); // not handed to the main thread yet
+            return false;
+        }
+        sBC7Jobs.erase(it);
+        if (image->mBC7JobId == id)
+        {
+            image->mBC7JobId = 0;
+        }
+        // Still the texture it was made for, at the same size
+        if (bc7.isNull() || image->mIsBC7 || image->mTexName == 0 || image->mTexName != job.tex_name
+            || image->mCurrentDiscardLevel != job.discard
+            || bc7->getWidth() != (U32)image->getWidth(job.discard) || bc7->getHeight() != (U32)image->getHeight(job.discard))
+        {
+            return false;
+        }
+        return image->swapInBC7(*bc7);
+    };
+
+    std::vector<Waiting> retry;
+    retry.swap(waiting);
+    for (const Waiting& w : retry)
+    {
+        if (swapped >= MAX_BC7_SWAPS_PER_FRAME)
+        {
+            waiting.push_back(w); // next frame, without counting this one
+            continue;
+        }
+        if (apply(w.id, w.bc7, w.frames))
+        {
+            ++swapped;
+        }
+    }
+
+    U64 id = 0;
+    LLPointer<FSImageBC7> bc7;
+    while (swapped < MAX_BC7_SWAPS_PER_FRAME && FSBC7Compressor::takeResult(id, bc7))
+    {
+        if (apply(id, bc7, 0))
+        {
+            ++swapped;
+        }
+    }
+}
+
+// The texture's levels again, from its BC7 copy, in a new texture name that replaces the old one once every
+// level is in: if any upload fails, the uncompressed texture stays as it was.
+bool LLImageGL::swapInBC7(const FSImageBC7& bc7)
+{
+#if LL_DARWIN
+    return false; // bc7Supported() is false on macOS
+#else
+    const bool srgb = mFormatInternal == GL_SRGB8_ALPHA8 || mFormatInternal == GL_SRGB8
+                      || mFormatInternal == GL_SRGB_ALPHA || mFormatInternal == GL_SRGB;
+    const U32 format = srgb ? GL_COMPRESSED_SRGB_ALPHA_BPTC_UNORM : GL_COMPRESSED_RGBA_BPTC_UNORM;
+    const std::vector<FSImageBC7::Level>& levels = bc7.getLevels();
+    const S32 count = llmin((S32)levels.size(), llmax((S32)mMaxDiscardLevel - (S32)mCurrentDiscardLevel, 0) + 1);
+    if (count <= 0)
+    {
+        return false;
+    }
+
+    const bool had_mipmaps = mHasMipMaps;
+    LLGLuint new_name = 0;
+    LLImageGL::generateTextures(1, &new_name);
+    gGL.getTexUnit(0)->bind(this, false, false, new_name);
+    clear_glerror();
+    for (S32 i = 0; i < count; ++i)
+    {
+        const FSImageBC7::Level& level = levels[i];
+        glCompressedTexImage2D(mTarget, i, format, level.width, level.height, 0, (GLsizei)level.blocks.size(), level.blocks.data());
+        if (i == 0)
+        {
+            alloc_tex_bytes(level.blocks.size(), level.width, level.height);
+        }
+        else
+        {
+            add_tex_bytes(level.blocks.size());
+        }
+    }
+    glTexParameteri(mTarget, GL_TEXTURE_BASE_LEVEL, 0);
+    glTexParameteri(mTarget, GL_TEXTURE_MAX_LEVEL, count - 1);
+    if (bc7.isOpaque())
+    {
+        // BC7 can only give an opaque texture alpha 254 in places; sample exactly what the source had
+        glTexParameteri(mTarget, GL_TEXTURE_SWIZZLE_A, GL_ONE);
+    }
+    mHasMipMaps = count > 1;
+    gGL.getTexUnit(0)->setHasMipMaps(mHasMipMaps);
+    gGL.getTexUnit(0)->setTextureAddressMode(mAddressMode);
+    gGL.getTexUnit(0)->setTextureFilteringOption(mFilterOption);
+    gGL.getTexUnit(0)->unbind(mBindTarget);
+
+    if (glGetError() != GL_NO_ERROR)
+    {
+        LL_WARNS_ONCE("Texture") << "Uploading a BC7 texture failed; textures that fail stay uncompressed" << LL_ENDL;
+        mHasMipMaps = had_mipmaps;
+        LLImageGL::deleteTextures(1, &new_name);
+        return false;
+    }
+
+    LLImageGL::deleteTextures(1, &mTexName);
+    mTexName = new_name;
+    mIsBC7 = true;
+    mBC7Format = format;
+    mBC7AlphaIsOne = bc7.isOpaque();
+    mMipLevels = count - 1;
+    mTexOptionsDirty = true;
+    mTextureMemory = (S64Bytes)getMipBytes(mCurrentDiscardLevel);
+    return true;
+#endif
+}
+
+bool LLImageGL::scaleDownBC7(S32 desired_discard)
+{
+    LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
+#if LL_DARWIN
+    // Never reached: bc7Supported() is false on macOS, whose OpenGL.framework has no glCopyImageSubData to link.
+    return false;
+#else
+    if (!mTexName || mBC7ShrinkFailed)
+    {
+        return false;
+    }
+
+    // What the texture really holds, asked of GL: copying levels it doesn't have, or from a texture
+    // that isn't BC7, fails, and then the same shrink was asked for again on every update
+    gGL.getTexUnit(0)->bindManual(mBindTarget, mTexName);
+    GLint source_format = 0;
+    glGetTexLevelParameteriv(mTarget, 0, GL_TEXTURE_INTERNAL_FORMAT, &source_format);
+    S32 levels_held = 0;
+    for (S32 level = 0; level <= (S32)mMipLevels; ++level)
+    {
+        GLint level_width = 0;
+        glGetTexLevelParameteriv(mTarget, level, GL_TEXTURE_WIDTH, &level_width);
+        if (level_width <= 0)
+        {
+            break;
+        }
+        ++levels_held;
+    }
+    gGL.getTexUnit(0)->unbind(mBindTarget);
+    if ((U32)source_format != mBC7Format)
+    {
+        // Uploaded again uncompressed since: the ordinary shrink takes it
+        mIsBC7 = false;
+        return scaleDown(desired_discard);
+    }
+
+    // Levels of the current texture, and those from the first one kept
+    const S32 skip = desired_discard - mCurrentDiscardLevel;
+    const S32 levels_now = llmin(llmax((S32)mMaxDiscardLevel - (S32)mCurrentDiscardLevel, 0) + 1, levels_held);
+    const S32 count = levels_now - skip;
+    if (count <= 0)
+    {
+        return false;
+    }
+    const S32 width = getWidth(desired_discard);
+    const S32 height = getHeight(desired_discard);
+
+    // A new texture with the remaining levels, copied on the GPU, nothing decoded or encoded again. Its levels
+    // are defined one by one (not glTexStorage2D), so that a later upload into it still works.
+    LLGLuint new_name = 0;
+    LLImageGL::generateTextures(1, &new_name);
+    gGL.getTexUnit(0)->bindManual(mBindTarget, new_name);
+    clear_glerror();
+    // All the levels and the level range first: glCopyImageSubData refuses (GL_INVALID_OPERATION) to copy
+    // into a texture that isn't complete, as one with only its first levels defined isn't
+    for (S32 i = 0; i < count; ++i)
+    {
+        const S32 w = llmax(width >> i, 1);
+        const S32 h = llmax(height >> i, 1);
+        const S64 size = dataFormatBytes(mBC7Format, w, h);
+        glCompressedTexImage2D(mTarget, i, mBC7Format, w, h, 0, (GLsizei)size, nullptr);
+        if (i == 0)
+        {
+            alloc_tex_bytes(size, w, h);
+        }
+        else
+        {
+            add_tex_bytes(size);
+        }
+    }
+    glTexParameteri(mTarget, GL_TEXTURE_BASE_LEVEL, 0);
+    glTexParameteri(mTarget, GL_TEXTURE_MAX_LEVEL, count - 1);
+    for (S32 i = 0; i < count; ++i)
+    {
+        const S32 w = llmax(width >> i, 1);
+        const S32 h = llmax(height >> i, 1);
+        glCopyImageSubData(mTexName, mTarget, i + skip, 0, 0, 0, new_name, mTarget, i, 0, 0, 0, w, h, 1);
+    }
+    if (mBC7AlphaIsOne)
+    {
+        glTexParameteri(mTarget, GL_TEXTURE_SWIZZLE_A, GL_ONE);
+    }
+    gGL.getTexUnit(0)->unbind(mBindTarget);
+
+    const GLenum error = glGetError();
+    if (error != GL_NO_ERROR)
+    {
+        LL_WARNS_ONCE("Texture") << "Shrinking a BC7 texture failed (GL error 0x" << std::hex << error << std::dec
+                                 << ", " << getWidth(mCurrentDiscardLevel) << "x" << getHeight(mCurrentDiscardLevel)
+                                 << " to " << width << "x" << height << ", copying " << count << " of " << levels_held
+                                 << " levels from level " << skip << ")" << LL_ENDL;
+        LLImageGL::deleteTextures(1, &new_name);
+        mBC7ShrinkFailed = true;
+        return false;
+    }
+
+    LLImageGL::deleteTextures(1, &mTexName);
+    mTexName = new_name;
+    mCurrentDiscardLevel = desired_discard;
+    mMipLevels = count - 1;
+    mTexOptionsDirty = true; // filtering and address modes are set again on the next bind
+    mTextureMemory = (S64Bytes)getMipBytes(mCurrentDiscardLevel);
+    return true;
+#endif
+}
+// </FS:Luna Witch>
+
 bool LLImageGL::scaleDown(S32 desired_discard)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
+    cancelBC7(); // <FS:Luna Witch/>
 
     if (mTarget != GL_TEXTURE_2D
         || mFormatInternal == -1 // not initialized
@@ -2576,6 +3083,13 @@ bool LLImageGL::scaleDown(S32 desired_discard)
     {
         return false;
     }
+
+    // <FS:Luna Witch> Nothing can render into BC7, nor re-upload it uncompressed: copy its smaller levels instead
+    if (mIsBC7)
+    {
+        return scaleDownBC7(desired_discard);
+    }
+    // </FS:Luna Witch>
 
     S32 mip = desired_discard - mCurrentDiscardLevel;
 
@@ -2609,6 +3123,7 @@ bool LLImageGL::scaleDown(S32 desired_discard)
                 LL_PROFILE_ZONE_NAMED_CATEGORY_TEXTURE("scaleDown - glGenerateMipmap");
                 gGL.getTexUnit(0)->bind(this);
                 glGenerateMipmap(mTarget);
+                count_generated_mips(); // <FS:Luna Witch/>
                 gGL.getTexUnit(0)->unbind(LLTexUnit::TT_TEXTURE);
             }
         }
@@ -2654,6 +3169,7 @@ bool LLImageGL::scaleDown(S32 desired_discard)
         {
             LL_PROFILE_ZONE_NAMED_CATEGORY_TEXTURE("scaleDown - glGenerateMipmap");
             glGenerateMipmap(mTarget);
+            count_generated_mips(); // <FS:Luna Witch/>
         }
 
         gGL.getTexUnit(0)->unbind(LLTexUnit::TT_TEXTURE);

@@ -47,6 +47,7 @@
 #include "lldirpicker.h"
 #include "lleventtimer.h"
 #include "llfeaturemanager.h"
+#include "llimagegl.h" // <FS:Luna Witch/> LLImageGL::bc7Supported()
 #include "llfocusmgr.h"
 //#include "llfirstuse.h"
 #include "llfloaterreg.h"
@@ -2232,6 +2233,13 @@ void LLFloaterPreference::refreshEnabledState()
     {
         getChildView("texture compression")->setEnabled(false);
     }
+    // <FS:Luna Witch> Where BC7 is available its checkbox (FSTextureCompressBC7) takes the place of Firestorm's
+    // driver compression (RenderCompressTextures), which stays in Debug Settings; elsewhere (macOS, OpenGL
+    // before 4.3) Firestorm's checkbox is shown
+    const bool bc7_supported = LLImageGL::bc7Supported();
+    getChildView("texture compression")->setVisible(!bc7_supported);
+    getChildView("bc7 texture compression")->setVisible(bc7_supported);
+    // </FS:Luna Witch>
 
     // anti-aliasing
     LLUICtrl* fsaa_ctrl = getChild<LLUICtrl>("fsaa");

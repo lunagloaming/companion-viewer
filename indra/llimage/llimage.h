@@ -32,6 +32,7 @@
 #include "llstring.h"
 #include "lltrace.h"
 #include "lluuid.h"
+#include "fsimagebc7.h" // <FS:Luna Witch/>
 
 #include <atomic> // <FS:Beq/> [FIRE-36494] Small memory allocation fail bugsplat reporting improvement
 
@@ -251,6 +252,11 @@ public:
     // so that deletion of this LLImageRaw will not free the memory at the "data" parameter
     // provided to "no_copy" constructor
     void releaseData();
+
+    // <FS:Luna Witch> A copy of the image the decode thread made for compressing to BC7 after the image is shown
+    // (FSBC7Compressor), or null. LLImageGL queues it when it uploads the image, if the sizes still match.
+    mutable LLPointer<LLImageRaw> mBC7Source;
+    // </FS:Luna Witch>
 
 
     bool resize(U16 width, U16 height, S8 components);

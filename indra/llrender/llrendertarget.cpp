@@ -31,7 +31,44 @@
 #include "llgl.h"
 
 LLRenderTarget* LLRenderTarget::sBoundTarget = NULL;
-U32 LLRenderTarget::sBytesAllocated = 0;
+// <FS:Luna Witch> Count each color attachment at its format's size (was 4 bytes per pixel for all of them)
+//U32 LLRenderTarget::sBytesAllocated = 0;
+U64 LLRenderTarget::sBytesAllocated = 0;
+
+// Bytes per pixel of the formats render targets use. Not LLImageGL::dataFormatBytes(): it stops the viewer
+// (LL_ERRS) on a format it doesn't list, and this is only a count. Anything else counts as 4 bytes.
+static U64 color_bytes(U32 color_fmt, U32 width, U32 height)
+{
+    U64 bytes_per_pixel = 4;
+    switch (color_fmt)
+    {
+    case GL_R8: case GL_RED: case GL_ALPHA8: case GL_LUMINANCE8:
+        bytes_per_pixel = 1;
+        break;
+    case GL_RG8: case GL_RG: case GL_R16F: case GL_LUMINANCE8_ALPHA8:
+        bytes_per_pixel = 2;
+        break;
+    case GL_RGB: case GL_RGB8: case GL_SRGB: case GL_SRGB8:
+        bytes_per_pixel = 3;
+        break;
+    case GL_RGB16F:
+        bytes_per_pixel = 6;
+        break;
+    case GL_RGBA16F: case GL_RGBA16: case GL_RG32F:
+        bytes_per_pixel = 8;
+        break;
+    case GL_RGB32F:
+        bytes_per_pixel = 12;
+        break;
+    case GL_RGBA32F:
+        bytes_per_pixel = 16;
+        break;
+    default: // RGBA8, SRGB8_ALPHA8, R11F_G11F_B10F, RGB10_A2, RG16F, R32F and anything unlisted
+        break;
+    }
+    return bytes_per_pixel * width * height;
+}
+// </FS:Luna Witch>
 
 void check_framebuffer_status()
 {
@@ -78,6 +115,8 @@ void LLRenderTarget::resize(U32 resx, U32 resy)
 {
     //for accounting, get the number of pixels added/subtracted
     S32 pix_diff = (resx*resy)-(mResX*mResY);
+    const U32 old_x = mResX; // <FS:Luna Witch/>
+    const U32 old_y = mResY; // <FS:Luna Witch/>
 
     mResX = resx;
     mResY = resy;
@@ -88,7 +127,11 @@ void LLRenderTarget::resize(U32 resx, U32 resy)
     { //resize color attachments
         gGL.getTexUnit(0)->bindManual(mUsage, mTex[i]);
         LLImageGL::setManualImage(LLTexUnit::getInternalType(mUsage), 0, mInternalFormat[i], mResX, mResY, GL_RGBA, GL_UNSIGNED_BYTE, NULL, false);
-        sBytesAllocated += pix_diff*4;
+        // <FS:Luna Witch>
+        //sBytesAllocated += pix_diff*4;
+        sBytesAllocated += color_bytes(mInternalFormat[i], mResX, mResY);
+        sBytesAllocated -= color_bytes(mInternalFormat[i], old_x, old_y);
+        // </FS:Luna Witch>
     }
 
     if (mDepth)
@@ -243,7 +286,10 @@ bool LLRenderTarget::addColorAttachment(U32 color_fmt)
         }
     }
 
-    sBytesAllocated += mResX*mResY*4;
+    // <FS:Luna Witch>
+    //sBytesAllocated += mResX*mResY*4;
+    sBytesAllocated += color_bytes(color_fmt, mResX, mResY);
+    // </FS:Luna Witch>
 
     stop_glerror();
 
@@ -386,7 +432,10 @@ void LLRenderTarget::release()
         size_t z;
         for (z = mTex.size() - 1; z >= 1; z--)
         {
-            sBytesAllocated -= mResX*mResY*4;
+            // <FS:Luna Witch>
+            //sBytesAllocated -= mResX*mResY*4;
+            sBytesAllocated -= color_bytes(mInternalFormat[z], mResX, mResY);
+            // </FS:Luna Witch>
             glFramebufferTexture2D(GL_FRAMEBUFFER, static_cast<GLenum>(GL_COLOR_ATTACHMENT0+z), LLTexUnit::getInternalType(mUsage), 0, 0);
             LLImageGL::deleteTextures(1, &mTex[z]);
         }
@@ -407,7 +456,10 @@ void LLRenderTarget::release()
 
     if (mTex.size() > 0)
     {
-        sBytesAllocated -= mResX*mResY*4;
+        // <FS:Luna Witch>
+        //sBytesAllocated -= mResX*mResY*4;
+        sBytesAllocated -= color_bytes(mInternalFormat[0], mResX, mResY);
+        // </FS:Luna Witch>
         LLImageGL::deleteTextures(1, &mTex[0]);
     }
 
@@ -513,6 +565,7 @@ void LLRenderTarget::flush()
         LL_PROFILE_GPU_ZONE("rt generate mipmaps");
         bindTexture(0, 0, LLTexUnit::TFO_TRILINEAR);
         glGenerateMipmap(GL_TEXTURE_2D);
+        LLImageGLMemory::count_generated_mips(); // <FS:Luna Witch/> counted once, though generated every flush
     }
 
     if (mPreviousRT)

@@ -45,6 +45,7 @@
 #include "llagentui.h"
 #include "llagentwearables.h"
 #include "llimage.h" // <FS:Beq/> [FIRE-36494] Image allocation failure telemetry
+#include "fsimagebc7.h" // <FS:Luna Witch/>
 #include "lldirpicker.h"
 #include "llfloaterimcontainer.h"
 #include "llfloaterpreference.h"
@@ -259,6 +260,7 @@
 #include "llcallbacklist.h"
 #include "lldeferredsounds.h"
 #include "pipeline.h"
+#include "llvertexbuffer.h" // <FS:Luna Witch/>
 #include "llgesturemgr.h"
 #include "llsky.h"
 #include "llvlcomposition.h"
@@ -310,6 +312,7 @@ using namespace LL;
 #include "aoengine.h"
 #include "fsradar.h"
 #include "fsassetblacklist.h"
+#include "fsrebuildtrace.h" // <FS:Luna Witch/>
 #include "bugsplatattributes.h"
 
 #ifdef LL_DISCORD
@@ -2524,6 +2527,7 @@ bool LLAppViewer::cleanup()
     sTextureFetch->shutdown();
     sTextureCache->shutdown();
     sImageDecodeThread->shutdown();
+    FSBC7Compressor::shutdown(); // <FS:Luna Witch/>
     sPurgeDiskCacheThread->shutdown();
     if (mGeneralThreadPool)
     {
@@ -4154,8 +4158,17 @@ bool LLAppViewer::initWindow()
     }
 
     // Set this flag in case we crash while initializing GL
-    gSavedSettings.setBOOL("RenderInitError", true);
-    gSavedSettings.saveToFile( gSavedSettings.getString("ClientSettingsFile"), true );
+    // <FS:Luna Witch> [LLBUG] Only the first instance keeps this crash flag. Instances sharing settings.xml read
+    // each other's "true" while one was still initialising GL, then dropped to Low graphics and saved
+    // the Low settings for every instance.
+    //gSavedSettings.setBOOL("RenderInitError", true);
+    //gSavedSettings.saveToFile( gSavedSettings.getString("ClientSettingsFile"), true );
+    if (!mSecondInstance)
+    {
+        gSavedSettings.setBOOL("RenderInitError", true);
+        gSavedSettings.saveToFile(gSavedSettings.getString("ClientSettingsFile"), true);
+    }
+    // </FS:Luna Witch>
 
     gPipeline.init();
     LL_INFOS("AppInit") << "gPipeline Initialized" << LL_ENDL;
@@ -4163,8 +4176,15 @@ bool LLAppViewer::initWindow()
     stop_glerror();
     gViewerWindow->initGLDefaults();
 
-    gSavedSettings.setBOOL("RenderInitError", false);
-    gSavedSettings.saveToFile( gSavedSettings.getString("ClientSettingsFile"), true );
+    // <FS:Luna Witch> [LLBUG] see above
+    //gSavedSettings.setBOOL("RenderInitError", false);
+    //gSavedSettings.saveToFile( gSavedSettings.getString("ClientSettingsFile"), true );
+    if (!mSecondInstance)
+    {
+        gSavedSettings.setBOOL("RenderInitError", false);
+        gSavedSettings.saveToFile(gSavedSettings.getString("ClientSettingsFile"), true);
+    }
+    // </FS:Luna Witch>
 
     // If we have a startup crash, it's usually near GL initialization, so simulate that.
     if (gCrashOnStartup)
@@ -6299,6 +6319,28 @@ void LLAppViewer::idle()
     gGLManager.mDownScaleMethod = downscale_method;
     LLImageGL::updateClass();
     LLUIImage::updateClass();
+
+    // <FS:Luna Witch> free the CPU copy of vertex buffers that stay unchanged
+    static LLCachedControl<F32> vbo_release_staging_secs(gSavedSettings, "FSVBOReleaseStagingSecs");
+    LLVertexBuffer::sStagingReleaseSecs = vbo_release_staging_secs;
+    static LLCachedControl<bool> memory_diagnostics(gSavedSettings, "FSMemoryDiagnostics");
+    LLVertexBuffer::sStagingLog = memory_diagnostics;
+    LLVertexBuffer::releaseIdleStaging();
+    static LLCachedControl<bool> vbo_gpu_copy_upload(gSavedSettings, "FSVBOGPUCopyUpload");
+    LLVertexBuffer::sGPUCopyUpload = vbo_gpu_copy_upload;
+    static LLCachedControl<bool> vbo_alloc_trace(gSavedSettings, "FSVBOAllocTrace");
+    LLVertexBuffer::sAllocTrace = vbo_alloc_trace;
+    FSRebuildTrace::idle();
+    static LLCachedControl<F32> octree_bridge_move_slack(gSavedSettings, "FSOctreeBridgeMoveSlack");
+    LLSpatialGroup::sBridgeMoveSlack = octree_bridge_move_slack;
+    static LLCachedControl<S32> heap_decay_ms(gSavedSettings, "FSHeapDecayMs");
+    static S32 applied_heap_decay_ms = -1;
+    if (heap_decay_ms != applied_heap_decay_ms)
+    {
+        applied_heap_decay_ms = heap_decay_ms;
+        LLMemory::setAllocatorDecayMs(applied_heap_decay_ms);
+    }
+    // </FS:Luna Witch>
 
     // Service the WorkQueue we use for replies from worker threads.
     // Use function statics for the timeslice setting so we only have to fetch

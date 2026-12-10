@@ -51,6 +51,16 @@ class LLWindow;
 namespace LLImageGLMemory
 {
     void alloc_tex_image(U32 width, U32 height, U32 intformat, U32 count);
+    // <FS:Luna Witch> Texture memory accounting that knows about mipmap levels and cube map faces
+    // Adds a mipmap level or cube map face to the currently bound texture's count.
+    void add_tex_image(U32 width, U32 height, U32 intformat, U32 count);
+    // Counts bytes already known (compressed uploads) as the currently bound texture's level 0, or adds them.
+    void alloc_tex_bytes(U64 bytes, U32 width, U32 height);
+    void add_tex_bytes(U64 bytes);
+    // After glGenerateMipmap: count the whole mipmap chain below the level 0 already counted.
+    // texName 0 means the texture bound to texture unit 0.
+    void count_generated_mips(U32 texName = 0);
+    // </FS:Luna Witch>
     void free_tex_image(U32 texName);
     void free_tex_images(U32 count, const U32* texNames);
     void free_cur_tex_image();
@@ -243,6 +253,29 @@ private:
     S8 mUseMipMaps;
     bool mHasExplicitFormat; // If false (default), GL format is f(mComponents)
     bool mAutoGenMips = false;
+
+    // <FS:Luna Witch> BC7 textures (fsimagebc7.h)
+public:
+    // The GPU takes BC7 (BPTC) textures and can copy them level by level (OpenGL 4.3)
+    static bool bc7Supported();
+    bool isBC7() const { return mIsBC7; }
+    // A shrink failed once already: it isn't tried again, and the texture isn't dropped again (see LLViewerTextureList)
+    bool bc7ShrinkFailed() const { return mBC7ShrinkFailed; }
+    // Swaps finished BC7 copies (FSBC7Compressor) into the textures they were made for, if those still hold the
+    // image they were made from. Once a frame, on the main thread.
+    static void applyCompressedBC7();
+private:
+    void queueBC7(const LLPointer<LLImageRaw>& source, LLGLuint tex_name);
+    void cancelBC7();   // the texture is changing: a BC7 copy on its way would be stale
+    bool swapInBC7(const FSImageBC7& bc7);
+    U64 mBC7JobId = 0;  // guarded by the job list's mutex
+    bool scaleDownBC7(S32 desired_discard);
+    bool mIsBC7 = false;
+    bool mBC7AlphaIsOne = false; // an opaque BC7 texture: its alpha is sampled as 1 (GL_TEXTURE_SWIZZLE_A)
+    U32 mBC7Format = 0;
+    bool mBC7ShrinkFailed = false; // kept when the texture is dropped and loaded again
+private:
+    // </FS:Luna Witch>
 
     bool mIsMask;
     bool mNeedsAlphaAndPickMask;

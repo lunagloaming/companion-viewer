@@ -48,11 +48,16 @@ if "$has_nvidia_gpu"; then
     fi
 
     # Native Wayland and ambiguous fallback lists keep NVIDIA threading disabled.
+    # <FS:Luna Witch> Keep a value set by the caller, so it can be turned off per instance: the
+    # NVIDIA driver allocated ~4 GB of system memory on its own threads in a crowded region.
     if "$is_using_x11_sdl"; then
-        export __GL_THREADED_OPTIMIZATIONS=1
+        #export __GL_THREADED_OPTIMIZATIONS=1
+        export __GL_THREADED_OPTIMIZATIONS="${__GL_THREADED_OPTIMIZATIONS:-1}"
     else
-        export __GL_THREADED_OPTIMIZATIONS=0
+        #export __GL_THREADED_OPTIMIZATIONS=0
+        export __GL_THREADED_OPTIMIZATIONS="${__GL_THREADED_OPTIMIZATIONS:-0}"
     fi
+    # </FS:Luna Witch>
 fi
 
 ## Everything below this line is just for advanced troubleshooters.
@@ -68,7 +73,10 @@ fi
 #export ASAN_OPTIONS="halt_on_error=0 detect_leaks=1 symbolize=1"
 #export UBSAN_OPTIONS="print_stacktrace=1 print_summary=1 halt_on_error=0"
 
-FSJEMALLOC="$(pwd)/lib/libjemalloc.so"
+# <FS:Luna Witch> FS_JEMALLOC_LIB selects another jemalloc, e.g. a system build with heap profiling
+#FSJEMALLOC="$(pwd)/lib/libjemalloc.so"
+FSJEMALLOC="${FS_JEMALLOC_LIB:-$(pwd)/lib/libjemalloc.so}"
+# </FS:Luna Witch>
 if [ -f ${FSJEMALLOC} ]
 then
         echo "Using jemalloc"

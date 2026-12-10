@@ -63,6 +63,8 @@
 #include "lltexturecache.h"
 #include "llviewerwindow.h"
 #include "llwindow.h"
+#include "fstexturebudget.h" // <FS:Luna Witch/>
+#include "llrendertarget.h" // <FS:Luna Witch/>
 ///////////////////////////////////////////////////////////////////////////////
 
 // statics
@@ -106,6 +108,7 @@ F32 LLViewerTexture::sCurrentTime = 0.0f;
 constexpr F32 MEMORY_CHECK_WAIT_TIME = 1.0f;
 //constexpr F32 MIN_VRAM_BUDGET = 768.f; // <FS:Ansariel> Expose max texture VRAM setting
 F32 LLViewerTexture::sFreeVRAMMegabytes = MIN_VRAM_BUDGET;
+F32 LLViewerTexture::sTargetVRAMMegabytes = MIN_VRAM_BUDGET; // <FS:Luna Witch/>
 
 LLViewerTexture::EDebugTexels LLViewerTexture::sDebugTexelsMode = LLViewerTexture::DEBUG_TEXELS_OFF;
 
@@ -519,6 +522,14 @@ void LLViewerTexture::updateClass()
     static LLCachedControl<U32> max_vram_budget(gSavedSettings, "RenderMaxVRAMBudget", 0);
     static LLCachedControl<bool> max_vram_budget_enabled(gSavedSettings, "FSLimitTextureVRAMUsage"); // <FS:Ansariel> Expose max texture VRAM setting
 
+    // <FS:Luna Witch> Texture memory budget (fstexturebudget.h). Replaced below:
+    // - used memory was doubled as a guess ("our metrics miss about half"); textures are now counted with
+    //   their mipmaps, cube map faces and compressed uploads, and nothing is doubled
+    // - the budget is taken from what the card has free, when the driver says
+    // - the bias was raised a little every frame while over budget and lowered while under, so it overshot
+    //   and kept swinging; it is now chosen once a second from what the textures in view would need
+    // - low system memory no longer slams the bias up: it caps the budget
+#if 0
     F64 texture_bytes_alloc = LLImageGL::getTextureBytesAllocated() / 1024.0 / 512.0;
     F64 vertex_bytes_alloc = LLVertexBuffer::getBytesAllocated() / 1024.0 / 512.0;
 
@@ -612,6 +623,178 @@ void LLViewerTexture::updateClass()
         }
     }
 
+#endif
+    static LLCachedControl<bool> budget_from_card(gSavedSettings, "FSTextureBudgetFromCard", true);
+    static LLCachedControl<U32> vram_reserve(gSavedSettings, "FSTextureVRAMReserve", 1024);
+
+    constexpr F64 BYTES_TO_MB = 1024.0 * 1024.0;
+    const F64 texture_mb = LLImageGL::getTextureBytesAllocated() / BYTES_TO_MB;
+    const F64 vertex_mb = LLVertexBuffer::getBytesAllocated() / BYTES_TO_MB;
+    const F32 used = (F32)(texture_mb + vertex_mb);
+
+    // Leave room for overshoot when the scene changes: 20%, or 512 MB of larger budgets
+    auto target_for = [](F32 budget) { return llmax(llmin(budget - 512.f, budget * 0.8f), MIN_VRAM_BUDGET); };
+
+    // A budget set by hand, or the whole card shared by the divisor
+    const F32 ceiling = !max_vram_budget_enabled ? llmax(1024.f, (F32)gGLManager.mVRAM / (tex_vram_divisor() > 0.f ? tex_vram_divisor() : 1.f))
+                                                 : (F32)max_vram_budget;
+    F32 target = target_for(ceiling);
+    S32 card_free_mb = -1;
+    S32 evictions = -1;
+    if (!max_vram_budget_enabled && budget_from_card)
+    {
+        card_free_mb = gGLManager.getFreeVRAMMB();
+        evictions = gGLManager.getVRAMEvictionCount();
+        if (card_free_mb >= 0)
+        {
+            // What this viewer uses plus what is free, less a reserve for the desktop, other programs and what
+            // isn't counted. Never less than half the card: other programs count as one more viewer.
+            const F32 live = used + (F32)card_free_mb - (F32)vram_reserve();
+            target = llclamp(live, target_for(ceiling / 2.f), target);
+        }
+    }
+    // Without the card's free memory (macOS, most Intel GPUs, a budget set by hand) nothing measures what
+    // render targets and the driver use besides our textures. Keep Firestorm's margin for it there: it
+    // doubled a count without mipmaps, about 1.5 times what is counted now.
+    constexpr F32 UNMEASURED_MARGIN = 1.5f;
+    if (card_free_mb < 0)
+    {
+        target = llmax(target / UNMEASURED_MARGIN, MIN_VRAM_BUDGET);
+    }
+
+    // System memory limits the budget the same way. On Linux (seen with NVIDIA) what textures and vertex
+    // buffers use shows up about one for one in the viewer's own memory, so a budget taken from a 24 GB card
+    // alone let one viewer and a browser bring 32 GB of RAM down to 2 GB available, and the low-memory cap
+    // below never fired. What this viewer uses plus what the system has available stays about the same while
+    // its textures grow or shrink, so the limit holds steady, and several viewers share the memory as they
+    // share the card. A budget set by hand is left alone.
+    F32 system_limit = 0.f;
+#if LL_LINUX
+    static LLCachedControl<U32> ram_reserve(gSavedSettings, "FSTextureSystemMemoryReserve", 0);
+    if (!max_vram_budget_enabled)
+    {
+        const F32 available_mb = (F32)getFreeSystemMemory().value(); // refreshes the total too
+        const F32 total_mb = (F32)LLMemory::getMaxMemKB().value() / 1024.f;
+        if (total_mb > 0.f && available_mb < total_mb)
+        {
+            // Left for the system and other programs: an eighth of the memory, at least 2 GB, unless set
+            const F32 reserve = ram_reserve() > 0 ? (F32)ram_reserve() : llmax(2048.f, total_mb / 8.f);
+            system_limit = llmax(used + available_mb - reserve, MIN_VRAM_BUDGET);
+            target = llmin(target, system_limit);
+        }
+    }
+#endif
+
+    // The card is overcommitted when the NVIDIA driver moves video memory out to system memory, or when an
+    // allocation fails outright. Either holds textures below what they use for a while.
+    constexpr F32 VRAM_SHORT_HOLD_SECS = 30.f;
+    static F32 vram_short_cap = 0.f;
+    static LLFrameTimer vram_short_timer;
+    auto hold_textures = [&](const char* why)
+    {
+        vram_short_cap = llmax(used * 0.9f, MIN_VRAM_BUDGET);
+        vram_short_timer.reset();
+        LL_WARNS("TextureMemory") << why << ": textures held to " << (S32)vram_short_cap << " MB for "
+                                  << (S32)VRAM_SHORT_HOLD_SECS << " s" << LL_ENDL;
+    };
+
+    // The NVIDIA counter counts evictions system-wide ("seen by system"), so one caused by another program or
+    // viewer only holds this viewer's textures when the card is nearly full for it too.
+    static S32 last_evictions = -1;
+    if (evictions > last_evictions && last_evictions >= 0 && card_free_mb >= 0 && card_free_mb < (S32)vram_reserve())
+    {
+        hold_textures("The driver moved video memory out to system memory");
+    }
+    last_evictions = evictions;
+
+    // A video memory allocation that failed outright (GL_OUT_OF_MEMORY) leaves a texture or buffer without
+    // storage. Release builds never read GL errors, so look once a second, and give memory back the same way.
+    static LLFrameTimer gl_error_timer;
+    if (gl_error_timer.getElapsedTimeF32() > MEMORY_CHECK_WAIT_TIME)
+    {
+        gl_error_timer.reset();
+        bool out_of_memory = false;
+        for (S32 i = 0; i < 8; ++i) // each kind of error is reported once; stop at no error
+        {
+            const GLenum error = glGetError();
+            if (error == GL_NO_ERROR)
+            {
+                break;
+            }
+            out_of_memory |= error == GL_OUT_OF_MEMORY;
+        }
+        if (out_of_memory)
+        {
+            hold_textures("A video memory allocation failed (GL_OUT_OF_MEMORY)");
+        }
+    }
+    if (vram_short_cap > 0.f)
+    {
+        if (vram_short_timer.getElapsedTimeF32() < VRAM_SHORT_HOLD_SECS)
+        {
+            target = llmin(target, vram_short_cap);
+        }
+        else
+        {
+            vram_short_cap = 0.f;
+        }
+    }
+
+    // Low system memory caps the budget below what is used. It is tightened again only if memory stays low
+    // while textures still use more than the cap: memory pressure figures lag (Linux "some avg60" stayed high
+    // for 45 s after the pressure had gone), and tightening on them alone shrank everything to the minimum.
+    // The cap is lifted once memory has recovered for a while; the 90% rule then decides when textures
+    // sharpen again.
+    constexpr F32 SYSTEM_CAP_SHARE = 0.8f;
+    constexpr F32 SYSTEM_CAP_TIGHTEN_SECS = 10.f;
+    constexpr F32 SYSTEM_CAP_LIFT_SECS = 30.f;
+    static F32 system_cap = 0.f;
+    static LLFrameTimer system_cap_timer;
+    static LLFrameTimer system_recovered_timer;
+    const bool is_sys_low = isSystemMemoryLow();
+    if (is_sys_low)
+    {
+        if (system_cap <= 0.f)
+        {
+            system_cap = llmax(used * SYSTEM_CAP_SHARE, MIN_VRAM_BUDGET);
+            system_cap_timer.reset();
+            LL_WARNS() << "Low system memory detected, emergency downrezzing off screen textures" << LL_ENDL;
+            LL_INFOS("TextureMemory") << "Low system memory: textures held to " << (S32)system_cap << " MB" << LL_ENDL;
+            for (auto& image : gTextureList)
+            {
+                gTextureList.updateImageDecodePriority(image, false /*will modify gTextureList otherwise!*/);
+            }
+        }
+        else if (system_cap_timer.getElapsedTimeF32() > SYSTEM_CAP_TIGHTEN_SECS && system_cap > MIN_VRAM_BUDGET
+                 && used > system_cap)
+        {
+            system_cap = llmax(system_cap * SYSTEM_CAP_SHARE, MIN_VRAM_BUDGET);
+            system_cap_timer.reset();
+            LL_INFOS("TextureMemory") << "System memory still low: textures held to " << (S32)system_cap << " MB" << LL_ENDL;
+        }
+        system_recovered_timer.reset();
+    }
+    else if (system_cap > 0.f)
+    {
+        if (!isSystemMemoryRecovered())
+        {
+            system_recovered_timer.reset();
+        }
+        else if (system_recovered_timer.getElapsedTimeF32() > SYSTEM_CAP_LIFT_SECS)
+        {
+            LL_INFOS("TextureMemory") << "System memory recovered: texture cap lifted" << LL_ENDL;
+            system_cap = 0.f;
+        }
+    }
+    if (system_cap > 0.f)
+    {
+        target = llmin(target, system_cap);
+    }
+
+    sFreeVRAMMegabytes = llmax(target - used, 0.f);
+    sTargetVRAMMegabytes = target;
+    // </FS:Luna Witch>
+
     // set to max discard bias if the window has been backgrounded for a while
     static F32 last_desired_discard_bias = 1.f;
     static F32 last_texture_update_count_bias = 1.f;
@@ -620,8 +803,16 @@ void LLViewerTexture::updateClass()
     static LLCachedControl<F32> minimized_discard_time(gSavedSettings, "TextureDiscardMinimizedTime", 1.f);
     static LLCachedControl<F32> backgrounded_discard_time(gSavedSettings, "TextureDiscardBackgroundedTime", 60.f);
 
-    bool in_background = (gViewerWindow && !gViewerWindow->getWindow()->getVisible()) || !gFocusMgr.getAppHasFocus();
-    bool is_minimized  = gViewerWindow && gViewerWindow->getWindow()->getMinimized() && in_background;
+    // <FS:Luna Witch> Only a minimized or hidden viewer frees its textures. A visible window without focus did too,
+    // so watching one viewer while using another blurred every texture and sharpened them all again later.
+    // With the budget taken from the card, another viewer that needs the memory gets it anyway; without the
+    // card's free memory it doesn't, so there an unfocused viewer still frees its textures, as in Firestorm.
+    //bool in_background = (gViewerWindow && !gViewerWindow->getWindow()->getVisible()) || !gFocusMgr.getAppHasFocus();
+    //bool is_minimized  = gViewerWindow && gViewerWindow->getWindow()->getMinimized() && in_background;
+    bool is_minimized  = gViewerWindow && gViewerWindow->getWindow()->getMinimized();
+    bool in_background = (gViewerWindow && !gViewerWindow->getWindow()->getVisible()) || is_minimized
+                         || (card_free_mb < 0 && !gFocusMgr.getAppHasFocus());
+    // </FS:Luna Witch>
     if (in_background)
     {
         F32 discard_time = is_minimized ? minimized_discard_time : backgrounded_discard_time;
@@ -648,6 +839,25 @@ void LLViewerTexture::updateClass()
             sDesiredDiscardBias = last_desired_discard_bias;
         }
     }
+
+    // <FS:Luna Witch> Choose the bias from what the textures in view would need (fstexturebudget.h)
+    static LLFrameTimer budget_timer;
+    if (!was_backgrounded && budget_timer.getElapsedTimeF32() > MEMORY_CHECK_WAIT_TIME)
+    {
+        budget_timer.reset();
+        FSTextureBudget::Inputs inputs;
+        inputs.target_mb = target;
+        inputs.used_mb = used;
+        inputs.texture_mb = (F32)texture_mb;
+        inputs.vertex_mb = (F32)vertex_mb;
+        inputs.render_target_mb = (F32)(LLRenderTarget::sBytesAllocated / BYTES_TO_MB);
+        inputs.card_free_mb = card_free_mb;
+        inputs.evictions = evictions;
+        inputs.system_cap_mb = system_cap;
+        inputs.system_limit_mb = system_limit;
+        sDesiredDiscardBias = FSTextureBudget::chooseBias(sDesiredDiscardBias, inputs);
+    }
+    // </FS:Luna Witch>
 
     sDesiredDiscardBias = llclamp(sDesiredDiscardBias, 1.f, 4.f);
     if (last_texture_update_count_bias < sDesiredDiscardBias)
@@ -714,6 +924,72 @@ U32Megabytes getFreeCommitMemory()
 #endif
 // </FS:Beq>
 
+// <FS:Luna Witch> Linux memory pressure (PSI). With compressed swap such as zram, free memory can look
+// fine while the system is thrashing, so also look at how much time tasks are stalled waiting on memory.
+#if LL_LINUX
+// Returns the "some avg60" percentage from /proc/pressure/memory, or a negative value if unavailable.
+// The one-minute average: "some avg10" hovered around the threshold (2.09%, 1.71%, 2.08% within seconds)
+// and every crossing blurred the textures in view.
+F32 get_linux_memory_pressure()
+{
+    static LLFrameTimer timer;
+    static F32 pressure_res = -1.f;
+    static bool first_call = true;
+
+    if (!first_call && timer.getElapsedTimeF32() < MEMORY_CHECK_WAIT_TIME) //call this once per second.
+    {
+        return pressure_res;
+    }
+
+    first_call = false;
+    timer.reset();
+
+    pressure_res = -1.f;
+    if (LLFILE* fp = LLFile::fopen("/proc/pressure/memory", "r"))
+    {
+        F32 avg10 = 0.f;
+        F32 avg60 = 0.f;
+        if (fscanf(fp, "some avg10=%f avg60=%f", &avg10, &avg60) == 2)
+        {
+            pressure_res = avg60;
+        }
+        LLFile::close(fp);
+    }
+    return pressure_res;
+}
+
+F32 get_linux_memory_pressure_threshold()
+{
+    static LLCachedControl<F32> pressure_threshold(gSavedSettings, "FSLinuxMemPressureThreshold", 2.f);
+    return pressure_threshold;
+}
+
+bool is_linux_memory_pressure_high()
+{
+    // High above the threshold, and stays high until it falls below half of it
+    static bool was_high = false;
+    const F32 threshold = get_linux_memory_pressure_threshold();
+    const F32 pressure = get_linux_memory_pressure();
+    const bool is_high = threshold > 0.f && (was_high ? pressure >= threshold * 0.5f : pressure > threshold);
+    if (is_high != was_high)
+    {
+        LL_INFOS("TextureMemory") << "Linux memory pressure " << (is_high ? "high" : "back down") << ": some avg60="
+                                  << pressure << "% (high above " << threshold << "%, back down below "
+                                  << threshold * 0.5f << "%)" << LL_ENDL;
+        was_high = is_high;
+    }
+    return is_high;
+}
+
+bool is_linux_memory_pressure_recovered()
+{
+    // Require pressure to fall well below the trigger level before restoring texture quality.
+    const F32 threshold = get_linux_memory_pressure_threshold();
+    return threshold <= 0.f || get_linux_memory_pressure() < threshold * 0.5f;
+}
+#endif
+// </FS:Luna Witch>
+
 S32Megabytes get_render_free_main_memory_treshold()
 {
     static LLCachedControl<U32> min_free_main_memory(gSavedSettings, "RenderMinFreeMainMemoryThreshold", 512);
@@ -742,6 +1018,10 @@ bool LLViewerTexture::isSystemMemoryLow()
 #if LL_WINDOWS
     const bool commit_low = getFreeCommitMemory() < get_render_free_commit_memory_threshold();
     return physical_low || commit_low;
+// <FS:Luna Witch> Linux memory pressure
+#elif LL_LINUX
+    return physical_low || is_linux_memory_pressure_high();
+// </FS:Luna Witch>
 #else
     return physical_low;
 #endif
@@ -776,6 +1056,10 @@ bool LLViewerTexture::isSystemMemoryRecovered()
 #if LL_WINDOWS
     return physical_recovered &&
         getFreeCommitMemory() > get_render_free_commit_memory_threshold() + margin;
+// <FS:Luna Witch> Linux memory pressure
+#elif LL_LINUX
+    return physical_recovered && is_linux_memory_pressure_recovered();
+// </FS:Luna Witch>
 #else
     return physical_recovered;
 #endif
@@ -1320,8 +1604,42 @@ LLViewerFetchedTexture::~LLViewerFetchedTexture()
     {
         LLAppViewer::getTextureFetch()->deleteRequest(getID(), true);
     }
+    FSTextureBudget::forget(this); // <FS:Luna Witch/>
     cleanup();
 }
+
+// <FS:Luna Witch> BC7 compression (fsimagebc7.h): world textures only. UI, HUD, sculpt maps, terrain and selected
+// objects (boosts from BOOST_TERRAIN up) are left alone, as are textures that keep their raw image or need the
+// aux channel.
+bool LLViewerFetchedTexture::wantsBC7() const
+{
+    static LLCachedControl<bool> compress_bc7(gSavedSettings, "FSTextureCompressBC7", true);
+    return compress_bc7 && LLImageGL::bc7Supported() && getType() == LLViewerTexture::LOD_TEXTURE && mUseMipMaps
+        && !mDontDiscard && mBoostLevel < LLGLTexture::BOOST_TERRAIN && !mForceToSaveRawImage && !mSaveRawImage
+        && !mNeedsAux;
+}
+// </FS:Luna Witch>
+
+// <FS:Luna Witch> Texture memory budget (fstexturebudget.h)
+U64 LLViewerFetchedTexture::currentGPUBytes() const
+{
+    LLImageGL* image = getGLTexture();
+    if (!image || !image->getHasGLTexture())
+    {
+        return 0;
+    }
+    return (U64)image->getMipBytes();
+}
+
+void LLViewerFetchedTexture::predictGPUBytes(const F32* biases, S32 count, U64* bytes) const
+{
+    const U64 current = currentGPUBytes();
+    for (S32 i = 0; i < count; ++i)
+    {
+        bytes[i] = current;
+    }
+}
+// </FS:Luna Witch>
 
 //virtual
 S8 LLViewerFetchedTexture::getType() const
@@ -2316,8 +2634,12 @@ bool LLViewerFetchedTexture::updateFetch()
         // bypass texturefetch directly by pulling from LLTextureCache
         S32 fetch_request_response = -1;
         S32 worker_discard = -1;
+        // <FS:Luna Witch> Compress world textures to BC7 once shown (fsimagebc7.h)
+        //fetch_request_response = LLAppViewer::getTextureFetch()->createRequest(mFTType, mUrl, getID(), getTargetHost(), decode_priority,
+        //    w, h, c, desired_discard, needsAux(), mCanUseHTTP);
         fetch_request_response = LLAppViewer::getTextureFetch()->createRequest(mFTType, mUrl, getID(), getTargetHost(), decode_priority,
-            w, h, c, desired_discard, needsAux(), mCanUseHTTP);
+            w, h, c, desired_discard, needsAux(), mCanUseHTTP, wantsBC7());
+        // </FS:Luna Witch>
 
         if (fetch_request_response >= 0) // positive values and 0 are discard values
         {
@@ -3187,15 +3509,22 @@ void LLViewerLODTexture::processTextureStats()
 
     static LLCachedControl<bool> textures_fullres(gSavedSettings,"TextureLoadFullRes", false);
 
-    F32 max_tex_res = MAX_IMAGE_SIZE_DEFAULT;
+    // <FS:Luna Witch> The limit is shared with predictGPUBytes
+    //F32 max_tex_res = MAX_IMAGE_SIZE_DEFAULT;
+    //if (mBoostLevel < LLGLTexture::BOOST_HIGH)
+    //{
+    //    // restrict texture resolution to download based on RenderMaxTextureResolution
+    //    static LLCachedControl<U32> max_texture_resolution(gSavedSettings, "RenderMaxTextureResolution", 2048);
+    //    // sanity clamp debug setting to avoid settings hack shenanigans
+    //    max_tex_res = (F32)llclamp((S32)max_texture_resolution, 512, MAX_IMAGE_SIZE_DEFAULT);
+    //    mMaxVirtualSize = llmin(mMaxVirtualSize, max_tex_res * max_tex_res);
+    //}
+    const F32 max_tex_res = maxTextureResolution();
     if (mBoostLevel < LLGLTexture::BOOST_HIGH)
     {
-        // restrict texture resolution to download based on RenderMaxTextureResolution
-        static LLCachedControl<U32> max_texture_resolution(gSavedSettings, "RenderMaxTextureResolution", 2048);
-        // sanity clamp debug setting to avoid settings hack shenanigans
-        max_tex_res = (F32)llclamp((S32)max_texture_resolution, 512, MAX_IMAGE_SIZE_DEFAULT);
         mMaxVirtualSize = llmin(mMaxVirtualSize, max_tex_res * max_tex_res);
     }
+    // </FS:Luna Witch>
 
     if (textures_fullres)
     {
@@ -3245,18 +3574,21 @@ void LLViewerLODTexture::processTextureStats()
             discard_level = (F32)(log(mTexelsPerImage / mMaxVirtualSize) / log_4);
         }
 
-        discard_level = floorf(discard_level);
-
-        F32 min_discard = 0.f;
-        if (mFullWidth > max_tex_res || mFullHeight > max_tex_res)
-            min_discard = 1.f;
-
-        discard_level = llclamp(discard_level, min_discard, (F32)MAX_DISCARD_LEVEL);
-
-        // Can't go higher than the max discard level
-        mDesiredDiscardLevel = llmin(getMaxDiscardLevel() + 1, (S32)discard_level);
-        // Clamp to min desired discard
-        mDesiredDiscardLevel = llmin(mMinDesiredDiscardLevel, mDesiredDiscardLevel);
+        // <FS:Luna Witch> Shared with predictGPUBytes
+        //discard_level = floorf(discard_level);
+        //
+        //F32 min_discard = 0.f;
+        //if (mFullWidth > max_tex_res || mFullHeight > max_tex_res)
+        //    min_discard = 1.f;
+        //
+        //discard_level = llclamp(discard_level, min_discard, (F32)MAX_DISCARD_LEVEL);
+        //
+        //// Can't go higher than the max discard level
+        //mDesiredDiscardLevel = llmin(getMaxDiscardLevel() + 1, (S32)discard_level);
+        //// Clamp to min desired discard
+        //mDesiredDiscardLevel = llmin(mMinDesiredDiscardLevel, mDesiredDiscardLevel);
+        mDesiredDiscardLevel = discardFromLevels(discard_level, max_tex_res);
+        // </FS:Luna Witch>
 
         //
         // At this point we've calculated the quality level that we want,
@@ -3267,8 +3599,19 @@ void LLViewerLODTexture::processTextureStats()
         S32 current_discard = getDiscardLevel();
         if (mBoostLevel < LLGLTexture::BOOST_AVATAR_BAKED)
         {
-            if (current_discard < mDesiredDiscardLevel && !mForceToSaveRawImage)
+            // <FS:Luna Witch> Shrink only when two levels finer than wanted (one when over the budget), so that
+            // small changes in size on screen don't shrink a texture and load it again, over and over
+            //if (current_discard < mDesiredDiscardLevel && !mForceToSaveRawImage)
+            const S32 shrink_slack = FSTextureBudget::isOverBudget() ? 1 : 2;
+            if (current_discard >= 0 && mDesiredDiscardLevel >= current_discard + shrink_slack && !mForceToSaveRawImage)
+            // </FS:Luna Witch>
             { // should scale down
+                // <FS:Luna Witch>
+                if (mWantedInView && hasGLTexture())
+                {
+                    FSTextureBudget::noteShrunkInView();
+                }
+                // </FS:Luna Witch>
                 scaleDown();
             }
         }
@@ -3302,6 +3645,124 @@ void LLViewerLODTexture::processTextureStats()
 }
 
 extern LLGLSLShader gCopyProgram;
+
+// <FS:Luna Witch> Texture memory budget (fstexturebudget.h)
+F32 LLViewerLODTexture::maxTextureResolution() const
+{
+    if (mBoostLevel < LLGLTexture::BOOST_HIGH)
+    {
+        // restrict texture resolution to download based on RenderMaxTextureResolution
+        static LLCachedControl<U32> max_texture_resolution(gSavedSettings, "RenderMaxTextureResolution", 2048);
+        // sanity clamp debug setting to avoid settings hack shenanigans
+        return (F32)llclamp((S32)max_texture_resolution, 512, MAX_IMAGE_SIZE_DEFAULT);
+    }
+    return (F32)MAX_IMAGE_SIZE_DEFAULT;
+}
+
+S32 LLViewerLODTexture::discardFromLevels(F32 levels, F32 max_tex_res) const
+{
+    F32 discard_level = floorf(levels);
+
+    F32 min_discard = 0.f;
+    if (mFullWidth > max_tex_res || mFullHeight > max_tex_res)
+        min_discard = 1.f;
+
+    discard_level = llclamp(discard_level, min_discard, (F32)MAX_DISCARD_LEVEL);
+
+    // Can't go higher than the max discard level
+    S32 desired = llmin(getMaxDiscardLevel() + 1, (S32)discard_level);
+    // Clamp to min desired discard
+    return llmin((S32)mMinDesiredDiscardLevel, desired);
+}
+
+U64 LLViewerLODTexture::bytesAtDiscard(S32 discard) const
+{
+    LLImageGL* image = getGLTexture();
+    if (image && image->getHasGLTexture())
+    {
+        return (U64)image->getMipBytes(llclamp(discard, 0, image->getMaxDiscardLevel()));
+    }
+    if (!mFullWidth || !mFullHeight)
+    {
+        return 0;
+    }
+    discard = llclamp(discard, 0, (S32)MAX_DISCARD_LEVEL);
+    const U64 width = llmax(mFullWidth >> discard, 1U);
+    const U64 height = llmax(mFullHeight >> discard, 1U);
+    return width * height * llmax((S32)mComponents, 1) * 4 / 3;
+}
+
+void LLViewerLODTexture::predictGPUBytes(const F32* biases, S32 count, U64* bytes) const
+{
+    static LLCachedControl<bool> textures_fullres(gSavedSettings, "TextureLoadFullRes", false);
+    if (textures_fullres || mDontDiscard || !mUseMipMaps || mWantedFixed || mBoostLevel >= LLGLTexture::BOOST_HIGH
+        || !mFullWidth || !mFullHeight)
+    {
+        LLViewerFetchedTexture::predictGPUBytes(biases, count, bytes);
+        return;
+    }
+
+    // Work in "levels": log4(texels in the image / size asked). Each discard level is one.
+    static const F32 log_4 = logf(4.f);
+    const F32 texels = (F32)mTexelsPerImage;
+    auto levels_for = [&](F32 size) { return size > 0.f ? logf(texels / size) / log_4 : F32_MAX; };
+
+    const F32 max_tex_res = maxTextureResolution();
+    // Sizes are capped (addTextureStats, processTextureStats), so levels can't go below the cap's
+    const F32 cap_levels = levels_for(llmin(LLViewerFetchedTexture::sMaxVirtualSize, max_tex_res * max_tex_res));
+    // At or below a size of 10 a texture is not wanted, and keeps what it has until it is flushed
+    const F32 unseen_levels = levels_for(10.f);
+    const F32 off_screen = levels_for(mWantedOffScreen);
+    const F32 on_screen = levels_for(mWantedOnScreen);
+    const F32 important = levels_for(mWantedOnScreenImportant);
+    const F32 kept = levels_for(mMaxVirtualSize);
+
+    F32 draw_levels = 0.f;
+    const bool known_draw = mKnownDrawWidth && mKnownDrawHeight;
+    if (known_draw)
+    {
+        const S32 draw_texels = llclamp(mKnownDrawWidth * mKnownDrawHeight, MIN_IMAGE_AREA, MAX_IMAGE_AREA);
+        draw_levels = logf(texels / (F32)draw_texels) / log_4;
+    }
+
+    LLImageGL* image = getGLTexture();
+    const F32 max_discard = (F32)(image ? image->getMaxDiscardLevel() : MAX_DISCARD_LEVEL);
+    const S32 current = (image && image->getHasGLTexture()) ? getDiscardLevel() : -1;
+    const U64 current_bytes = currentGPUBytes();
+
+    for (S32 i = 0; i < count; ++i)
+    {
+        const F32 bias = biases[i];
+        // LLViewerTextureList::updateImageDecodePriority divides sizes by 4^(bias - 1), the bias limited by
+        // the image's size: off screen always, on screen above 1.9 + importance / 2.
+        const F32 scale_levels = llclamp(max_discard - 2.f, 1.f, bias) - 1.f;
+        F32 levels = off_screen + scale_levels;
+        levels = llmin(levels, on_screen + (bias > 1.9f ? scale_levels : 0.f));
+        levels = llmin(levels, important + (bias > 2.4f ? scale_levels : 0.f));
+        // mMaxVirtualSize is reset (so that it can fall) only above these biases
+        if (bias <= 1.f || (mWantedInView && bias <= 1.5f))
+        {
+            levels = llmin(levels, kept);
+        }
+        levels = llmax(levels, cap_levels);
+
+        if (levels >= unseen_levels)
+        {
+            bytes[i] = current_bytes;
+            continue;
+        }
+
+        S32 discard = discardFromLevels(known_draw ? draw_levels : levels, max_tex_res);
+        discard = llmin(discard, (S32)mLoadedCallbackDesiredDiscardLevel);
+        // Shrunk only when two levels coarser than what is on the GPU (processTextureStats)
+        if (current >= 0 && discard > current && discard < current + 2)
+        {
+            discard = current;
+        }
+        bytes[i] = bytesAtDiscard(discard);
+    }
+}
+// </FS:Luna Witch>
 
 bool LLViewerLODTexture::scaleDown()
 {
