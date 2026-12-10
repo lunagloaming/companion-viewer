@@ -35,7 +35,9 @@
 #include "lldiskcache.h"
 #include "llapr.h" // <FS:Luna Witch/> LLAPRFile, apr_file_lock()
 
+#include <chrono> // <FS:Luna Witch/>
 #include <mutex> // <FS:Luna Witch/>
+#include <thread> // <FS:Luna Witch/>
 
 constexpr S32 LLFileSystem::READ        = 0x00000001;
 constexpr S32 LLFileSystem::WRITE       = 0x00000002;
@@ -177,6 +179,67 @@ bool LLFileSystem::eof() const
     return mPosition >= getSize();
 }
 
+// <FS:Luna Witch> Viewers sharing the cache change a file one at a time: a patch reads the file and renames in a new copy,
+// and doing that together with another patch or a whole write would lose one of them. An exclusive lock on a patch.lock
+// file in the file's folder (APR file lock, as the instance slots use) keeps viewers apart while a file is changed; the
+// mutex keeps this viewer's threads apart, which POSIX file locks don't.
+namespace
+{
+    class CacheFileLock
+    {
+    public:
+        explicit CacheFileLock(const std::filesystem::path& file_path)
+            : mGuard(mutex())
+        {
+            const std::string lock_name = fsyspath(file_path.parent_path() / "patch.lock").string();
+            mLocked = mFile.open(lock_name, LL_APR_AB) == APR_SUCCESS && mFile.getFileHandle()
+                      && apr_file_lock(mFile.getFileHandle(), APR_FLOCK_EXCLUSIVE) == APR_SUCCESS;
+            if (!mLocked)
+            {
+                LL_WARNS_ONCE("LLFileSystem") << "Could not lock " << lock_name << "; changing cache files unlocked" << LL_ENDL;
+            }
+        }
+        ~CacheFileLock()
+        {
+            if (mLocked)
+            {
+                apr_file_unlock(mFile.getFileHandle());
+            }
+            mFile.close();
+        }
+
+    private:
+        static std::mutex& mutex()
+        {
+            static std::mutex& m = *new std::mutex; // never destroyed: caches may be written during exit
+            return m;
+        }
+        std::lock_guard<std::mutex> mGuard;
+        LLAPRFile mFile;
+        bool mLocked = false;
+    };
+
+    // Renames a finished temporary file over the cached one. On Windows a reader holding the file open makes this
+    // fail for a moment: try a few times.
+    bool rename_into_place(const std::filesystem::path& from, const std::filesystem::path& to)
+    {
+        for (S32 attempt = 0; attempt < 5; ++attempt)
+        {
+            if (LLFile::rename(from, to, attempt < 4 ? EACCES : 0) == 0)
+            {
+                return true;
+            }
+#if LL_WINDOWS
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+#else
+            break; // POSIX renames over open files: a failure won't go away
+#endif
+        }
+        return false;
+    }
+}
+// </FS:Luna Witch>
+
 bool LLFileSystem::write(const U8* buffer, S32 bytes)
 {
     LL_PROFILE_ZONE_COLOR(tracy::Color::Gold); // <FS:Beq> measure cache performance
@@ -272,19 +335,7 @@ bool LLFileSystem::write(const U8* buffer, S32 bytes)
     //}
     if (mMode == APPEND || mMode == READ_WRITE)
     {
-        // One viewer at a time patches a file: two that read it together and each renamed their own copy into
-        // place would lose the other's part. An exclusive lock on one file in the cache folder, held only while
-        // patching, keeps viewers apart; the mutex keeps this viewer's threads apart (POSIX file locks don't).
-        static std::mutex& patch_mutex = *new std::mutex; // never destroyed: caches may be written during exit
-        std::lock_guard<std::mutex> patch_guard(patch_mutex);
-        LLAPRFile lock_file;
-        const std::string lock_name = fsyspath(mPath.parent_path() / "patch.lock").string();
-        const bool locked = lock_file.open(lock_name, LL_APR_AB) == APR_SUCCESS && lock_file.getFileHandle()
-                            && apr_file_lock(lock_file.getFileHandle(), APR_FLOCK_EXCLUSIVE) == APR_SUCCESS;
-        if (!locked)
-        {
-            LL_WARNS_ONCE("LLFileSystem") << "Could not lock " << lock_name << "; patching cache files unlocked" << LL_ENDL;
-        }
+        CacheFileLock lock(mPath); // one viewer at a time changes a file
 
         std::vector<U8> contents;
         if (LLFILE* ifs = LLFile::fopen(mPath, LLFILE_MODE("rb")))
@@ -315,7 +366,7 @@ bool LLFileSystem::write(const U8* buffer, S32 bytes)
         if (LLFILE* ofs = LLFile::fopen(tmp_path, LLFILE_MODE("wb")))
         {
             const bool written = fwrite(contents.data(), 1, contents.size(), ofs) == contents.size();
-            success = (fclose(ofs) == 0) && written && (LLFile::rename(tmp_path, mPath) == 0);
+            success = (fclose(ofs) == 0) && written && rename_into_place(tmp_path, mPath);
             if (success)
             {
                 mPosition = (S32)(position + (size_t)bytes);
@@ -325,11 +376,6 @@ bool LLFileSystem::write(const U8* buffer, S32 bytes)
                 LLFile::remove(tmp_path);
             }
         }
-        if (locked)
-        {
-            apr_file_unlock(lock_file.getFileHandle());
-        }
-        lock_file.close();
     }
     // </FS:Luna Witch>
     else
@@ -348,8 +394,12 @@ bool LLFileSystem::write(const U8* buffer, S32 bytes)
             mPosition = ftell(ofs);
             fclose(ofs);
             success = (bytes_written == bytes);
-            // <FS:Luna Witch>
-            success = success && (LLFile::rename(tmp_path, mPath) == 0);
+            // <FS:Luna Witch> under the same lock as patches, so a patch can't rename an older copy over this one
+            if (success)
+            {
+                CacheFileLock lock(mPath);
+                success = rename_into_place(tmp_path, mPath);
+            }
             if (!success)
             {
                 LLFile::remove(tmp_path);

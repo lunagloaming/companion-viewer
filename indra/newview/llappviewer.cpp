@@ -5686,6 +5686,10 @@ bool LLAppViewer::initCache()
     bool read_only = instance_slots.getSlot() < 0;
     LLAppViewer::getTextureCache()->setReadOnly(read_only) ;
     LLVOCache::initParamSingleton(instance_slots.getSlot() < 0);
+    // Purges that delete cache files (Clear Cache on startup, a new cache version or location) run only while no
+    // other viewer is running: with shared caches they would delete what the others are using. They wait for a
+    // start with none; the settings asking for them stay set until then.
+    const bool sole_viewer = instance_slots.getActiveInstanceCount() <= 1;
     // </FS:Luna Witch>
 
     // initialize the new disk cache using saved settings
@@ -5726,7 +5730,8 @@ bool LLAppViewer::initCache()
         }
     }
 
-    if (!read_only)
+    //if (!read_only)
+    if (!read_only && sole_viewer) // <FS:Luna Witch/> not while other viewers use the caches
     {
         // <FS:Zi> Purge inventory cache is done in LLInventoryModel::loadSkeleton()
 
@@ -5781,6 +5786,11 @@ bool LLAppViewer::initCache()
         gSavedSettings.setString("NewCacheLocation", "");
         gSavedSettings.setString("NewCacheLocationTopFolder", "");
     }
+    // <FS:Luna Witch> This viewer's cache sub-folder (LLDir::setInstanceCacheSubdir) was made under the cache location
+    // read at startup; a location changed or reset just now needs it made again. The instance slot lock stays in the
+    // old location until the next start.
+    LLFile::mkdir(gDirUtilp->getCacheDir());
+    // </FS:Luna Witch>
 
     // <FS:TJ> Background cache purge the correct path
     if (cache_purge_path.empty())
@@ -5810,6 +5820,10 @@ bool LLAppViewer::initCache()
 
     if (!read_only)
     {
+        // <FS:Luna Witch> Clearing waits for a start with no other viewer running (see sole_viewer); trimming doesn't
+        if (sole_viewer)
+        {
+        // </FS:Luna Witch>
         if (gSavedSettings.getS32("DiskCacheVersion") != LLAppViewer::getDiskCacheVersion())
         {
             LLDiskCache::getInstance()->clearCache();
@@ -5830,7 +5844,11 @@ bool LLAppViewer::initCache()
             // clear the new C++ file system based cache
             LLDiskCache::getInstance()->clearCache();
         }
-        else if (gSavedSettings.getBOOL("PurgeDiskCacheOnStartup"))
+        // <FS:Luna Witch>
+        }
+        //else if (gSavedSettings.getBOOL("PurgeDiskCacheOnStartup"))
+        if (!(sole_viewer && mPurgeCache) && gSavedSettings.getBOOL("PurgeDiskCacheOnStartup"))
+        // </FS:Luna Witch>
         {
             // purge excessive files from the new file system based cache
             LLDiskCache::getInstance()->purge();
