@@ -431,7 +431,9 @@ public:
 
     // increase the size to some common value (e.g. a power of two) to increase hit rate
     // <FS:Luna Witch> static, so a released CPU copy can be re-allocated at the pooled size
+    //void adjustSize(U32& size)
     static void adjustSize(U32& size)
+    // </FS:Luna Witch>
     {
         // size = nhpo2(size);  // (193/303)/580 MB (distributed/allocated)/reserved in VBO Pool. Overhead: 66 percent. Hit rate: 77 percent
 
@@ -520,8 +522,7 @@ public:
         llassert(type == GL_ARRAY_BUFFER || type == GL_ELEMENT_ARRAY_BUFFER);
         llassert(size >= 2);
         llassert(name != 0);
-        // <FS:Luna Witch> data is null when the CPU copy was released (LLVertexBuffer::releaseStaging)
-        //llassert(data != nullptr);
+        //llassert(data != nullptr); // <FS:Luna Witch/> data is null when the CPU copy was released (LLVertexBuffer::releaseStaging)
 
         clean();
 
