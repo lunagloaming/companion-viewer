@@ -543,17 +543,6 @@
       <key>Value</key>
       <integer>0</integer>
     </map>
-    <key>GlobalOnlineStatusToggle</key>
-    <map>
-      <key>Comment</key>
-      <string>Show notification with this name</string>
-      <key>Persist</key>
-      <integer>1</integer>
-      <key>Type</key>
-      <string>Boolean</string>
-      <key>Value</key>
-      <integer>0</integer>
-    </map>
     <key>HUDComplexityWarning</key>
     <map>
       <key>Comment</key>
@@ -577,17 +566,6 @@
       <integer>0</integer>
     </map>
     <key>InventoryValidationFailed</key>
-    <map>
-      <key>Comment</key>
-      <string>Show notification with this name</string>
-      <key>Persist</key>
-      <integer>1</integer>
-      <key>Type</key>
-      <string>Boolean</string>
-      <key>Value</key>
-      <integer>0</integer>
-    </map>
-    <key>LSLColorCopiedToClipboard</key>
     <map>
       <key>Comment</key>
       <string>Show notification with this name</string>

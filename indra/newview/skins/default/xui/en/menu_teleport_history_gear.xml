@@ -49,6 +49,10 @@
       <on_check
         function="TeleportHistory.TimeZone.Check"
         parameter="slt" />
+      <!-- Companion Viewer: hidden while Use UTC shows SLT times as UTC -->
+      <on_visible
+        function="TeleportHistory.TimeZone.Visible"
+        parameter="slt" />
     </menu_item_check>
     <menu_item_check
         name="teleport_history_tz_local"

@@ -1634,17 +1634,17 @@ bool LLStringUtil::formatDatetime(std::string& replacement, std::string token,
 
     // special case to handle timezone
     if (code == "%Z") {
-        // <FS:Luna Witch> Use UTC
+        // <FS:Luna Witch> Use UTC: UTC times are labelled "UTC" (not "GMT"), and so are SLT times
+        // while they show as UTC
         //if (param == "utc")
-        if (slt_as_utc)
+        //{
+        //    replacement = "GMT";
+        //}
+        if (slt_as_utc || param == "utc")
         {
             replacement = "UTC";
         }
-        else if (param == "utc")
         // </FS:Luna Witch>
-        {
-            replacement = "GMT";
-        }
         else if (param == "local")
         {
             replacement = "";       // user knows their own timezone
