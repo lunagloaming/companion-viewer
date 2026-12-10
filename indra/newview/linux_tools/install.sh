@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Companion Viewer Installation Script
+# Companion Viewer Installation Script (Firestorm: "Firestorm Viewer Installation Script") <FS:Luna Witch/> Companion branding
 
 # ANSI color codes for styling
 VT102_STYLE_NORMAL='\E[0m'
@@ -89,7 +89,7 @@ prune_old_backups() {
     done
 }
 
-# Function to install Companion Viewer to the specified directory
+# Function to install Companion Viewer to the specified directory <FS:Luna Witch/> Companion branding
 install_to_prefix() {
     local install_prefix="$1"
 

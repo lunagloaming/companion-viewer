@@ -105,7 +105,8 @@ SetOverwrite on							# Overwrite files by default
 #AutoCloseWindow true					# After all files install, close window
 
 # Registry key paths, ours and Microsoft's
-!define LINDEN_KEY      "SOFTWARE\Companion Viewer"
+#!define LINDEN_KEY      "SOFTWARE\The Phoenix Firestorm Project"
+!define LINDEN_KEY      "SOFTWARE\Companion Viewer" # <FS:Luna Witch/> Companion branding: our registry key
 !define INSTNAME_KEY    "${LINDEN_KEY}\${INSTNAME}"
 !define MSCURRVER_KEY   "SOFTWARE\Microsoft\Windows\CurrentVersion"
 !define MSNTCURRVER_KEY "SOFTWARE\Microsoft\Windows NT\CurrentVersion"
@@ -310,7 +311,12 @@ Function CheckCPUFlagsAVX2
     System::Call 'kernel32::IsProcessorFeaturePresent(i 40) i .r1'  ; 40 is PF_AVX2_INSTRUCTIONS_AVAILABLE
     IntCmp $1 1 OK_AVX2
     ; AVX2 not supported
+    # <FS:Luna Witch> Companion branding: no link to Firestorm's download page for older CPUs
+    #; Replace %DLURL% in the language string with the URL
+    #${WordReplace} "$(MissingAVX2)" "%DLURL%" "${DL_URL}-legacy-cpus" "+*" $3
+    #MessageBox MB_OK "$3"
     MessageBox MB_OK "$(MissingAVX2)"
+    # </FS:Luna Witch>
     
     MessageBox MB_YESNO $(AVX2OverrideConfirmation) IDNO NoInstall
     MessageBox MB_OKCANCEL $(AVX2OverrideNote) IDCANCEL NoInstall
@@ -322,6 +328,7 @@ Function CheckCPUFlagsAVX2
     Return
 
   NoInstall:
+    #${OpenURL} "${DL_URL}-legacy-cpus" # <FS:Luna Witch/> Companion branding: no link to Firestorm's download page
     Quit
 
   OK_AVX2:
@@ -330,6 +337,29 @@ Function CheckCPUFlagsAVX2
     Pop $1
     Return
 FunctionEnd
+
+# <FS:Luna Witch> Companion branding: no prompt to download the AVX2 build from Firestorm's site
+#Function CheckCPUFlagsAVX2_Prompt
+#    Push $1
+#    Push $3
+#    System::Call 'kernel32::IsProcessorFeaturePresent(i 40) i .r1'  ; 40 is PF_AVX2_INSTRUCTIONS_AVAILABLE
+#    IntCmp $1 1 OK_AVX2 
+#    Pop $1
+#    Return
+#  OK_AVX2:
+#    ; Replace %DLURL% in the language string with the URL
+#    ${WordReplace} "$(AVX2Available)" "%DLURL%" "${DL_URL}" "+*" $3
+#
+#    MessageBox MB_YESNO $3 IDYES DownloadAVX2 IDNO ContinueInstall
+#    DownloadAVX2:
+#      ${OpenURL} '${DL_URL}'
+#      Quit
+#    ContinueInstall:
+#      Pop $3
+#      Pop $1
+#      Return
+#FunctionEnd
+# </FS:Luna Witch>
 
 # <FS:Ansariel> Optional start menu entry
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -392,10 +422,14 @@ after_instdir:
 Call CheckCPUFlags							# Make sure we have SSE2 support
 
 # Two checks here, if we are an AVX2 build we want to abort if no AVX2 support on this CPU.
-# Companion Viewer: no prompt to download an AVX2 build
+# If we are not an AVX2 build but the CPU can support it then we want to prompt them to download the AVX2 version
 # but also allow them to override.
 ${If} ${ISAVX2} == 1
   Call CheckCPUFlagsAVX2
+# <FS:Luna Witch> Companion branding: no prompt to download the AVX2 build from Firestorm's site
+#${Else}
+#  Call CheckCPUFlagsAVX2_Prompt
+# </FS:Luna Witch>
 ${EndIf}
 
 Call CheckWindowsVersion					# Don't install On unsupported systems
@@ -598,10 +632,17 @@ CreateShortCut	"$SMPROGRAMS\$INSTSHORTCUT\$INSTSHORTCUT.lnk" \
 				#"$INSTDIR\$VIEWER_EXE" "$SHORTCUT_LANG_PARAM" "$INSTDIR\$VIEWER_EXE"
 
 
-# No web links to Second Life in the Start menu; remove the ones older installs made.
-Delete "$SMPROGRAMS\$INSTSHORTCUT\SL Create Account.url"
-Delete "$SMPROGRAMS\$INSTSHORTCUT\SL Your Account.url"
-Delete "$SMPROGRAMS\$INSTSHORTCUT\LSL Scripting Language Help.url"
+# <FS:Luna Witch> Companion branding: no Start menu link to Firestorm's join page
+#WriteINIStr		"$SMPROGRAMS\$INSTSHORTCUT\SL Create Account.url" \
+#				"InternetShortcut" "URL" \
+#				"https://www.firestormviewer.org/join-secondlife/"
+# </FS:Luna Witch>
+WriteINIStr		"$SMPROGRAMS\$INSTSHORTCUT\SL Your Account.url" \
+				"InternetShortcut" "URL" \
+				"https://www.secondlife.com/account/"
+WriteINIStr		"$SMPROGRAMS\$INSTSHORTCUT\LSL Scripting Language Help.url" \
+				"InternetShortcut" "URL" \
+                "http://wiki.secondlife.com/wiki/LSL_Portal"
 CreateShortCut	"$SMPROGRAMS\$INSTSHORTCUT\Uninstall $INSTSHORTCUT.lnk" \
 				'"$INSTDIR\uninst.exe"' ''
 
@@ -637,8 +678,15 @@ WriteRegStr SHELL_CONTEXT "${INSTNAME_KEY}" "" "$INSTDIR"
 WriteRegStr SHELL_CONTEXT "${INSTNAME_KEY}" "Version" "${VERSION_LONG}"
 WriteRegStr SHELL_CONTEXT "${INSTNAME_KEY}" "Shortcut" "$INSTSHORTCUT"
 WriteRegStr SHELL_CONTEXT "${INSTNAME_KEY}" "Exe" "$VIEWER_EXE"
+# <FS:Luna Witch> Companion branding: we are the publisher, no links to Firestorm's site, and the programs list shows the name people see
+#WriteRegStr SHELL_CONTEXT "${MSUNINSTALL_KEY}" "Publisher" "The Phoenix Firestorm Project, Inc."
+#WriteRegStr SHELL_CONTEXT "${MSUNINSTALL_KEY}" "URLInfoAbout" "https://www.firestormviewer.org"
+#WriteRegStr SHELL_CONTEXT "${MSUNINSTALL_KEY}" "URLUpdateInfo" "https://www.firestormviewer.org/downloads"
+#WriteRegStr SHELL_CONTEXT "${MSUNINSTALL_KEY}" "HelpLink" "https://www.firestormviewer.org/support"
+#WriteRegStr SHELL_CONTEXT "${MSUNINSTALL_KEY}" "DisplayName" "$INSTNAME"
 WriteRegStr SHELL_CONTEXT "${MSUNINSTALL_KEY}" "Publisher" "Companion Viewer"
 WriteRegStr SHELL_CONTEXT "${MSUNINSTALL_KEY}" "DisplayName" "$INSTSHORTCUT"
+# </FS:Luna Witch>
 WriteRegStr SHELL_CONTEXT "${MSUNINSTALL_KEY}" "UninstallString" '"$INSTDIR\uninst.exe"'
 WriteRegStr SHELL_CONTEXT "${MSUNINSTALL_KEY}" "DisplayVersion" "${VERSION_LONG}"
 # <FS:Ansariel> Separate install sizes for 32 and 64 bit
@@ -650,8 +698,14 @@ ${Else}
 ${EndIf}
 
 # <FS:Ansariel> FIRE-30446: Set FriendlyAppName for protocols
-# Companion Viewer: one build serves Second Life and OpenSim, so no "for OpenSimulator"
+# <FS:Luna Witch> Companion branding: our name; one build serves Second Life and OpenSim, so no "for OpenSimulator"
+#${If} ${ISOPENSIM} == "1"
+#  StrCpy $FRIENDLY_APP_NAME "${INSTNAME} $(ForOpenSimSuffix)"
+#${Else}
+#  StrCpy $FRIENDLY_APP_NAME "${INSTNAME}"
+#${EndIf}
 StrCpy $FRIENDLY_APP_NAME "${SHORTCUT}"
+# </FS:Luna Witch>
 # </FS:Ansariel>
 
 
@@ -978,6 +1032,7 @@ Push $2
 # Required since ProfileImagePath is of type REG_EXPAND_SZ
     ExpandEnvStrings $2 $2
 
+# <FS:Luna Witch> Companion branding: our data and cache folder names, where Firestorm's say Firestorm
 # Delete files in \Users\<User>\AppData\Roaming\CompanionViewer
 # Remove all settings files but leave any other .txt files to preserve the chat logs
     RMDir /r "$2\AppData\Roaming\CompanionViewer\logs"
@@ -1018,6 +1073,7 @@ Push $0
   StrCmp $0 "" +2
   RMDir /r "$0\CompanionViewer"
 Pop $0
+# </FS:Luna Witch>
 
 Keep:
 
