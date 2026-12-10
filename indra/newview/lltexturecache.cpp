@@ -379,6 +379,19 @@ bool LLTextureCacheRemoteWorker::doRead()
         done = true;
     }
 
+    // <FS:Luna Witch> Shared texture cache: the whole texture is in one file
+    if (!done && (mState == CACHE) && mCache->mUseSharedStore)
+    {
+        bool corrupt = false;
+        if (!mCache->mSharedStore.read(mID, mOffset, mDataSize, mReadData, mDataSize, mImageSize, corrupt))
+        {
+            mReadData = NULL;
+            mDataSize = corrupt ? -1 : 0; // -1 removes the file (endWork)
+        }
+        done = true;
+    }
+    // </FS:Luna Witch>
+
     // Second state / stage : identify the cache or not...
     if (!done && (mState == CACHE))
     {
@@ -557,6 +570,17 @@ bool LLTextureCacheRemoteWorker::doWrite()
     }
 
     // No LOCAL state for write(): because it doesn't make much sense to cache a local file...
+
+    // <FS:Luna Witch> Shared texture cache: the whole texture and its preview in one file
+    if (!done && (mState == CACHE) && mCache->mUseSharedStore)
+    {
+        if (!mCache->mSharedStore.write(mID, mWriteData, mDataSize, mImageSize, mRawImage, mRawDiscardLevel))
+        {
+            mDataSize = -1; // failed
+        }
+        done = true;
+    }
+    // </FS:Luna Witch>
 
     // Second state / stage : set an entry in the headers entry (texture.entries) file
     if (!done && (mState == CACHE))
@@ -793,6 +817,9 @@ LLTextureCache::LLTextureCache(bool threaded)
       mFastCacheMutex(),
       mHeaderAPRFile(NULL),
       mReadOnly(true), //do not allow to change the texture cache until setReadOnly() is called.
+      mReadOnlyRefreshSecs(0), // <FS:Luna Witch/>
+      mHeaderEntriesMTime(0), // <FS:Luna Witch/>
+      mHeaderEntriesFileSize(0), // <FS:Luna Witch/>
       mTexturesSizeTotal(0),
       mDoPurge(false),
       mFastCachep(NULL),
@@ -805,7 +832,14 @@ LLTextureCache::LLTextureCache(bool threaded)
 LLTextureCache::~LLTextureCache()
 {
     clearDeleteList() ;
-    writeUpdatedEntries() ;
+    // <FS:Luna Witch> nothing to write back with the shared texture cache
+    //writeUpdatedEntries() ;
+    if (!mUseSharedStore)
+    {
+        writeUpdatedEntries();
+    }
+    mSharedStore.shutdown();
+    // </FS:Luna Witch>
     delete mFastCachep;
     delete mFastCachePoolp;
     delete mHeaderAPRFilePoolp;
@@ -840,7 +874,8 @@ size_t LLTextureCache::update(F32 max_time_ms)
         responder->completed(success);
     }
 
-    if(!res && timer.getElapsedTimeF32() > MAX_TIME_INTERVAL)
+    //if(!res && timer.getElapsedTimeF32() > MAX_TIME_INTERVAL)
+    if(!res && !mUseSharedStore && timer.getElapsedTimeF32() > MAX_TIME_INTERVAL) // <FS:Luna Witch/> nothing to write back with the shared texture cache
     {
         timer.reset() ;
         writeUpdatedEntries() ;
@@ -871,6 +906,12 @@ std::string LLTextureCache::getTextureFileName(const LLUUID& id)
 //debug
 bool LLTextureCache::isInCache(const LLUUID& id)
 {
+    // <FS:Luna Witch> shared texture cache
+    if (mUseSharedStore)
+    {
+        return mSharedStore.contains(id);
+    }
+    // </FS:Luna Witch>
     LLMutexLock lock(&mHeaderIDMapMutex);
     id_map_t::const_iterator iter = mHeaderIDMap.find(id);
 
@@ -950,6 +991,19 @@ void LLTextureCache::setDirNames(ELLPath location)
 
 void LLTextureCache::purgeCache(ELLPath location, bool remove_dir)
 {
+    // <FS:Luna Witch> Clear Cache clears the shared texture cache too: at once if it is set up, else in initCache()
+    if (gSavedSettings.getBOOL("FSSharedCache"))
+    {
+        if (mSharedStore.isInitialized())
+        {
+            mSharedStore.removeAll();
+        }
+        else
+        {
+            mPurgeSharedStoreOnInit = true;
+        }
+    }
+    // </FS:Luna Witch>
     LLMutexLock lock(&mHeaderMutex);
 
     if (!mReadOnly)
@@ -990,6 +1044,26 @@ S64 LLTextureCache::initCache(ELLPath location, S64 max_size, bool texture_cache
     LL_PROFILE_ZONE_SCOPED;
 
     llassert_always(getPending() == 0) ; //should not start accessing the texture cache before initialized.
+
+    // <FS:Luna Witch> Shared texture cache: one file per texture in the base cache folder, which every running viewer
+    // uses (several writers are safe, so it is never read-only). Linden Lab's cache in this viewer's own folder is
+    // not used any more and is deleted in the background; turning FSSharedCache off builds it again.
+    if (gSavedSettings.getBOOL("FSSharedCache"))
+    {
+        mUseSharedStore = true;
+        mReadOnly = false;
+        sCacheMaxTexturesSize = max_size;
+        setDirNames(location);
+        mSharedStore.init(gDirUtilp->add(gDirUtilp->getCacheBaseDir(), "texturecache_shared"), max_size, false);
+        if (mPurgeSharedStoreOnInit)
+        {
+            mPurgeSharedStoreOnInit = false;
+            mSharedStore.removeAll();
+        }
+        mSharedStore.removeOldCacheDir(mTexturesDirName);
+        return 0;
+    }
+    // </FS:Luna Witch>
 
     S64 entries_size = (max_size * 36) / 100; //0.36 * max_size
     S64 max_entries = entries_size / (TEXTURE_CACHE_ENTRY_SIZE + TEXTURE_FAST_CACHE_ENTRY_SIZE);
@@ -1036,6 +1110,20 @@ S64 LLTextureCache::initCache(ELLPath location, S64 max_size, bool texture_cache
     }
     readHeaderCache();
     purgeTextures(true); // calc mTexturesSize and make some room in the texture cache if we need it
+
+    // <FS:Luna Witch> Read here on the main thread; lookups that use it run on worker threads
+    if (mReadOnly)
+    {
+        mReadOnlyRefreshSecs = gSavedSettings.getU32("FSReadOnlyCacheRefreshSecs");
+        llstat entries_stat;
+        if (LLFile::stat(mHeaderEntriesFileName, &entries_stat) == 0)
+        {
+            mHeaderEntriesMTime = entries_stat.st_mtime;
+            mHeaderEntriesFileSize = entries_stat.st_size;
+        }
+        mReadOnlyRefreshTimer.reset();
+    }
+    // </FS:Luna Witch>
 
     llassert_always(getPending() == 0) ; //should not start accessing the texture cache before initialized.
     openFastCache(true);
@@ -1192,6 +1280,25 @@ S32 LLTextureCache::openAndReadEntry(const LLUUID& id, Entry& entry, bool create
         {
             readEntryFromHeaderImmediately(idx, entry) ;
         }
+        // <FS:Luna Witch> A read-only instance's index is a snapshot; the instance that owns the cache
+        // may have since evicted this texture and reused its slot for another one (or freed it).
+        // Treat that as a miss rather than serving the other texture's data under this id.
+        if (idx >= 0 && entry.mID != id)
+        {
+            LL_DEBUGS("TextureCache") << "Stale header index for " << id << ": slot " << idx << " now holds " << entry.mID << LL_ENDL;
+            {
+                LLMutexLock lock(&mHeaderIDMapMutex);
+                mHeaderIDMap.erase(id);
+            }
+            size_map_t::iterator size_iter = mTexturesSizeMap.find(id);
+            if (size_iter != mTexturesSizeMap.end())
+            {
+                mTexturesSizeTotal -= size_iter->second;
+                mTexturesSizeMap.erase(size_iter);
+            }
+            return -1;
+        }
+        // </FS:Luna Witch>
         if(entry.mImageSize <= entry.mBodySize)//it happens on 64-bit systems, do not know why
         {
             LL_WARNS() << "corrupted entry: " << id << " entry image size: " << entry.mImageSize << " entry body size: " << entry.mBodySize << LL_ENDL ;
@@ -1924,12 +2031,45 @@ S32 LLTextureCache::getHeaderCacheEntry(const LLUUID& id, Entry& entry)
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
     LLMutexLock lock(&mHeaderMutex);
     S32 idx = openAndReadEntry(id, entry, false);
+    // <FS:Luna Witch> A read-only instance can still find textures the owning instance cached after we started
+    if (idx < 0 && mReadOnly && refreshReadOnlyHeaders())
+    {
+        idx = openAndReadEntry(id, entry, false);
+    }
+    // </FS:Luna Witch>
     if (idx >= 0)
     {
         updateEntryTimeStamp(idx, entry); // updates time
     }
     return idx;
 }
+
+// <FS:Luna Witch> Re-read the header index if the owning instance changed it, at most every
+// FSReadOnlyCacheRefreshSecs. Returns true if the index was re-read. mHeaderMutex is locked before calling this.
+bool LLTextureCache::refreshReadOnlyHeaders()
+{
+    if (!mReadOnly || mReadOnlyRefreshSecs == 0 || mReadOnlyRefreshTimer.getElapsedTimeF32() < (F32)mReadOnlyRefreshSecs)
+    {
+        return false;
+    }
+    mReadOnlyRefreshTimer.reset();
+
+    llstat entries_stat;
+    if (LLFile::stat(mHeaderEntriesFileName, &entries_stat) != 0
+        || (entries_stat.st_mtime == mHeaderEntriesMTime && (S64)entries_stat.st_size == mHeaderEntriesFileSize))
+    {
+        return false;
+    }
+    mHeaderEntriesMTime = entries_stat.st_mtime;
+    mHeaderEntriesFileSize = entries_stat.st_size;
+
+    LLTimer timer;
+    readHeaderCache();
+    LL_DEBUGS("TextureCache") << "Refreshed read-only texture header index: " << mHeaderEntriesInfo.mEntries << " entries in "
+                              << timer.getElapsedTimeF32() * 1000.f << " ms" << LL_ENDL;
+    return true;
+}
+// </FS:Luna Witch>
 
 // Writes imagesize to the header, updates timestamp
 S32 LLTextureCache::setHeaderCacheEntry(const LLUUID& id, Entry& entry, S32 imagesize, S32 datasize)
@@ -2038,7 +2178,8 @@ LLTextureCache::handle_t LLTextureCache::writeToCache(const LLUUID& id,
         delete responder;
         return LLWorkerThread::nullHandle();
     }
-    if (mDoPurge)
+    //if (mDoPurge)
+    if (mDoPurge && !mUseSharedStore) // <FS:Luna Witch/> the shared texture cache trims itself
     {
         // NOTE: Needs to be done on the control thread
         //  (i.e. here)
@@ -2067,6 +2208,21 @@ LLTextureCache::handle_t LLTextureCache::writeToCache(const LLUUID& id,
 //called in the main thread
 LLPointer<LLImageRaw> LLTextureCache::readFromFastCache(const LLUUID& id, S32& discardlevel)
 {
+    // <FS:Luna Witch> Shared texture cache: the preview is in the texture's own file. Scaled up past
+    // MAX_DISCARD_LEVEL as below (FS:minerjr).
+    if (mUseSharedStore)
+    {
+        LLPointer<LLImageRaw> preview = mSharedStore.readPreview(id, discardlevel);
+        if (preview.notNull() && discardlevel > MAX_DISCARD_LEVEL)
+        {
+            const S32 w = preview->getWidth() << (discardlevel - MAX_DISCARD_LEVEL);
+            const S32 h = preview->getHeight() << (discardlevel - MAX_DISCARD_LEVEL);
+            discardlevel = MAX_DISCARD_LEVEL;
+            preview->scale(w, h, true);
+        }
+        return preview;
+    }
+    // </FS:Luna Witch>
     U32 offset;
     {
         LLMutexLock lock(&mHeaderIDMapMutex);
@@ -2078,6 +2234,25 @@ LLPointer<LLImageRaw> LLTextureCache::readFromFastCache(const LLUUID& id, S32& d
 
         offset = iter->second;
     }
+
+    // <FS:Luna Witch> Fast cache records carry no id, so a read-only instance checks the slot still belongs to
+    // this texture (see openAndReadEntry). Called on the main thread: skip rather than wait on a header refresh.
+    if (mReadOnly)
+    {
+        if (!mHeaderMutex.trylock())
+        {
+            return NULL;
+        }
+        S32 idx = (S32)offset;
+        Entry entry;
+        readEntryFromHeaderImmediately(idx, entry);
+        mHeaderMutex.unlock();
+        if (idx < 0 || entry.mID != id)
+        {
+            return NULL;
+        }
+    }
+    // </FS:Luna Witch>
     offset *= TEXTURE_FAST_CACHE_ENTRY_SIZE;
 
     U8* data;
@@ -2359,7 +2534,10 @@ void LLTextureCache::removeEntry(S32 idx, Entry& entry, std::string& filename)
         mFreeList.insert(idx);
     }
 
-    if (file_maybe_exists)
+    // <FS:Luna Witch> Never delete files from a cache this instance doesn't own; the owning instance may still use them
+    //if (file_maybe_exists)
+    if (file_maybe_exists && !mReadOnly)
+    // </FS:Luna Witch>
     {
         LLFile::remove(filename);
     }
@@ -2368,6 +2546,12 @@ void LLTextureCache::removeEntry(S32 idx, Entry& entry, std::string& filename)
 bool LLTextureCache::removeFromCache(const LLUUID& id)
 {
     //LL_WARNS() << "Removing texture from cache: " << id << LL_ENDL;
+    // <FS:Luna Witch> shared texture cache
+    if (mUseSharedStore)
+    {
+        return mSharedStore.remove(id);
+    }
+    // </FS:Luna Witch>
     bool ret = false ;
     if (!mReadOnly)
     {

@@ -152,6 +152,7 @@ set(viewer_SOURCE_FILES
     fsfloatervramusage.cpp
     fsfloaterwearablefavorites.cpp
     fsfloaterwhitelisthelper.cpp
+    fsinstanceslots.cpp
     fsjointpose.cpp
     fskeywords.cpp
     fslslbridge.cpp
@@ -190,6 +191,7 @@ set(viewer_SOURCE_FILES
     fsscrolllistctrl.cpp
     fsslurlcommand.cpp
     fstexturebudget.cpp
+    fstexturecachestore.cpp
     fsvirtualtrackpad.cpp
     fsworldmapmessage.cpp
     lggbeamcolormapfloater.cpp
@@ -1030,6 +1032,7 @@ set(viewer_HEADER_FILES
     fsfloatervramusage.h
     fsfloaterwearablefavorites.h
     fsfloaterwhitelisthelper.h
+    fsinstanceslots.h
     fsjointpose.h
     fsgridhandler.h
     fskeywords.h
@@ -1071,6 +1074,7 @@ set(viewer_HEADER_FILES
     fsslurl.h
     fsslurlcommand.h
     fstexturebudget.h
+    fstexturecachestore.h
     fsvirtualtrackpad.h
     fsworldmapmessage.h
     lggbeamcolormapfloater.h

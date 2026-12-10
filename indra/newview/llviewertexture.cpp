@@ -63,6 +63,7 @@
 #include "lltexturecache.h"
 #include "llviewerwindow.h"
 #include "llwindow.h"
+#include "fsinstanceslots.h" // <FS:Luna Witch/>
 #include "fstexturebudget.h" // <FS:Luna Witch/>
 #include "llrendertarget.h" // <FS:Luna Witch/>
 ///////////////////////////////////////////////////////////////////////////////
@@ -543,7 +544,11 @@ void LLViewerTexture::updateClass()
     // While we're at it, assume we have 1024 to play with at minimum when the divisor is in use.  Works more elegantly with the logic below this.
     // -Geenz 2025-03-21
     // F32 budget = max_vram_budget == 0 ? llmax(1024, (F32)gGLManager.mVRAM / tex_vram_divisor) : (F32)max_vram_budget;
-    F32 budget = !max_vram_budget_enabled ? llmax(1024, (F32)gGLManager.mVRAM / (tex_vram_divisor() > 0.f ? tex_vram_divisor() : 1.f)) : (F32)max_vram_budget;
+    // <FS:Luna Witch> An autodetected budget assumes the whole GPU; share it with other running viewer instances
+    //F32 budget = !max_vram_budget_enabled ? llmax(1024, (F32)gGLManager.mVRAM / (tex_vram_divisor() > 0.f ? tex_vram_divisor() : 1.f)) : (F32)max_vram_budget;
+    const F32 instance_count = (F32)FSInstanceSlots::instance().getActiveInstanceCount();
+    F32 budget = !max_vram_budget_enabled ? llmax(1024, (F32)gGLManager.mVRAM / (tex_vram_divisor() > 0.f ? tex_vram_divisor() : 1.f) / instance_count) : (F32)max_vram_budget;
+    // </FS:Luna Witch>
 
     // Try to leave at least half a GB for everyone else and for bias,
     // but keep at least 768MB for ourselves
@@ -638,7 +643,9 @@ void LLViewerTexture::updateClass()
     // A budget set by hand, or the whole card shared by the divisor
     const F32 ceiling = !max_vram_budget_enabled ? llmax(1024.f, (F32)gGLManager.mVRAM / (tex_vram_divisor() > 0.f ? tex_vram_divisor() : 1.f))
                                                  : (F32)max_vram_budget;
-    F32 target = target_for(ceiling);
+    // An automatic budget is shared with the other running viewer instances (FSInstanceSlots)
+    const F32 instance_count = !max_vram_budget_enabled ? (F32)llmax(FSInstanceSlots::instance().getActiveInstanceCount(), 1) : 1.f;
+    F32 target = target_for(ceiling / instance_count);
     S32 card_free_mb = -1;
     S32 evictions = -1;
     if (!max_vram_budget_enabled && budget_from_card)
@@ -648,9 +655,10 @@ void LLViewerTexture::updateClass()
         if (card_free_mb >= 0)
         {
             // What this viewer uses plus what is free, less a reserve for the desktop, other programs and what
-            // isn't counted. Never less than half the card: other programs count as one more viewer.
+            // isn't counted. Never less than an even share of the card, with other programs counted as one
+            // more viewer, so a viewer that has taken more gives memory back as another one grows.
             const F32 live = used + (F32)card_free_mb - (F32)vram_reserve();
-            target = llclamp(live, target_for(ceiling / 2.f), target);
+            target = llclamp(live, target_for(ceiling / (instance_count + 1.f)), target_for(ceiling));
         }
     }
     // Without the card's free memory (macOS, most Intel GPUs, a budget set by hand) nothing measures what
