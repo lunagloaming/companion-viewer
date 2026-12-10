@@ -10,6 +10,8 @@
 		<string>FSLimitFramerate</string>
 		<string>FSLimitTextureVRAMUsage</string>
 		<string>FSRenderVignette</string>
+		<!-- Companion Viewer: BC7 texture compression, the Preferences checkbox where BC7 is available -->
+		<string>FSTextureCompressBC7</string>
 		<string>FullScreen</string>
 		<string>RenderAnisotropic</string>
         <string>RenderAnisotropicLevel</string>
