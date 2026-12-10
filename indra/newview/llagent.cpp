@@ -1052,11 +1052,12 @@ void LLAgent::setFlying(bool fly, bool fail_sound)
             // parcel doesn't let you start fly
             // gods can always fly
             // and it's OK if you're already flying
-            // Companion Viewer: the bad-keystroke sound is never played, here included.
+            // <FS:Luna Witch> The bad-keystroke sound is never played, here included
             //if (fail_sound)
             //{
             //    make_ui_sound("UISndBadKeystroke");
             //}
+            // </FS:Luna Witch>
             return;
         }
         if( !was_flying )

@@ -140,8 +140,9 @@ void FSPanelPreferenceUISounds::buildList()
     {
         mEntries = {
             makeEntry("UISndAlert"),
-            // Companion Viewer: the bad-keystroke sound is never played, so its row is hidden.
+            // <FS:Luna Witch> The bad-keystroke sound is never played, so its row is hidden
             //makeEntry("UISndBadKeystroke"),
+            // </FS:Luna Witch>
             makeEntry("UISndClick"),
             makeEntry("UISndClickRelease"),
             makeEntry("UISndHealthReductionF"),

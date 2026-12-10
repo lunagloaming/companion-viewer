@@ -402,8 +402,7 @@ void init_audio()
     if (!mute_audio && false == gSavedSettings.getBOOL("NoPreload"))
     {
         gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndAlert")));
-        // Companion Viewer: never played, so not preloaded.
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndBadKeystroke")));
+        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndBadKeystroke"))); // <FS:Luna Witch/> Never played, so not preloaded
         //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndChatFromObject")));
         gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndClick")));
         gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndClickRelease")));
