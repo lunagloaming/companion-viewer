@@ -49,8 +49,10 @@
     <binding key="C" mask="SHIFT" command="toggle_down"/>
 
 <!-- <FS:Chanayane> Camera roll key bindings -->
+    <!-- Companion Viewer: no camera roll keys. Firestorm's:
     <binding key="R" mask="NONE" command="roll_left"/>
     <binding key="T" mask="NONE" command="roll_right"/>
+    -->
 <!-- </FS:Chanayane> -->
     <binding key="F" mask="NONE" command="toggle_fly"/>
 
@@ -119,10 +121,14 @@
 
     <binding key="" mask="NONE" mouse="LMB" command="script_trigger_lbutton"/>
 
+    <!-- Companion Viewer: double-click on land teleports there by default -->
+    <binding key="" mask="NONE" mouse="Double LMB" command="teleport_to"/>
+    <!-- Companion Viewer: no camera roll keys. Linden Lab's:
     <binding key="Q" mask="SHIFT" command="roll_left"/>
     <binding key="E" mask="SHIFT" command="roll_right"/>
     <binding key="Q" mask="CTL_SHIFT" command="roll_reset"/>
     <binding key="E" mask="CTL_SHIFT" command="roll_reset"/>
+    -->
   </third_person>
   <sitting>
     <binding key="A" mask="ALT" command="spin_around_cw"/>
@@ -158,8 +164,10 @@
     <binding key="C" mask="NONE" command="spin_under_sitting"/>
 
 <!-- <FS:Chanayane> Camera roll key bindings -->
+    <!-- Companion Viewer: no camera roll keys. Firestorm's:
     <binding key="R" mask="NONE" command="roll_left" />
     <binding key="T" mask="NONE" command="roll_right" />
+    -->
 <!-- </FS:Chanayane> -->
 
     <binding key="LEFT" mask="NONE" command="spin_around_cw_sitting"/>
@@ -202,10 +210,12 @@
 
     <binding key="" mask="NONE" mouse="LMB" command="script_trigger_lbutton"/>
 
+    <!-- Companion Viewer: no camera roll keys. Linden Lab's:
     <binding key="Q" mask="SHIFT" command="roll_left"/>
     <binding key="E" mask="SHIFT" command="roll_right"/>
     <binding key="Q" mask="CTL_SHIFT" command="roll_reset"/>
     <binding key="E" mask="CTL_SHIFT" command="roll_reset"/>
+    -->
   </sitting>
   <edit_avatar>
     <!--Avatar editing camera controls-->

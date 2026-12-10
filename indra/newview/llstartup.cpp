@@ -102,6 +102,7 @@
 
 #if LL_WINDOWS
 #   include <process.h>     // _spawnl()
+#   include <shlobj.h>      // SHGetKnownFolderPath() // <FS:Luna Witch/> conversation logs in Documents
 #else
 #   include <sys/stat.h>        // mkdir()
 #endif
@@ -1668,7 +1669,8 @@ bool idle_startup()
         // provided in pre 2.0 viewer. See EXT-6661
         if (gSavedPerAccountSettings.getString("InstantMessageLogPath").empty())
         {
-            gDirUtilp->setChatLogsDir(gDirUtilp->getOSUserAppDir());
+            //gDirUtilp->setChatLogsDir(gDirUtilp->getOSUserAppDir());
+            gDirUtilp->setChatLogsDir(LLStartUp::getDefaultChatLogsDir()); // <FS:Luna Witch/> conversation logs in Documents
             gSavedPerAccountSettings.setString("InstantMessageLogPath", gDirUtilp->getChatLogsDir());
         }
         else
@@ -1696,6 +1698,16 @@ bool idle_startup()
 // </FS:CR>
         LLFile::mkdir(gDirUtilp->getChatLogsDir());
         LLFile::mkdir(gDirUtilp->getPerAccountChatLogsDir());
+
+        // <FS:Luna Witch> Snapshots saved to disk start out in the avatar's own folder beside its
+        // conversation logs, when those are outside the settings folder (in Documents); without
+        // one, the first save asks, as before
+        if (gSavedPerAccountSettings.getString("SnapshotBaseDir").empty() &&
+            gDirUtilp->getChatLogsDir() != gDirUtilp->getOSUserAppDir())
+        {
+            gSavedPerAccountSettings.setString("SnapshotBaseDir", gDirUtilp->getPerAccountChatLogsDir());
+        }
+        // </FS:Luna Witch>
 
         // NaCl - Antispam
         NACLAntiSpamRegistry::instance();
@@ -3536,7 +3548,10 @@ bool idle_startup()
 
         // Display Avatar Welcome Pack the first time a user logs in
         // (or clears their settings....)
-        if (gSavedSettings.getBOOL("FirstLoginThisInstall"))
+        // <FS:Luna Witch> Don't show the Avatar Welcome Pack on a new install's first login (it is still in the menus)
+        //if (gSavedSettings.getBOOL("FirstLoginThisInstall"))
+        if (false && gSavedSettings.getBOOL("FirstLoginThisInstall"))
+        // </FS:Luna Witch>
         {
             LLFloater* avatar_welcome_pack_floater = LLFloaterReg::findInstance("avatar_welcome_pack");
             if (avatar_welcome_pack_floater != nullptr)
@@ -4108,6 +4123,56 @@ std::string LLStartUp::getScreenHomeFilename()
 {
     return get_screen_filename(SCREEN_HOME_FILENAME);
 }
+
+// <FS:Luna Witch> The default place for conversation logs and transcripts, set when an avatar first
+// logs in: "Companion Viewer" in the user's Documents folder, where people look for their files.
+// Without a Documents folder, the viewer's settings folder, as before.
+//static
+std::string LLStartUp::getDefaultChatLogsDir()
+{
+    std::string documents;
+#if LL_WINDOWS
+    PWSTR path = nullptr;
+    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Documents, 0, nullptr, &path)))
+    {
+        documents = ll_convert_wide_to_string(path);
+    }
+    CoTaskMemFree(path);
+#else
+    const char* home_env = getenv("HOME");
+    const std::string home = home_env ? home_env : "";
+    if (!home.empty())
+    {
+        documents = home + "/Documents";
+#if LL_LINUX
+        // The desktop's own name for it, from its XDG user dirs ("$HOME/Dokumente" and the like)
+        const char* config_env = getenv("XDG_CONFIG_HOME");
+        const std::string config = (config_env && *config_env) ? config_env : home + "/.config";
+        llifstream user_dirs(config + "/user-dirs.dirs");
+        std::string line;
+        while (std::getline(user_dirs, line))
+        {
+            static const std::string key = "XDG_DOCUMENTS_DIR=\"";
+            if (line.compare(0, key.size(), key) == 0 && line.size() > key.size() && line.back() == '"')
+            {
+                documents = line.substr(key.size(), line.size() - key.size() - 1);
+                LLStringUtil::replaceString(documents, std::string("$HOME"), home);
+                break;
+            }
+        }
+#endif
+    }
+#endif
+    // A desktop without a Documents folder points it at the home folder itself
+    if (documents.empty() || !LLFile::isdir(documents) || documents == gDirUtilp->getOSUserDir())
+    {
+        return gDirUtilp->getOSUserAppDir();
+    }
+    const std::string logs = gDirUtilp->add(documents, "Companion Viewer");
+    LLFile::mkdir(logs);
+    return logs;
+}
+// </FS:Luna Witch>
 
 //static
 void LLStartUp::loadInitialOutfit( const std::string& outfit_folder_name,
@@ -5130,6 +5195,7 @@ bool process_login_success_response(U32 &first_sim_size_x, U32 &first_sim_size_y
         // <FS:TJ> [FIRE-34775] Use PST/PDT when logged into OpenSim
         LLStringOps::setupUsingPacificTime(!LLGridManager::getInstance()->isInSecondLife());
         // </FS:TJ>
+        LLStringOps::setupUseUTC(gSavedSettings.getBOOL("FSUseUTC")); // <FS:Luna Witch/> Use UTC
         // <FS:TJ> [FIRE-36028] Fix OpenSim object permissions
         LLPermissions::setupIsInOpenSim(!LLGridManager::getInstance()->isInSecondLife());
         // </FS:TJ>
