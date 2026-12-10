@@ -737,7 +737,7 @@
 		無法寫入檔案 [[FILE]]
 	</notification>
 	<notification name="UnsupportedHardware">
-		要告知你，你的電腦未達 [APP_NAME] 的最低系統需求。 你可能會發現電腦效能不佳。
+		要告知你，你的電腦未達 [APP_NAME] 的最低系統需求。 你可能會發現電腦效能不佳。 很遺憾，[SUPPORT_SITE] 無法針對不支援的系統設定提供技術支援。
 
 [MINSPECS]
 
@@ -1080,6 +1080,7 @@
 	</notification>
 	<notification name="invalid_region_handoff">
 		處理你跨越區域操作時發生問題。 如果想要跨越區域，你可能需要重新登入。
+如果你持續得到此訊息，請查閱 [SUPPORT_SITE]。
 	</notification>
 	<notification name="blocked_tport">
 		抱歉，當前禁止瞬間傳送。 請稍後再試。  如果你仍無法進行瞬間傳送，
@@ -1635,18 +1636,20 @@
 	<notification name="LoginPacketNeverReceived">
 		連線出現問題。 問題可能出在你的網路連線或 [CURRENT_GRID]。
 
-請檢查你的網路連線，幾分鐘后再試一次，或點選瞬間傳送試著回到你的家。
+請檢查你的網路連線，幾分鐘后再試一次，或者點選幫助瀏覽 [SUPPORT_SITE]，或點選瞬間傳送試著回到你的家。
 		<form name="form">
 			<button name="OK" text="確定"/>
+			<button name="Help" text="幫助"/>
 			<button name="Teleport" text="瞬間傳送"/>
 		</form>
 	</notification>
 	<notification name="LoginPacketNeverReceivedNoTP">
 		連線存在問題。可能是您的網際網路連線或[CURRENT_GRID]出現了問題。
 
-請檢查您的網際網路連線，然後重試。
+請檢查您的網際網路連線，然後重試，或點選幫助訪問[SUPPORT_SITE]。
 		<form name="form">
 			<button name="OK" text="確定"/>
+			<button name="Help" text="幫助"/>
 		</form>
 	</notification>
 	<notification name="LoginRemoveMultiGridUserData">
@@ -1890,6 +1893,7 @@ SHA1指紋：[MD5_DIGEST]
 	</notification>
 	<notification name="LoginFailedUnknown">
 		抱歉，登錄失敗，原因不明。
+如果你一直看到此訊息，請查閱 [SUPPORT_SITE]。
 		<usetemplate name="okbutton" yestext="退出"/>
 	</notification>
 	<notification name="DeedObjectToGroup">
