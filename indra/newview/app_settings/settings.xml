@@ -19740,6 +19740,17 @@ Change of this parameter will affect the layout of buttons in notification toast
 			<key>Value</key>
 			<integer>1</integer>
 		</map>
+		<key>FSMainChatBarDisabled</key>
+		<map>
+			<key>Comment</key>
+			<string>Never show the chat bar at the bottom of the screen. Enter, "/" and the chat bar button focus the Nearby Chat window's input instead, when that window is open.</string>
+			<key>Persist</key>
+			<integer>1</integer>
+			<key>Type</key>
+			<string>Boolean</string>
+			<key>Value</key>
+			<integer>1</integer>
+		</map>
 		<key>FSIgnoreSimulatorCameraConstraints</key>
 		<map>
 			<key>Comment</key>
@@ -27151,7 +27162,18 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>String</string>
       <key>Value</key>
-      <string>Language</string>
+      <string>12 Hour TZ</string>
+    </map>
+    <key>FSUseUTC</key>
+    <map>
+      <key>Comment</key>
+      <string>Show times in UTC wherever the viewer would show Second Life time (or Pacific time on OpenSim grids), on every grid.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>0</integer>
     </map>
     <key>FSPlayDefaultBentoAnimation</key>
     <map>
