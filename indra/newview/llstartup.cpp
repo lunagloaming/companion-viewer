@@ -5070,6 +5070,7 @@ bool process_login_success_response(U32 &first_sim_size_x, U32 &first_sim_size_y
         // <FS:TJ> [FIRE-34775] Use PST/PDT when logged into OpenSim
         LLStringOps::setupUsingPacificTime(!LLGridManager::getInstance()->isInSecondLife());
         // </FS:TJ>
+        LLStringOps::setupUseUTC(gSavedSettings.getBOOL("FSUseUTC")); // <FS:Luna Witch/> Use UTC
         // <FS:TJ> [FIRE-36028] Fix OpenSim object permissions
         LLPermissions::setupIsInOpenSim(!LLGridManager::getInstance()->isInSecondLife());
         // </FS:TJ>

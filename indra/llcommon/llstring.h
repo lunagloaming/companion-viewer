@@ -154,6 +154,7 @@ private:
     static long sLocalTimeOffset;
     static bool sPacificDaylightTime;
     static bool sUsingPacificTime; // <FS:TJ/> [FIRE-34775] Use PST/PDT when logged into OpenSim
+    static bool sUseUTC; // <FS:Luna Witch/> Use UTC: show UTC instead of Second Life (or Pacific) time
 
     static std::map<std::string, std::string> datetimeToCodes;
 
@@ -224,6 +225,10 @@ public:
     // <FS:TJ> [FIRE-34775] Use PST/PDT when logged into OpenSim
     static bool getUsingPacificTime() { return sUsingPacificTime; }
     // </FS:TJ>
+    // <FS:Luna Witch> Use UTC: show UTC instead of Second Life (or Pacific) time, on every grid
+    static void setupUseUTC(bool use_utc) { sUseUTC = use_utc; }
+    static bool getUseUTC() { return sUseUTC; }
+    // </FS:Luna Witch>
 
     static std::string getDatetimeCode (std::string key);
 
