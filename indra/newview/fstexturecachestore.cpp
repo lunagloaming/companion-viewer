@@ -401,7 +401,7 @@ void FSTextureCacheStore::noteStored(const LLUUID& id, S64 old_size, S64 new_siz
     mUsage += new_size - llmax(old_size, (S64)0);
     // This viewer only sees its own writes: recount now and then (other viewers fill the folder too), and
     // trim when over the limit, but never scan the folder more than once a minute
-    const F64 since_scan = LLTimer::getTotalSeconds() - mLastScan;
+    const F64 since_scan = LLTimer::getTotalSeconds() - mLastScan.load();
     if (mCounted && since_scan > MIN_SCAN_INTERVAL_SECS && (mUsage > mMaxBytes || since_scan > RECOUNT_SECS))
     {
         startBackgroundWork(false);
@@ -604,8 +604,8 @@ void FSTextureCacheStore::backgroundWork(bool count_first)
                 deleteOldDir(old_dir);
                 continue;
             }
-            if (!mReadOnly && mCounted && LLTimer::getTotalSeconds() - mLastScan > MIN_SCAN_INTERVAL_SECS
-                && (mUsage > mMaxBytes || LLTimer::getTotalSeconds() - mLastScan > RECOUNT_SECS))
+            if (!mReadOnly && mCounted && LLTimer::getTotalSeconds() - mLastScan.load() > MIN_SCAN_INTERVAL_SECS
+                && (mUsage > mMaxBytes || LLTimer::getTotalSeconds() - mLastScan.load() > RECOUNT_SECS))
             {
                 scanAndTrim();
             }
