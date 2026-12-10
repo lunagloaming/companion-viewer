@@ -21,7 +21,7 @@
 		<panel label="Interfaz" name="ui"/>
 		<panel label="Skins" name="skins"/>
 		<panel label="Reporte de fallos" name="crashreports"/>
-		<panel label="Companion" name="firestorm"/>
+		<panel label="Viewer" name="firestorm"/>
 		<panel label="Opensim" name="opensim"/>
 		<panel label="Respaldo" name="backup"/>
 	</tab_container>
