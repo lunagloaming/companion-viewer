@@ -28097,9 +28097,9 @@ Change of this parameter will affect the layout of buttons in notification toast
       <string>Color4</string>
       <key>Value</key>
       <array>
-        <real>0.666</real>
-        <real>0.228</real>
-        <real>0.13</real>
+        <real>0.12</real>
+        <real>0.42</real>
+        <real>0.68</real>
         <real>0.1</real>
       </array>
     </map>
@@ -28113,9 +28113,9 @@ Change of this parameter will affect the layout of buttons in notification toast
       <string>Color4</string>
       <key>Value</key>
       <array>
-        <real>0.766</real>
-        <real>0.328</real>
-        <real>0.23</real>
+        <real>0.22</real>
+        <real>0.52</real>
+        <real>0.78</real>
         <real>0.9</real>
       </array>
     </map>
