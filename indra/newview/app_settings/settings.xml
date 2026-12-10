@@ -6021,7 +6021,7 @@
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>1</integer>
+      <integer>0</integer>
     </map>
     <key>ForceMissingType</key>
     <map>
@@ -20168,7 +20168,7 @@ Change of this parameter will affect the layout of buttons in notification toast
 			<key>Type</key>
 			<string>String</string>
 			<key>Value</key>
-			<string>Phoenix</string>
+			<string></string>
 		</map>
 		<key>FSBeamColorFile</key>
 		<map>
@@ -20179,7 +20179,7 @@ Change of this parameter will affect the layout of buttons in notification toast
 			<key>Type</key>
 			<string>String</string>
 			<key>Value</key>
-			<string>Rainbow</string>
+			<string></string>
 		</map>
 		<key>FSMaxBeamsPerSecond</key>
 		<map>
@@ -28064,7 +28064,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
-      <integer>0</integer>
+      <integer>1</integer>
     </map>
     <key>FSResetSkeletonOnStandUp</key>
     <map>

@@ -2721,14 +2721,16 @@ void LLViewerWindow::initWorldUI()
             // </FS:TJ>
             LLFloaterReg::getInstance("marketplace");
         }
-        // <FS:Ansariel> OpenSim support
-        //else if (gSavedSettings.getBOOL("FirstLoginThisInstall"))
-        else if (LLGridManager::instance().isInSecondLife() && gSavedSettings.getBOOL("FirstLoginThisInstall"))
-        // </FS:Ansariel>
-        {
-            // Preload the welcome pack for first-time login even on low end hardware
-            LLFloaterReg::getInstance("avatar_welcome_pack");
-        }
+        // <FS:Luna Witch> No Avatar Welcome Pack on the first login (see llstartup.cpp), so no preload for it
+        //// <FS:Ansariel> OpenSim support
+        ////else if (gSavedSettings.getBOOL("FirstLoginThisInstall"))
+        //else if (LLGridManager::instance().isInSecondLife() && gSavedSettings.getBOOL("FirstLoginThisInstall"))
+        //// </FS:Ansariel>
+        //{
+        //    // Preload the welcome pack for first-time login even on low end hardware
+        //    LLFloaterReg::getInstance("avatar_welcome_pack");
+        //}
+        // </FS:Luna Witch>
     }
 
     // <FS:Zi> Autohide main chat bar if applicable
