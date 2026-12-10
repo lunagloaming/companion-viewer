@@ -43,7 +43,7 @@ enum Choice { LATER = 0, SEND = 1, DECLINE = 2, DETAILS = 3 };
 int message(const std::string& text, const SDL_MessageBoxButtonData* buttons, int count)
 {
     const SDL_MessageBoxData box = {SDL_MESSAGEBOX_WARNING, nullptr,
-        "Companion Viewer crash report — BugSplat", text.c_str(), count, buttons, nullptr};
+        "Companion crash report — BugSplat", text.c_str(), count, buttons, nullptr};
     int choice = -1;
     if (!SDL_ShowMessageBox(&box, &choice))
     {
