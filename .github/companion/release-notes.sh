@@ -1,7 +1,7 @@
 #!/bin/bash
 # Writes the release notes of a Companion Viewer build to stdout.
 #
-#   .github/companion/release-notes.sh <nightly|release> <version> <commit> <dist dir> [previous tag]
+#   .github/companion/release-notes.sh <nightly|beta|release> <version> <commit> <dist dir> [previous tag]
 #
 # A platform whose file is missing from <dist dir> failed to build; the notes say so.
 # The notes open with the changes since the previous tag of the same kind: our
@@ -10,7 +10,7 @@
 # Without a previous tag, the changes are all of ours since Firestorm's version.
 set -euo pipefail
 
-kind="${1:?usage: $0 <nightly|release> <version> <commit> <dist dir> [previous tag]}"
+kind="${1:?usage: $0 <nightly|beta|release> <version> <commit> <dist dir> [previous tag]}"
 version="${2:?}"
 commit="${3:?}"
 dist="${4:?}"
@@ -20,6 +20,7 @@ date="$(date -u '+%Y-%m-%d')"
 
 case "$kind" in
     nightly) pkg=companion-viewer-nightly; label="Companion Viewer Nightly"; branch=CVNIGHTLY ;;
+    beta) pkg=companion-viewer-beta; label="Companion Viewer Beta"; branch=CVBETA ;;
     release) pkg=companion-viewer; label="Companion Viewer"; branch=CVRELEASE ;;
     *) echo "unknown kind '$kind'" >&2; exit 2 ;;
 esac
@@ -29,6 +30,8 @@ dmg="$(file '*.dmg')"; exe="$(file '*-Setup.exe')"
 
 if [ "$kind" = nightly ]; then
     echo "Nightly build of Companion Viewer, a Second Life viewer based on Firestorm, from \`$branch\` at $commit ($date). Nightlies follow Firestorm's development branch and are untested: expect bugs."
+elif [ "$kind" = beta ]; then
+    echo "Companion Viewer Beta $version, a Second Life viewer based on Firestorm's $short beta, from \`$branch\` at $commit ($date). Betas are for testing: expect bugs. A beta installs beside the release, so you can switch between them."
 else
     echo "Companion Viewer $version, a Second Life viewer based on Firestorm $short, from \`$branch\` at $commit ($date)."
 fi
@@ -47,7 +50,8 @@ if [ -n "$prev" ]; then
     all="$(git rev-list --count --no-merges "$range")"
     own="$(git rev-list --count --no-merges "$range" --not --remotes=upstream)"
     upstream=$(( all - own ))
-    [ "$upstream" -gt 0 ] && echo "- $upstream changes from Firestorm's development branch."
+    if [ "$kind" = beta ]; then source_name="Firestorm's beta"; else source_name="Firestorm's development branch"; fi
+    [ "$upstream" -gt 0 ] && echo "- $upstream changes from $source_name."
 fi
 echo
 
