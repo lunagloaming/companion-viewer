@@ -77,6 +77,11 @@ public:
     static LLSD getSystemInfo();
     static void callbackReqInfo(const LLSD &notification, const LLSD &response);
 
+    // <FS:Luna Witch> Companion branding: no message of the day, since Firestorm's (and the
+    // grid's fallback) are not our messages
+    static constexpr bool MOTD_ENABLED = false;
+    // </FS:Luna Witch>
+
     std::string getOpenSimMOTD() const { return mOpenSimMOTD; }
     void selectNextMOTD();
 

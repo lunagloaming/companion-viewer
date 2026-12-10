@@ -4,7 +4,7 @@
 		Grid do Second Life:
 	</string>
 	<string name="SUPPORT_SITE">
-		Portal de suporte do Firestorm
+		rastreador de problemas do Companion
 	</string>
 	<string name="StartupLoading">
 		Carregando [APP_NAME]...
@@ -92,7 +92,7 @@ Versão do servidor de voz: [VOICE_VERSION]
 		Pacotes perdidos: [PACKETS_LOST,number,0]/[PACKETS_IN,number,0] ([PACKETS_PCT,number,1]%)
 	</string>
 	<string name="AboutTime">
-		[month, datetime, slt] [day, datetime, slt] [year, datetime, slt] [hour, datetime, slt]:[min, datetime, slt]:[second,datetime,slt] SLT
+		[month, datetime, slt] [day, datetime, slt] [year, datetime, slt] [hour, datetime, slt]:[min, datetime, slt]:[second,datetime,slt] [timezone,datetime,slt]
 	</string>
 	<string name="LocalTime">
 		[month, datetime, local] [day, datetime, local] [year, datetime, local] [hour, datetime, local]:[min, datetime, local]:[second,datetime, local]
@@ -216,7 +216,7 @@ Versão do servidor de voz: [VOICE_VERSION]
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		O viewer que você está usando não pode mais acessar o Second Life. Acesse a página abaixo para baixar um novo viewer:
-https://www.firestormviewer.org/choose-your-platform/
+https://secondlife.com/support/downloads/
 Para mais informações, veja o FAQ abaixo:
 http://secondlife.com/viewer-access-faq
 	</string>
@@ -536,7 +536,7 @@ Se você acredita que isso é um erro, entre em contato com support@secondlife.c
 		Você não pode vestir uma pasta com mais de [AMOUNT] itens. Você pode alterar esse limite em Avançado &gt; Mostrar configurações de depuração &gt; WearFolderLimit.
 	</string>
 	<string name="TooltipSLIcon">
-		Isso leva a uma página no domínio oficial SecondLife.com, LindenLab.com ou firestormviewer.org.
+		Isso leva a uma página no domínio oficial SecondLife.com ou LindenLab.com.
 	</string>
 	<string name="TooltipFlagScript">
 		Script
@@ -836,8 +836,7 @@ são permitidas.
 		Serviço indisponível ou tempo esgotado no upload.
 	</string>
 	<string name="AssetUploadRequestInvalid">
-Erro na solicitação de upload. Acesse
-https://www.firestormviewer.org/support para obter ajuda com este problema.
+Erro na solicitação de upload.
 	</string>
 	<string name="SettingValidationError">
 		Falha na validação ao importar a configuração [NAME]
@@ -3123,7 +3122,6 @@ Executando em uma janela.
 	</string>
 	<string name="MBVideoDrvErr">
 		[APP_NAME] não pode ser executado porque os drivers da sua placa de vídeo estão instalados incorretamente, desatualizados, ou porque o hardware não é compatível. Verifique se você instalou os drivers mais recentes da placa de vídeo. Se já estiverem instalados, reinstale-os.
-Se esta mensagem continuar aparecendo, entre em contato com [SUPPORT_SITE].
 	</string>
 	<string name="MBOutOfMemoryTitle">Memória insuficiente</string>
 	<string name="MBOutOfMemoryErr">
@@ -3132,7 +3130,7 @@ Se houver pouca memória disponível no seu computador, feche outros aplicativos
 	</string>
 	<string name="MBMissingFile">
 		[APP_NAME] não conseguiu encontrar ou acessar alguns arquivos necessários e precisa ser encerrado.
-Reinstale o Viewer de [DOWNLOAD_URL] e entre em contato com [SUPPORT_SITE] se o problema continuar após a reinstalação.
+Reinstale o [APP_NAME].
 	</string>
 	<string name="5 O'Clock Shadow">
 		Barba por fazer

@@ -1071,6 +1071,7 @@ long LLStringOps::sPacificTimeOffset = 0;
 long LLStringOps::sLocalTimeOffset = 0;
 bool LLStringOps::sPacificDaylightTime = 0;
 bool LLStringOps::sUsingPacificTime = false; // <FS:TJ/> [FIRE-34775] Use PST/PDT when logged into OpenSim
+bool LLStringOps::sUseUTC = false; // <FS:Luna Witch/> Use UTC
 std::map<std::string, std::string> LLStringOps::datetimeToCodes;
 
 std::vector<std::string> LLStringOps::sWeekDayList;
@@ -1611,11 +1612,16 @@ template<>
 bool LLStringUtil::formatDatetime(std::string& replacement, std::string token,
                                   std::string param, S32 secFromEpoch)
 {
+    // <FS:Luna Witch> Use UTC: Second Life (or Pacific) time is shown as UTC instead
+    const bool slt_as_utc = param != "local" && param != "utc" && LLStringOps::getUseUTC();
+    // </FS:Luna Witch>
+
     if (param == "local")   // local
     {
         secFromEpoch -= LLStringOps::getLocalTimeOffset();
     }
-    else if (param != "utc") // slt
+    //else if (param != "utc") // slt
+    else if (param != "utc" && !slt_as_utc) // slt // <FS:Luna Witch/> Use UTC
     {
         secFromEpoch -= LLStringOps::getPacificTimeOffset();
     }
@@ -1628,10 +1634,17 @@ bool LLStringUtil::formatDatetime(std::string& replacement, std::string token,
 
     // special case to handle timezone
     if (code == "%Z") {
-        if (param == "utc")
+        // <FS:Luna Witch> Use UTC: UTC times are labelled "UTC" (not "GMT"), and so are SLT times
+        // while they show as UTC
+        //if (param == "utc")
+        //{
+        //    replacement = "GMT";
+        //}
+        if (slt_as_utc || param == "utc")
         {
-            replacement = "GMT";
+            replacement = "UTC";
         }
+        // </FS:Luna Witch>
         else if (param == "local")
         {
             replacement = "";       // user knows their own timezone

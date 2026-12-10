@@ -533,6 +533,17 @@
     width="130">
        (Requires restart)
    </text>
+   <check_box
+    control_name="FSUseUTC"
+    follows="left|top"
+    height="16"
+    label="Use UTC"
+    layout="topleft"
+    left_pad="5"
+    name="FSUseUTC"
+    tool_tip="Show times in UTC instead of Second Life time (Pacific time on OpenSim grids), on every grid."
+    top_delta="-1"
+    width="100" />
    <text
     top_pad="7"
     font="SansSerifSmall"

@@ -82,7 +82,7 @@ Hata ayrıntıları: &apos;[_NAME]&apos; adlı bildirim notifications.xml içind
 		<usetemplate name="okbutton" yestext="Tamam"/>
 	</notification>
 	<notification name="BadInstallation">
-		[APP_NAME] güncellenirken bir hata oluştu.  Lütfen Görüntüleyici&apos;nin [https://www.firestormviewer.org/downloads son sürümünü karşıdan yükleyin].
+		[APP_NAME] güncellenirken bir hata oluştu.  Lütfen Görüntüleyici&apos;nin son sürümünü karşıdan yükleyin.
 		<usetemplate name="okbutton" yestext="Tamam"/>
 	</notification>
 	<notification name="LoginFailedNoNetwork">
@@ -692,7 +692,7 @@ Nesne aralık dışında ya da silinmiş olabilir.
 
 Daha fazla bilgi için [_URL] adresini ziyaret etmek ister misiniz?
 		<url name="url">
-			https://wiki.firestormviewer.org/fs_system_requirements
+			https://secondlife.com/system-requirements/
 		</url>
 		<usetemplate ignoretext="Bilgisayar donanımım desteklenmiyor" name="okcancelignore" notext="Hayır" yestext="Evet"/>
 	</notification>
@@ -3397,12 +3397,12 @@ Yeterli yer olduğunda düğme gösterilecek.
 	</notification>
 	<notification name="MeshUploadErrorDetails">
 		[LABEL] karşıya yüklenemedi: [MESSAGE] 
-[DETAILS]Detaylar için SecondLife.log&apos;a bakın
+[DETAILS]Detaylar için CompanionViewer.log&apos;a bakın
 	</notification>
 	<notification name="MeshUploadError">
 		[LABEL] karşıya yüklenemedi: [MESSAGE] 
 
-Detaylar için SecondLife.log&apos;a bakın
+Detaylar için CompanionViewer.log&apos;a bakın
 	</notification>
 	<notification name="MeshUploadPermError">
 		Karşıya örgü yükleme izinleri talep edilirken hata oluştu.
@@ -3750,8 +3750,6 @@ Devam etmek istiyor musunuz?
 	</notification>
 	<global name="UnsupportedGLRequirements">
 		[APP_NAME] uygulaması için gerekli donanım gereksinimlerine sahip olmadığınız görünüyor. [APP_NAME] çoklu doku desteği sunan bir OpenGL grafik kartı gerektiriyor. Eğer grafik kartınız bu özellikteyse, grafik kartınızın en son sürücülerine ve işletim sisteminiz için gerekli Service Pack ve yamalara sahip olup olmadığınızı kontrol etmeyi deneyebilirsiniz.
-
-Sorun yaşamaya devam ederseniz, lütfen [SUPPORT_SITE] bölümünü ziyaret edin.
 	</global>
 	<global name="UnsupportedCPUAmount">
 		796

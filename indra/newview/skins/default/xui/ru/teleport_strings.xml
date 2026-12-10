@@ -6,7 +6,6 @@
 		</message>
 		<message name="invalid_region_handoff">
 			При пересечении границы региона возникла проблема. Возможно, вам придется повторить вход перед тем, как вы сможете перейти границу.
-Если данное сообщение повторится, посетите сайт [SUPPORT_SITE].
 		</message>
 		<message name="blocked_tport">
 			Телепортация сейчас заблокирована. Повторите попытку позже.
@@ -21,7 +20,6 @@
 		</message>
 		<message name="NoHelpIslandTP">
 			Телепортироваться назад на Остров прибытия нельзя.
-Для повторения обучения перейдите на [http://maps.secondlife.com/secondlife/Firestorm%20Social%20Island/8/6/2701 Firestorm Tutorial].
 		</message>
 		<message name="noaccess_tport">
 			У вас нет доступа к точке назначения этого телепорта.

@@ -3,11 +3,9 @@
 	<message_set name="errors">
 		<message name="invalid_tport">
  Nous avons rencontré des problèmes en essayant de vous téléporter. Vous devrez peut-être vous reconnecter avant de pouvoir vous téléporter.
- Si ce message persiste, veuillez consulter la page [SUPPORT_SITE].
 		</message>
 		<message name="invalid_region_handoff">
  Nous avons rencontré des problèmes en essayant de vous téléporter. Vous devrez peut-être vous reconnecter avant de pouvoir traverser des régions.
- Si ce message persiste, veuillez consulter la page [SUPPORT_SITE].
 		</message>
 		<message name="blocked_tport">
  Désolé, la téléportation est bloquée actuellement. Veuillez réessayer dans un moment.
@@ -20,7 +18,6 @@
 		</message>
 		<message name="NoHelpIslandTP">
  Vous ne pouvez pas vous téléporter à nouveau vers Welcome Island.
- Pour recommencer le didacticiel, retournez à [http://maps.secondlife.com/secondlife/Firestorm%20Social%20Island/8/6/2701 Firestorm Tutorial].
 		</message>
 		<message name="noaccess_tport">Désolé, vous n'avez pas accès à cette destination.</message>
 		<message name="missing_attach_tport">Vos pièces-jointes ne sont pas encore arrivées. Attendez quelques secondes de plus ou déconnectez-vous puis reconnectez-vous avant d'essayer de vous téléporter.</message>

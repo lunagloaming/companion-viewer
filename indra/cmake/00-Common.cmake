@@ -254,7 +254,10 @@ if (DARWIN)
   add_compile_definitions(GL_SILENCE_DEPRECATION=1)
 
   set(ENABLE_SIGNING TRUE)
-  set(SIGNING_IDENTITY "Developer ID Application: The Phoenix Firestorm Project, Inc." )
+  # <FS:Luna Witch> Companion branding: not Firestorm's signing identity; packaging falls back to ad-hoc signing (see viewer_manifest.py)
+  #set(SIGNING_IDENTITY "Developer ID Application: The Phoenix Firestorm Project, Inc." )
+  set(SIGNING_IDENTITY "" CACHE STRING "macOS code signing identity used when packaging")
+  # </FS:Luna Witch>
 endif(DARWIN)
 
 if (LINUX OR DARWIN)

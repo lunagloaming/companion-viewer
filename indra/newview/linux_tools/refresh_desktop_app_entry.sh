@@ -10,28 +10,36 @@ function install_desktop_entry()
     local installation_prefix="$1"
     local desktop_entries_dir="$2"
 
+    # <FS:Luna Witch> Companion branding: our name, start script, icon and window class; Firestorm's lines were
+    #   Name=Firestorm Viewer
+    #   GenericName=Firestorm Viewer
+    #   Exec=${installation_prefix}/firestorm
+    #   Icon=${installation_prefix}/firestorm_icon.png
+    #   StartupWMClass="org.firestormviewer.firestorm"
+    # and the entry was written to firestorm-viewer.desktop
     local desktop_entry="\
 [Desktop Entry]\n\
-Name=Firestorm Viewer\n\
-GenericName=Firestorm Viewer\n\
+Name=Companion Viewer\n\
+GenericName=Companion Viewer\n\
 Comment=Client for accessing 3D virtual worlds\n\
 Path=${installation_prefix}\n\
-Exec=${installation_prefix}/firestorm\n\
-Icon=${installation_prefix}/firestorm_icon.png\n\
+Exec=${installation_prefix}/companionviewer\n\
+Icon=${installation_prefix}/companionviewer_icon.png\n\
 Terminal=false\n\
 Type=Application\n\
 Categories=Game;Simulation;\n\
 StartupNotify=true\n\
-StartupWMClass="org.firestormviewer.firestorm"\n\
+StartupWMClass="io.github.lunagloaming.CompanionViewer"\n\
 X-Desktop-File-Install-Version=3.0"
 
     echo " - Installing menu entries in ${desktop_entries_dir}"
     WORK_DIR=`mktemp -d`
-    echo -e $desktop_entry > "${WORK_DIR}/firestorm-viewer.desktop" || "Failed to install application menu!"
-    desktop-file-install --dir="${desktop_entries_dir}" ${WORK_DIR}/firestorm-viewer.desktop
+    echo -e $desktop_entry > "${WORK_DIR}/companionviewer.desktop" || "Failed to install application menu!"
+    desktop-file-install --dir="${desktop_entries_dir}" ${WORK_DIR}/companionviewer.desktop
     rm -r $WORK_DIR
 
     update-desktop-database "${desktop_entries_dir}"
+    # </FS:Luna Witch>
 }
 
 if [ "$UID" == "0" ]; then

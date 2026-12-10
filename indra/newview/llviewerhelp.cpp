@@ -96,6 +96,13 @@ std::string LLViewerHelp::getURL(const std::string &topic)
 
 void LLViewerHelp::showTopic(const std::string& topic)
 {
+    // <FS:Luna Witch> Companion branding: no help site is configured, so help topics open nothing
+    if (gSavedSettings.getString("HelpURLFormat").empty())
+    {
+        return;
+    }
+    // </FS:Luna Witch>
+
     // <FS:Beq> allow external browser for help topics
     auto url = getURL(topic);
     if ( LLWeb::useExternalBrowser(url) )
