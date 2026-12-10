@@ -627,12 +627,17 @@ CreateShortCut	"$SMPROGRAMS\$INSTSHORTCUT\$INSTSHORTCUT.lnk" \
 WriteINIStr		"$SMPROGRAMS\$INSTSHORTCUT\SL Create Account.url" \
 				"InternetShortcut" "URL" \
 				"https://www.firestormviewer.org/join-secondlife/"
-WriteINIStr		"$SMPROGRAMS\$INSTSHORTCUT\SL Your Account.url" \
-				"InternetShortcut" "URL" \
-				"https://www.secondlife.com/account/"
-WriteINIStr		"$SMPROGRAMS\$INSTSHORTCUT\LSL Scripting Language Help.url" \
-				"InternetShortcut" "URL" \
-                "http://wiki.secondlife.com/wiki/LSL_Portal"
+# <FS:Luna Witch> No Second Life web links in the Start menu; remove the ones older installs made
+#WriteINIStr		"$SMPROGRAMS\$INSTSHORTCUT\SL Your Account.url" \
+#				"InternetShortcut" "URL" \
+#				"https://www.secondlife.com/account/"
+#WriteINIStr		"$SMPROGRAMS\$INSTSHORTCUT\LSL Scripting Language Help.url" \
+#				"InternetShortcut" "URL" \
+#                "http://wiki.secondlife.com/wiki/LSL_Portal"
+Delete "$SMPROGRAMS\$INSTSHORTCUT\SL Create Account.url"
+Delete "$SMPROGRAMS\$INSTSHORTCUT\SL Your Account.url"
+Delete "$SMPROGRAMS\$INSTSHORTCUT\LSL Scripting Language Help.url"
+# </FS:Luna Witch>
 CreateShortCut	"$SMPROGRAMS\$INSTSHORTCUT\Uninstall $INSTSHORTCUT.lnk" \
 				'"$INSTDIR\uninst.exe"' ''
 
