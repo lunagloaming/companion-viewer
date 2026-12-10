@@ -182,7 +182,9 @@ bool LLFileSystem::eof() const
 // <FS:Luna Witch> Viewers sharing the cache change a file one at a time: a patch reads the file and renames in a new copy,
 // and doing that together with another patch or a whole write would lose one of them. An exclusive lock on a patch.lock
 // file in the file's folder (APR file lock, as the instance slots use) keeps viewers apart while a file is changed; the
-// mutex keeps this viewer's threads apart, which POSIX file locks don't.
+// mutex keeps this viewer's threads apart, which POSIX file locks don't. The lock file is opened in a pool of its own:
+// LLAPRFile's shared pool is only emptied when no file is open, and the viewer keeps files open all session, so a lock
+// on every cache write would make it grow without end (and fail its reference count assert in debug builds).
 namespace
 {
     class CacheFileLock
@@ -192,7 +194,7 @@ namespace
             : mGuard(mutex())
         {
             const std::string lock_name = fsyspath(file_path.parent_path() / "patch.lock").string();
-            mLocked = mFile.open(lock_name, LL_APR_AB) == APR_SUCCESS && mFile.getFileHandle()
+            mLocked = mFile.open(lock_name, LL_APR_AB, &pool()) == APR_SUCCESS && mFile.getFileHandle()
                       && apr_file_lock(mFile.getFileHandle(), APR_FLOCK_EXCLUSIVE) == APR_SUCCESS;
             if (!mLocked)
             {
@@ -213,6 +215,11 @@ namespace
         {
             static std::mutex& m = *new std::mutex; // never destroyed: caches may be written during exit
             return m;
+        }
+        static LLVolatileAPRPool& pool()
+        {
+            static LLVolatileAPRPool& p = *new LLVolatileAPRPool(); // used under mutex(), one file at a time; never destroyed, as above
+            return p;
         }
         std::lock_guard<std::mutex> mGuard;
         LLAPRFile mFile;

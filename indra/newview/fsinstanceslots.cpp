@@ -34,6 +34,18 @@
 
 constexpr F32 ACTIVE_COUNT_RECHECK_SECS = 30.f;
 
+namespace
+{
+    // Probes open other viewers' slot files every ACTIVE_COUNT_RECHECK_SECS. LLAPRFile's shared pool is only emptied
+    // when no file is open, which never happens while our own slot file (and the viewer's marker file) stay open, so
+    // probes get a pool of their own that empties after each one. Never destroyed: probes may run during exit.
+    LLVolatileAPRPool& probe_pool()
+    {
+        static LLVolatileAPRPool& pool = *new LLVolatileAPRPool();
+        return pool;
+    }
+}
+
 FSInstanceSlots::FSInstanceSlots()
 :   mSlot(-1),
     mActiveInstanceCount(1)
@@ -105,7 +117,7 @@ bool FSInstanceSlots::isSlotHeldByOther(S32 slot) const
     }
 
     LLAPRFile probe;
-    if (probe.open(file_name, LL_APR_AB) != APR_SUCCESS || !probe.getFileHandle())
+    if (probe.open(file_name, LL_APR_AB, &probe_pool()) != APR_SUCCESS || !probe.getFileHandle())
     {
         return false;
     }
