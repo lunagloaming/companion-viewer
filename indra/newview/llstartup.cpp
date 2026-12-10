@@ -1699,6 +1699,16 @@ bool idle_startup()
         LLFile::mkdir(gDirUtilp->getChatLogsDir());
         LLFile::mkdir(gDirUtilp->getPerAccountChatLogsDir());
 
+        // <FS:Luna Witch> Snapshots saved to disk start out in the avatar's own folder beside its
+        // conversation logs, when those are outside the settings folder (in Documents); without
+        // one, the first save asks, as before
+        if (gSavedPerAccountSettings.getString("SnapshotBaseDir").empty() &&
+            gDirUtilp->getChatLogsDir() != gDirUtilp->getOSUserAppDir())
+        {
+            gSavedPerAccountSettings.setString("SnapshotBaseDir", gDirUtilp->getPerAccountChatLogsDir());
+        }
+        // </FS:Luna Witch>
+
         // NaCl - Antispam
         NACLAntiSpamRegistry::instance();
         // NaCl End
