@@ -185,6 +185,14 @@ BandwidthUpdater sBandwidthUpdater;
 ////////////////////////////////////////////////////////////////////////////
 // Listeners
 
+// <FS:Luna Witch> Use UTC
+static bool handleUseUTCChanged(const LLSD& newvalue)
+{
+    LLStringOps::setupUseUTC(newvalue.asBoolean());
+    return true;
+}
+// </FS:Luna Witch>
+
 static bool handleRenderAvatarMouselookChanged(const LLSD& newvalue)
 {
     LLVOAvatar::sVisibleInFirstPerson = newvalue.asBoolean();
@@ -1516,6 +1524,7 @@ void settings_setup_listeners()
     setting_setup_signal_listener(gSavedSettings, "_NACL_AntiSpamAmount", handleNaclAntiSpamAmountChanged);
     // NaCl End
     setting_setup_signal_listener(gSavedSettings, "AutohideChatBar", handleAutohideChatbarChanged);
+    setting_setup_signal_listener(gSavedSettings, "FSUseUTC", handleUseUTCChanged); // <FS:Luna Witch/> Use UTC
 
     // <FS:Ansariel> Clear places / teleport history search filter
     setting_setup_signal_listener(gSavedSettings, "FSUseStandaloneTeleportHistoryFloater", handleUseStandaloneTeleportHistoryFloaterChanged);
