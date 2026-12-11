@@ -654,10 +654,13 @@ void LLViewerTexture::updateClass()
         evictions = gGLManager.getVRAMEvictionCount();
         if (card_free_mb >= 0)
         {
-            // What this viewer uses plus what is free, less a reserve for the desktop, other programs and what
-            // isn't counted. Never less than an even share of the card, with other programs counted as one
-            // more viewer, so a viewer that has taken more gives memory back as another one grows.
-            const F32 live = used + (F32)card_free_mb - (F32)vram_reserve();
+            // What this viewer uses plus its share of what is free, less a reserve for the desktop, other
+            // programs and what isn't counted. Each running viewer takes only its share of the free memory
+            // (or gives back its share of a shortfall): with all of it, every viewer grew into the same free
+            // memory at once and together they overshot the card (4 viewers, 2026-12-10). Never less than an
+            // even share of the card, with other programs counted as one more viewer, so a viewer that has
+            // taken more gives memory back as another one grows.
+            const F32 live = used + ((F32)card_free_mb - (F32)vram_reserve()) / instance_count;
             target = llclamp(live, target_for(ceiling / (instance_count + 1.f)), target_for(ceiling));
         }
     }
@@ -675,7 +678,8 @@ void LLViewerTexture::updateClass()
     // alone let one viewer and a browser bring 32 GB of RAM down to 2 GB available, and the low-memory cap
     // below never fired. What this viewer uses plus what the system has available stays about the same while
     // its textures grow or shrink, so the limit holds steady, and several viewers share the memory as they
-    // share the card. A budget set by hand is left alone.
+    // share the card: each takes only its share of what is available, as with the card's free memory. A
+    // budget set by hand is left alone.
     F32 system_limit = 0.f;
 #if LL_LINUX
     static LLCachedControl<U32> ram_reserve(gSavedSettings, "FSTextureSystemMemoryReserve", 0);
@@ -687,7 +691,7 @@ void LLViewerTexture::updateClass()
         {
             // Left for the system and other programs: an eighth of the memory, at least 2 GB, unless set
             const F32 reserve = ram_reserve() > 0 ? (F32)ram_reserve() : llmax(2048.f, total_mb / 8.f);
-            system_limit = llmax(used + available_mb - reserve, MIN_VRAM_BUDGET);
+            system_limit = llmax(used + (available_mb - reserve) / instance_count, MIN_VRAM_BUDGET);
             target = llmin(target, system_limit);
         }
     }
