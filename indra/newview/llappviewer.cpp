@@ -4199,10 +4199,17 @@ bool LLAppViewer::initWindow()
 #if LL_LINUX
     if (const char* splash_pid = getenv("FS_SPLASH_PID"))
     {
+        // Only if that process is still the splash screen: it may have closed by itself (clicked, or a minute
+        // passed) and its id gone to another process
         const long pid = strtol(splash_pid, nullptr, 10);
         if (pid > 0)
         {
-            kill((pid_t)pid, SIGTERM);
+            std::string name;
+            llifstream comm(llformat("/proc/%ld/comm", pid));
+            if (comm.is_open() && std::getline(comm, name) && name == "splash-screen")
+            {
+                kill((pid_t)pid, SIGTERM);
+            }
         }
         unsetenv("FS_SPLASH_PID");
     }
