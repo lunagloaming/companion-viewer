@@ -288,13 +288,15 @@ LLPointer<FSImageBC7> FSTextureCacheStore::readBC7(const LLUUID& id, S32 discard
     {
         return nullptr;
     }
-    BC7Header header;
+    BC7Header header{};
     std::vector<BC7LevelInfo> table;
     const S64 file_size = file_size_of(fp);
     if (!readBC7Header(fp, file_size, header, table))
     {
         fclose(fp);
-        if (!mReadOnly)
+        // Removed only when it is this format and damaged: a viewer with another format version shares the folder
+        if (!mReadOnly && file_size >= (S64)sizeof(BC7Header) && memcmp(header.magic, BC7_MAGIC, sizeof(BC7_MAGIC)) == 0
+            && header.version == BC7_FORMAT_VERSION)
         {
             const S64 size = (S64)LLFile::size(file_name);
             if (LLFile::remove(file_name, ENOENT) == 0)
@@ -346,7 +348,7 @@ void FSTextureCacheStore::writeBC7(const LLUUID& id, S32 discard_level, const LL
     const std::string file_name = getBC7FileName(id);
 
     // A copy is kept when what is cached is a copy at least as sharp. A rejection is noted only where there
-    // is no copy, and replaces one noted at a blurrier level only.
+    // is no copy, and replaces only a note at a sharper level: a note covers its level and every sharper one.
     S64 old_size = 0;
     if (LLFILE* fp = open_for_reading(file_name))
     {
@@ -356,7 +358,7 @@ void FSTextureCacheStore::writeBC7(const LLUUID& id, S32 discard_level, const LL
         const bool valid = readBC7Header(fp, old_size, old, old_table);
         fclose(fp);
         const bool old_is_copy = valid && old.level_count > 0;
-        if (valid && (rejection ? (old_is_copy || old.discard <= discard_level) : (old_is_copy && old.discard <= discard_level)))
+        if (valid && (rejection ? (old_is_copy || old.discard >= discard_level) : (old_is_copy && old.discard <= discard_level)))
         {
             touch_if_old(fsyspath(file_name));
             return;
