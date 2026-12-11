@@ -1811,7 +1811,20 @@ bool LLImageGL::createGLTexture(S32 discard_level, const LLImageRaw* imageraw, S
     const bool created = createGLTexture(discard_level, rawdata, false, usename, defer_copy, name_out);
     if (created && bc7_cached.notNull() && *name_out != 0)
     {
-        queueBC7Ready(bc7_cached, *name_out);
+        // On the main thread with the new texture already in place, the copy goes in at once: the uncompressed
+        // upload is freed straight away, and loading from the cache isn't held to the swaps allowed per frame.
+        // Otherwise (the GL thread, or a name not handed over yet) it waits its turn like a compressed copy.
+        if (on_main_thread() && *name_out == mTexName && !mIsBC7
+            && bc7_cached->getWidth() == (U32)getWidth(mCurrentDiscardLevel)
+            && bc7_cached->getHeight() == (U32)getHeight(mCurrentDiscardLevel))
+        {
+            cancelBC7(); // a copy still on its way for the texture this one replaced
+            swapInBC7(*bc7_cached);
+        }
+        else
+        {
+            queueBC7Ready(bc7_cached, *name_out);
+        }
     }
     else if (created && bc7_source.notNull() && *name_out != 0)
     {
