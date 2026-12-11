@@ -73,6 +73,10 @@ public:
         U64 microseconds = 0;
         U64 bytes_saved = 0;
         U64 decode_microseconds = 0; // JPEG 2000 decoding on the same threads, to compare
+        U32 skipped_backlog = 0;     // decoded while the compressor's copies were at their limit: never compressed
+        U32 dropped = 0;             // queued, then dropped to make room: left uncompressed
+        U64 peak_source_bytes = 0;   // the most the copies held at once (from creation, waiting for upload too)
+        U64 source_bytes = 0;        // what they hold now
     };
     static Stats takeStats();
     static void addDecodeTime(U64 microseconds);
@@ -90,8 +94,11 @@ namespace FSBC7Compressor
 {
     // Queues a copy of a decoded image; the returned id names the job (never 0).
     U64 queue(const LLPointer<LLImageRaw>& source);
-    // The waiting copies already hold as much memory as allowed: don't make another. Any thread.
-    bool isBacklogged();
+    // A copy of a decoded image to queue once its texture is uploaded, counted against the copies' memory
+    // limit for as long as it lives; null when the copies already hold as much as allowed. Any thread.
+    LLPointer<LLImageRaw> makeSource(const LLImageRaw* decoded);
+    // What every copy alive holds, in bytes. Any thread.
+    S64 sourceBytes();
     // The job isn't wanted any more: its texture was replaced or freed. Any thread.
     void cancel(U64 id);
     // A finished job, if there is one: its id and the result (null when BC7 would harm the texture,

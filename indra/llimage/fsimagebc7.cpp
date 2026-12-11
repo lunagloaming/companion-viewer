@@ -79,6 +79,9 @@ namespace
     std::atomic<U64> sMicroseconds{ 0 };
     std::atomic<U64> sBytesSaved{ 0 };
     std::atomic<U64> sDecodeMicroseconds{ 0 };
+    std::atomic<U32> sSkippedBacklog{ 0 };  // decoded while the copies were at their limit: no copy made
+    std::atomic<U32> sDroppedJobs{ 0 };     // queued, then dropped to make room
+    std::atomic<S64> sPeakSourceBytes{ 0 }; // the most the copies held at once
     std::once_flag sEncoderInit;
 
     // Halves an RGBA8 image with a 2x2 box filter; an odd edge repeats its last texel.
@@ -176,6 +179,10 @@ FSImageBC7::Stats FSImageBC7::takeStats()
     stats.microseconds = sMicroseconds.exchange(0);
     stats.bytes_saved = sBytesSaved.exchange(0);
     stats.decode_microseconds = sDecodeMicroseconds.exchange(0);
+    stats.skipped_backlog = sSkippedBacklog.exchange(0);
+    stats.dropped = sDroppedJobs.exchange(0);
+    stats.peak_source_bytes = (U64)llmax(sPeakSourceBytes.exchange(0), (S64)0);
+    stats.source_bytes = (U64)llmax(FSBC7Compressor::sourceBytes(), (S64)0);
     return stats;
 }
 
@@ -337,9 +344,38 @@ namespace
 {
     // Jobs left waiting this long behind the others are stale: the oldest are dropped
     constexpr size_t MAX_QUEUED_JOBS = 1024;
-    // Each waiting job holds a full uncompressed copy of its image: past this much, the oldest are dropped
-    // and decoding stops making copies (isBacklogged), so a backlog after a teleport can't fill memory
-    constexpr S64 MAX_QUEUED_BYTES = 256LL * 1024 * 1024;
+    // Each copy is a full uncompressed image, alive from decoding until it is compressed or dropped: queued,
+    // and before that waiting for its texture's upload. Past this much in all, decoding stops making copies
+    // (makeSource) and the oldest queued jobs are dropped, so a backlog after a teleport can't fill memory.
+    constexpr S64 MAX_SOURCE_BYTES = 256LL * 1024 * 1024;
+
+    // Every copy alive, counted from creation to destruction; read without a lock
+    std::atomic<S64> sSourceBytes{ 0 };
+
+    // A decoded image's copy for the compressor that counts itself in sSourceBytes while it lives
+    class BC7SourceImage : public LLImageRaw
+    {
+    public:
+        BC7SourceImage(const LLImageRaw* decoded)
+        :   LLImageRaw(decoded->getData(), decoded->getWidth(), decoded->getHeight(), decoded->getComponents())
+        {
+            mCountedBytes = getData() ? (S64)getDataSize() : 0;
+            const S64 now = (sSourceBytes += mCountedBytes);
+            S64 peak = sPeakSourceBytes.load();
+            while (now > peak && !sPeakSourceBytes.compare_exchange_weak(peak, now))
+            {
+            }
+        }
+
+    protected:
+        ~BC7SourceImage() override
+        {
+            sSourceBytes -= mCountedBytes;
+        }
+
+    private:
+        S64 mCountedBytes = 0;
+    };
 
     struct CompressJob
     {
@@ -364,12 +400,6 @@ namespace
     std::vector<std::thread>& sCompressThreads = *new std::vector<std::thread>;
     U64 sNextJobId = 1;
     bool sCompressStopping = false;
-    std::atomic<S64> sQueuedBytes{ 0 }; // the waiting jobs' copies; read without the lock by isBacklogged()
-
-    S64 jobBytes(const CompressJob& job)
-    {
-        return job.source.notNull() ? (S64)job.source->getDataSize() : 0;
-    }
 
     // A little below normal: compressing gives way to decoding and the main thread, but is never starved
     void lowerThreadPriority()
@@ -400,7 +430,6 @@ namespace
             }
             CompressJob job = std::move(sCompressJobs.front());
             sCompressJobs.pop_front();
-            sQueuedBytes -= jobBytes(job);
             CompressResult result;
             result.id = job.id;
             sCompressingJobs.insert(job.id);
@@ -433,17 +462,15 @@ U64 FSBC7Compressor::queue(const LLPointer<LLImageRaw>& source)
             sCompressThreads.emplace_back(compressThread);
         }
     }
-    const S64 bytes = source.notNull() ? (S64)source->getDataSize() : 0;
-    while (!sCompressJobs.empty()
-           && (sCompressJobs.size() >= MAX_QUEUED_JOBS || sQueuedBytes + bytes > MAX_QUEUED_BYTES))
+    // The new copy is already counted (since its decoding); dropping a job frees its copy at once
+    while (!sCompressJobs.empty() && (sCompressJobs.size() >= MAX_QUEUED_JOBS || sSourceBytes > MAX_SOURCE_BYTES))
     {
-        sQueuedBytes -= jobBytes(sCompressJobs.front());
         sCompressResults.push_back({ sCompressJobs.front().id, nullptr });
         sCompressJobs.pop_front();
+        ++sDroppedJobs;
     }
     const U64 id = sNextJobId++;
     sCompressJobs.push_back({ id, source });
-    sQueuedBytes += bytes;
     sCompressWake.notify_one();
     return id;
 }
@@ -460,7 +487,6 @@ void FSBC7Compressor::cancel(U64 id)
         if (it->id == id)
         {
             // Not started: answered at once, so the image copy is freed now
-            sQueuedBytes -= jobBytes(*it);
             sCompressResults.push_back({ id, nullptr });
             sCompressJobs.erase(it);
             return;
@@ -474,9 +500,29 @@ void FSBC7Compressor::cancel(U64 id)
     }
 }
 
-bool FSBC7Compressor::isBacklogged()
+LLPointer<LLImageRaw> FSBC7Compressor::makeSource(const LLImageRaw* decoded)
 {
-    return sQueuedBytes >= MAX_QUEUED_BYTES;
+    if (!decoded || !decoded->getData())
+    {
+        return nullptr;
+    }
+    const S64 bytes = (S64)decoded->getWidth() * decoded->getHeight() * decoded->getComponents();
+    if (sSourceBytes + bytes > MAX_SOURCE_BYTES)
+    {
+        ++sSkippedBacklog;
+        return nullptr;
+    }
+    LLPointer<LLImageRaw> copy = new BC7SourceImage(decoded);
+    if (!copy->getData())
+    {
+        return nullptr;
+    }
+    return copy;
+}
+
+S64 FSBC7Compressor::sourceBytes()
+{
+    return sSourceBytes;
 }
 
 bool FSBC7Compressor::takeResult(U64& id, LLPointer<FSImageBC7>& result)
@@ -507,7 +553,6 @@ void FSBC7Compressor::shutdown()
     }
     std::lock_guard<std::mutex> lock(sCompressMutex);
     sCompressJobs.clear();
-    sQueuedBytes = 0;
     sCompressResults.clear();
     sCompressingJobs.clear();
     sCancelledJobs.clear();

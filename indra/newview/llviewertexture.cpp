@@ -654,10 +654,13 @@ void LLViewerTexture::updateClass()
         evictions = gGLManager.getVRAMEvictionCount();
         if (card_free_mb >= 0)
         {
-            // What this viewer uses plus what is free, less a reserve for the desktop, other programs and what
-            // isn't counted. Never less than an even share of the card, with other programs counted as one
-            // more viewer, so a viewer that has taken more gives memory back as another one grows.
-            const F32 live = used + (F32)card_free_mb - (F32)vram_reserve();
+            // What this viewer uses plus its share of what is free, less a reserve for the desktop, other
+            // programs and what isn't counted. Each running viewer takes only its share of the free memory
+            // (or gives back its share of a shortfall): with all of it, every viewer grew into the same free
+            // memory at once and together they overshot the card (4 viewers, 2026-12-10). Never less than an
+            // even share of the card, with other programs counted as one more viewer, so a viewer that has
+            // taken more gives memory back as another one grows.
+            const F32 live = used + ((F32)card_free_mb - (F32)vram_reserve()) / instance_count;
             target = llclamp(live, target_for(ceiling / (instance_count + 1.f)), target_for(ceiling));
         }
     }
@@ -675,7 +678,8 @@ void LLViewerTexture::updateClass()
     // alone let one viewer and a browser bring 32 GB of RAM down to 2 GB available, and the low-memory cap
     // below never fired. What this viewer uses plus what the system has available stays about the same while
     // its textures grow or shrink, so the limit holds steady, and several viewers share the memory as they
-    // share the card. A budget set by hand is left alone.
+    // share the card: each takes only its share of what is available, as with the card's free memory. A
+    // budget set by hand is left alone.
     F32 system_limit = 0.f;
 #if LL_LINUX
     static LLCachedControl<U32> ram_reserve(gSavedSettings, "FSTextureSystemMemoryReserve", 0);
@@ -687,7 +691,7 @@ void LLViewerTexture::updateClass()
         {
             // Left for the system and other programs: an eighth of the memory, at least 2 GB, unless set
             const F32 reserve = ram_reserve() > 0 ? (F32)ram_reserve() : llmax(2048.f, total_mb / 8.f);
-            system_limit = llmax(used + available_mb - reserve, MIN_VRAM_BUDGET);
+            system_limit = llmax(used + (available_mb - reserve) / instance_count, MIN_VRAM_BUDGET);
             target = llmin(target, system_limit);
         }
     }
@@ -706,10 +710,14 @@ void LLViewerTexture::updateClass()
                                   << (S32)VRAM_SHORT_HOLD_SECS << " s" << LL_ENDL;
     };
 
-    // The NVIDIA counter counts evictions system-wide ("seen by system"), so one caused by another program or
-    // viewer only holds this viewer's textures when the card is nearly full for it too.
+    // The NVIDIA counter counts evictions system-wide ("seen by system"), so one caused by another program
+    // only holds this viewer's textures when the card is nearly full for it too. While other viewers share
+    // the card (FSInstanceSlots), an eviction holds them anyway: the viewers fill the card together, each
+    // leaving free memory the others count on, so none of them alone sees the card nearly full when it
+    // overflows.
     static S32 last_evictions = -1;
-    if (evictions > last_evictions && last_evictions >= 0 && card_free_mb >= 0 && card_free_mb < (S32)vram_reserve())
+    if (evictions > last_evictions && last_evictions >= 0 && card_free_mb >= 0
+        && (card_free_mb < (S32)vram_reserve() || instance_count > 1.f))
     {
         hold_textures("The driver moved video memory out to system memory");
     }
@@ -748,24 +756,32 @@ void LLViewerTexture::updateClass()
         }
     }
 
-    // Low system memory caps the budget below what is used. It is tightened again only if memory stays low
-    // while textures still use more than the cap: memory pressure figures lag (Linux "some avg60" stayed high
-    // for 45 s after the pressure had gone), and tightening on them alone shrank everything to the minimum.
-    // The cap is lifted once memory has recovered for a while; the 90% rule then decides when textures
-    // sharpen again.
+    // Low system memory caps the budget below what is used. It is tightened again only once textures have
+    // come down to the cap and memory is still low a while later: memory pressure figures lag (Linux "some
+    // avg60" stayed high for 45 s after the pressure had gone), and shrinking textures takes longer than the
+    // wait, so tightening while textures were still on their way down ratcheted every viewer on the machine
+    // to the minimum at once (4 viewers, 2026-12-10). The cap is lifted once memory has recovered for a
+    // while; the 90% rule then decides when textures sharpen again.
     constexpr F32 SYSTEM_CAP_SHARE = 0.8f;
+    constexpr F32 SYSTEM_CAP_REACHED = 1.05f; // within 5% of the cap counts as having reached it
     constexpr F32 SYSTEM_CAP_TIGHTEN_SECS = 10.f;
     constexpr F32 SYSTEM_CAP_LIFT_SECS = 30.f;
     static F32 system_cap = 0.f;
-    static LLFrameTimer system_cap_timer;
+    static bool system_cap_reached = false; // textures have come down to the cap since it was last set
+    static LLFrameTimer system_cap_timer;   // since the cap was reached
     static LLFrameTimer system_recovered_timer;
     const bool is_sys_low = isSystemMemoryLow();
+    if (system_cap > 0.f && !system_cap_reached && used <= system_cap * SYSTEM_CAP_REACHED)
+    {
+        system_cap_reached = true;
+        system_cap_timer.reset();
+    }
     if (is_sys_low)
     {
         if (system_cap <= 0.f)
         {
             system_cap = llmax(used * SYSTEM_CAP_SHARE, MIN_VRAM_BUDGET);
-            system_cap_timer.reset();
+            system_cap_reached = false;
             LL_WARNS() << "Low system memory detected, emergency downrezzing off screen textures" << LL_ENDL;
             LL_INFOS("TextureMemory") << "Low system memory: textures held to " << (S32)system_cap << " MB" << LL_ENDL;
             for (auto& image : gTextureList)
@@ -773,11 +789,11 @@ void LLViewerTexture::updateClass()
                 gTextureList.updateImageDecodePriority(image, false /*will modify gTextureList otherwise!*/);
             }
         }
-        else if (system_cap_timer.getElapsedTimeF32() > SYSTEM_CAP_TIGHTEN_SECS && system_cap > MIN_VRAM_BUDGET
-                 && used > system_cap)
+        else if (system_cap_reached && system_cap_timer.getElapsedTimeF32() > SYSTEM_CAP_TIGHTEN_SECS
+                 && system_cap > MIN_VRAM_BUDGET)
         {
-            system_cap = llmax(system_cap * SYSTEM_CAP_SHARE, MIN_VRAM_BUDGET);
-            system_cap_timer.reset();
+            system_cap = llmax(llmin(used, system_cap) * SYSTEM_CAP_SHARE, MIN_VRAM_BUDGET);
+            system_cap_reached = false;
             LL_INFOS("TextureMemory") << "System memory still low: textures held to " << (S32)system_cap << " MB" << LL_ENDL;
         }
         system_recovered_timer.reset();
@@ -792,6 +808,7 @@ void LLViewerTexture::updateClass()
         {
             LL_INFOS("TextureMemory") << "System memory recovered: texture cap lifted" << LL_ENDL;
             system_cap = 0.f;
+            system_cap_reached = false;
         }
     }
     if (system_cap > 0.f)
