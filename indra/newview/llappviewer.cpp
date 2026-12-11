@@ -315,6 +315,9 @@ using namespace LL;
 #include "fsrebuildtrace.h" // <FS:Luna Witch/>
 #include "fsinstanceslots.h" // <FS:Luna Witch/>
 #include "bugsplatattributes.h"
+#if LL_LINUX
+#include <signal.h> // <FS:Luna Witch/> closing the splash screen
+#endif
 
 #ifdef LL_DISCORD
 #define DISCORDPP_IMPLEMENTATION
@@ -4248,6 +4251,21 @@ bool LLAppViewer::initWindow()
     //gViewerWindow->getWindow()->show();
 
     LL_INFOS("AppInit") << "Window initialization done." << LL_ENDL;
+
+    // <FS:Luna Witch> The window is up: close the start script's splash screen (linux_tools/wrapper.sh), and keep
+    // processes started from here (plugins, browsers) from inheriting its id
+#if LL_LINUX
+    if (const char* splash_pid = getenv("FS_SPLASH_PID"))
+    {
+        const long pid = strtol(splash_pid, nullptr, 10);
+        if (pid > 0)
+        {
+            kill((pid_t)pid, SIGTERM);
+        }
+        unsetenv("FS_SPLASH_PID");
+    }
+#endif
+    // </FS:Luna Witch>
 
     return true;
 }

@@ -91,6 +91,15 @@ RUN_PATH=`dirname "${SCRIPTSRC}" || echo .`
 echo "Running from ${RUN_PATH}"
 cd "${RUN_PATH}"
 
+# <FS:Luna Witch> The logo, shown until the viewer's window is up (it closes the splash screen), so a launch shows
+# at once. FS_NO_SPLASH=1 leaves it out.
+for SPLASH_IMAGE in *_icon.png; do break; done
+if [ -z "${FS_NO_SPLASH}" ] && [ -x bin/splash-screen ] && [ -f "${SPLASH_IMAGE}" ]; then
+    LD_LIBRARY_PATH="$PWD/lib:${LD_LIBRARY_PATH}" bin/splash-screen "${SPLASH_IMAGE}" &
+    export FS_SPLASH_PID=$!
+fi
+# </FS:Luna Witch>
+
 # Re-register the secondlife:// protocol handler every launch, for now.
 ./etc/register_secondlifeprotocol.sh
 
