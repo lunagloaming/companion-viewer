@@ -396,6 +396,74 @@ void FSTextureCacheStore::writeBC7(const LLUUID& id, S32 discard_level, const LL
     }
     FSImageBC7::addCacheWrite();
     noteStored(id, old_size, new_size, false);
+
+    const U32 width = bc7->getWidth();
+    const U32 height = bc7->getHeight();
+    if (discard_level == 0 && (width & (width - 1)) == 0 && (height & (height - 1)) == 0)
+    {
+        dropJ2CData(id);
+    }
+}
+
+bool FSTextureCacheStore::hasBC7(const LLUUID& id, S32 discard_level)
+{
+    if (!isInitialized() || discard_level < 0)
+    {
+        return false;
+    }
+    LLFILE* fp = open_for_reading(getBC7FileName(id));
+    if (!fp)
+    {
+        return false;
+    }
+    BC7Header header;
+    const bool ok = fread(&header, sizeof(BC7Header), 1, fp) == 1 && memcmp(header.magic, BC7_MAGIC, sizeof(BC7_MAGIC)) == 0
+                    && header.version == BC7_FORMAT_VERSION && header.discard >= 0 && header.discard <= discard_level
+                    && header.level_count > discard_level - header.discard;
+    fclose(fp);
+    return ok;
+}
+
+void FSTextureCacheStore::dropJ2CData(const LLUUID& id)
+{
+    const std::string file_name = getFileName(id);
+    LLFILE* fp = open_for_reading(file_name);
+    if (!fp)
+    {
+        return;
+    }
+    FileHeader header;
+    const S64 old_size = file_size_of(fp);
+    if (!readHeader(fp, old_size, header) || header.data_size <= J2C_HEADER_BYTES)
+    {
+        fclose(fp);
+        return;
+    }
+    const S32 preview_bytes = header.preview_width * header.preview_height * header.preview_components;
+    std::vector<U8> kept((size_t)preview_bytes + J2C_HEADER_BYTES);
+    const bool read_ok = fread(kept.data(), 1, kept.size(), fp) == kept.size();
+    fclose(fp);
+    if (!read_ok)
+    {
+        return;
+    }
+    header.data_size = J2C_HEADER_BYTES; // image_size stays: the rest is in the BC7 copy
+
+    const std::string temp_name = file_name + ".tmp" + LLUUID::generateNewID().asString().substr(0, 8);
+    LLFILE* out = LLFile::fopen(temp_name, LLFILE_MODE("wb"));
+    if (!out)
+    {
+        return;
+    }
+    bool ok = fwrite(&header, sizeof(FileHeader), 1, out) == 1;
+    ok = ok && fwrite(kept.data(), 1, kept.size(), out) == kept.size();
+    ok = (fclose(out) == 0) && ok;
+    if (!ok || !rename_into_place(temp_name, file_name))
+    {
+        LLFile::remove(temp_name);
+        return;
+    }
+    noteStored(id, old_size, (S64)sizeof(FileHeader) + (S64)kept.size());
 }
 
 bool FSTextureCacheStore::readHeader(LLFILE* fp, S64 file_size, FileHeader& header)
