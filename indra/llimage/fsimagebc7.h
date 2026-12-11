@@ -101,11 +101,13 @@ private:
 
 // The texture cache's BC7 copies (FSTextureCacheStore), handed to a decode by the texture fetcher. load
 // returns the cached copy whose level 0 is at the given discard level, or null; store keeps a copy just
-// made at that discard level. Both run on worker threads.
+// made at that discard level, or with null notes that BC7 would harm the texture there; rejected says it
+// was noted at this discard level or a blurrier one, so a copy isn't worth making. All run on worker threads.
 struct FSBC7CacheHooks
 {
     std::function<LLPointer<FSImageBC7>(S32 discard)> load;
     std::function<void(S32 discard, const LLPointer<FSImageBC7>& bc7)> store;
+    std::function<bool(S32 discard)> rejected;
 };
 
 // Compresses decoded textures to BC7 after they are shown: a texture is uploaded uncompressed first, and
@@ -117,7 +119,8 @@ namespace FSBC7Compressor
     U64 queue(const LLPointer<LLImageRaw>& source);
     // A copy of a decoded image to queue once its texture is uploaded, counted against the copies' memory
     // limit for as long as it lives; null when the copies already hold as much as allowed. Any thread.
-    // store, if set, is called on a compression thread with the result, so it can be cached.
+    // store, if set, is called on a compression thread with the result, so it can be cached (null when BC7
+    // would harm the image).
     LLPointer<LLImageRaw> makeSource(const LLImageRaw* decoded,
                                      std::function<void(const LLPointer<FSImageBC7>&)> store = nullptr);
     // A BC7 copy that is ready already (read from the texture cache): answered as a finished job, so it is

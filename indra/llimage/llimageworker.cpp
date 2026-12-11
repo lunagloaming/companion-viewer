@@ -275,7 +275,9 @@ bool ImageRequest::processRequest()
         // thread: a copy, since the image itself may be changed once it is handed over. Only colour images:
         // FSImageBC7::compress() turns down luminance (1 or 2 components), so they aren't copied.
         // The copies count against their limit from here on (FSBC7Compressor::makeSource), not only once queued.
-        if (mDecodedRaw && mCompressBC7 && mDecodedImageRaw->getComponents() >= 3)
+        // Not for a texture the cache knows BC7 harms at this discard level (it was tried before).
+        if (mDecodedRaw && mCompressBC7 && mDecodedImageRaw->getComponents() >= 3
+            && !(mBC7Cache.rejected && mDiscardLevel >= 0 && mBC7Cache.rejected(mDiscardLevel)))
         {
             std::function<void(const LLPointer<FSImageBC7>&)> store;
             if (mBC7Cache.store && mDiscardLevel >= 0)

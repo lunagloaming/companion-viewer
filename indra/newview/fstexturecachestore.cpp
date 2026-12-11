@@ -253,7 +253,7 @@ bool FSTextureCacheStore::readBC7Header(LLFILE* fp, S64 file_size, BC7Header& he
     if (file_size < (S64)sizeof(BC7Header) || fread(&header, sizeof(BC7Header), 1, fp) != 1
         || memcmp(header.magic, BC7_MAGIC, sizeof(BC7_MAGIC)) != 0 || header.version != BC7_FORMAT_VERSION
         || header.discard < 0 || (header.source_components != 3 && header.source_components != 4)
-        || header.level_count <= 0 || header.level_count > MAX_BC7_LEVELS)
+        || header.level_count < 0 || header.level_count > MAX_BC7_LEVELS)
     {
         return false;
     }
@@ -337,14 +337,16 @@ LLPointer<FSImageBC7> FSTextureCacheStore::readBC7(const LLUUID& id, S32 discard
 void FSTextureCacheStore::writeBC7(const LLUUID& id, S32 discard_level, const LLPointer<FSImageBC7>& bc7)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
-    if (!isInitialized() || mReadOnly || bc7.isNull() || discard_level < 0 || bc7->getLevels().empty()
-        || (S32)bc7->getLevels().size() > MAX_BC7_LEVELS)
+    const bool rejection = bc7.isNull();
+    if (!isInitialized() || mReadOnly || discard_level < 0
+        || (!rejection && (bc7->getLevels().empty() || (S32)bc7->getLevels().size() > MAX_BC7_LEVELS)))
     {
         return;
     }
     const std::string file_name = getBC7FileName(id);
 
-    // Kept when what is cached is at least as sharp
+    // A copy is kept when what is cached is a copy at least as sharp. A rejection is noted only where there
+    // is no copy, and replaces one noted at a blurrier level only.
     S64 old_size = 0;
     if (LLFILE* fp = open_for_reading(file_name))
     {
@@ -353,20 +355,22 @@ void FSTextureCacheStore::writeBC7(const LLUUID& id, S32 discard_level, const LL
         std::vector<BC7LevelInfo> old_table;
         const bool valid = readBC7Header(fp, old_size, old, old_table);
         fclose(fp);
-        if (valid && old.discard <= discard_level)
+        const bool old_is_copy = valid && old.level_count > 0;
+        if (valid && (rejection ? (old_is_copy || old.discard <= discard_level) : (old_is_copy && old.discard <= discard_level)))
         {
             touch_if_old(fsyspath(file_name));
             return;
         }
     }
 
-    const std::vector<FSImageBC7::Level>& levels = bc7->getLevels();
+    static const std::vector<FSImageBC7::Level> NO_LEVELS;
+    const std::vector<FSImageBC7::Level>& levels = rejection ? NO_LEVELS : bc7->getLevels();
     BC7Header header{};
     memcpy(header.magic, BC7_MAGIC, sizeof(BC7_MAGIC));
     header.version = BC7_FORMAT_VERSION;
     header.discard = discard_level;
-    header.source_components = bc7->getSourceComponents();
-    header.opaque = bc7->isOpaque() ? 1 : 0;
+    header.source_components = rejection ? 4 : bc7->getSourceComponents();
+    header.opaque = !rejection && bc7->isOpaque() ? 1 : 0;
     header.level_count = (S32)levels.size();
     std::vector<BC7LevelInfo> table;
     S64 new_size = (S64)sizeof(BC7Header);
@@ -383,7 +387,7 @@ void FSTextureCacheStore::writeBC7(const LLUUID& id, S32 discard_level, const LL
         return;
     }
     bool ok = fwrite(&header, sizeof(BC7Header), 1, out) == 1;
-    ok = ok && fwrite(table.data(), sizeof(BC7LevelInfo), table.size(), out) == table.size();
+    ok = ok && (table.empty() || fwrite(table.data(), sizeof(BC7LevelInfo), table.size(), out) == table.size());
     for (auto it = levels.rbegin(); ok && it != levels.rend(); ++it)
     {
         ok = fwrite(it->blocks.data(), 1, it->blocks.size(), out) == it->blocks.size();
@@ -394,8 +398,12 @@ void FSTextureCacheStore::writeBC7(const LLUUID& id, S32 discard_level, const LL
         LLFile::remove(temp_name);
         return;
     }
-    FSImageBC7::addCacheWrite();
     noteStored(id, old_size, new_size, false);
+    if (rejection)
+    {
+        return;
+    }
+    FSImageBC7::addCacheWrite();
 
     const U32 width = bc7->getWidth();
     const U32 height = bc7->getHeight();
@@ -403,6 +411,25 @@ void FSTextureCacheStore::writeBC7(const LLUUID& id, S32 discard_level, const LL
     {
         dropJ2CData(id);
     }
+}
+
+bool FSTextureCacheStore::isBC7Rejected(const LLUUID& id, S32 discard_level)
+{
+    if (!isInitialized() || discard_level < 0)
+    {
+        return false;
+    }
+    LLFILE* fp = open_for_reading(getBC7FileName(id));
+    if (!fp)
+    {
+        return false;
+    }
+    BC7Header header;
+    const bool rejected = fread(&header, sizeof(BC7Header), 1, fp) == 1 && memcmp(header.magic, BC7_MAGIC, sizeof(BC7_MAGIC)) == 0
+                          && header.version == BC7_FORMAT_VERSION && header.level_count == 0
+                          && discard_level <= header.discard;
+    fclose(fp);
+    return rejected;
 }
 
 bool FSTextureCacheStore::hasBC7(const LLUUID& id, S32 discard_level)

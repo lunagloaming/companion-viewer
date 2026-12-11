@@ -88,6 +88,9 @@ public:
     void writeBC7(const LLUUID& id, S32 discard_level, const LLPointer<FSImageBC7>& bc7);
     // Any thread. A BC7 copy at discard_level or sharper is cached (only its header is read).
     bool hasBC7(const LLUUID& id, S32 discard_level);
+    // Any thread. BC7 was found to harm the texture at discard_level or a blurrier one: writeBC7() with a
+    // null copy notes that in the .bc7 file, as a header with no levels (a real copy replaces it).
+    bool isBC7Rejected(const LLUUID& id, S32 discard_level);
     static constexpr S32 J2C_HEADER_BYTES = 600; // LLTextureCache's TEXTURE_CACHE_ENTRY_SIZE
     // Deletes every cached texture (Clear Cache).
     void removeAll();
@@ -120,7 +123,7 @@ private:
         S32 discard;            // the discard level of the largest level
         S32 source_components;  // 3 or 4
         S32 opaque;
-        S32 level_count;
+        S32 level_count;        // 0: BC7 harms the texture at this discard level (no copy)
     };
     struct BC7LevelInfo
     {

@@ -525,8 +525,8 @@ namespace
             sCompressingJobs.insert(job.id);
             lock.unlock();
             result.bc7 = FSImageBC7::compress(job.source);
-            if (result.bc7.notNull())
             {
+                // The result, or null when BC7 would harm the image: the cache remembers that too
                 const BC7SourceImage* source = dynamic_cast<const BC7SourceImage*>(job.source.get());
                 if (source && source->mStore)
                 {
