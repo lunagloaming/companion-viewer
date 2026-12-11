@@ -95,14 +95,25 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    // X11 first, as the viewer itself: under Wayland a program can't place its own window, and the compositor
-    // put the splash screen off centre. SDL_VIDEODRIVER, when set, still decides.
+    // X11 first, as the viewer itself: under Wayland a program can't place its own window. And a window the
+    // window manager leaves alone (override-redirect, like a tooltip): COSMIC placed even an X11 window where
+    // it liked, on another screen and off centre. SDL_VIDEODRIVER, when set, still decides.
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11,wayland");
+    SDL_SetHint(SDL_HINT_X11_FORCE_OVERRIDE_REDIRECT, "1");
     if (!SDL_Init(SDL_INIT_VIDEO)) // SIGTERM and SIGINT arrive as SDL_EVENT_QUIT
     {
         return 1;
     }
-    const SDL_DisplayID display = SDL_GetPrimaryDisplay();
+    // The screen the mouse is on, where the launcher was just clicked; else the primary one
+    float mouse_x = 0.f;
+    float mouse_y = 0.f;
+    SDL_GetGlobalMouseState(&mouse_x, &mouse_y);
+    const SDL_Point mouse{ (int)mouse_x, (int)mouse_y };
+    SDL_DisplayID display = SDL_GetDisplayForPoint(&mouse);
+    if (!display)
+    {
+        display = SDL_GetPrimaryDisplay();
+    }
     const SDL_DisplayMode* mode = display ? SDL_GetDesktopDisplayMode(display) : nullptr;
     int size = std::min(MAX_SIZE, std::max(image_width, image_height));
     if (mode && mode->h > 0)
