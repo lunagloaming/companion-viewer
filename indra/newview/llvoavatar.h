@@ -471,6 +471,7 @@ private:
     LLColor4        mMutedAVColor;
     LLFrameTimer    mFullyLoadedTimer;
     LLFrameTimer    mRuthTimer;
+    S32             mAppearanceRetries{0}; // <FS:Luna Witch/> [LLBUG] appearance requests sent while a cloud (updateRuthTimer)
 
     // variables to hold "slowness" status
     bool            mTooSlow{false};

@@ -9758,19 +9758,36 @@ bool LLVOAvatar::updateIsFullyLoaded()
 
 void LLVOAvatar::updateRuthTimer(bool loading)
 {
+    // <FS:Luna Witch> [LLBUG] A cloud (no shape, or no baked head, upper or lower body) whose appearance never
+    // arrived waited 120 s for its first re-request, and every 120 s after, silently: in crowded regions
+    // several avatars stayed clouds for minutes. Clouds are asked for again after 20, 40 and 80 s, then every
+    // 120 s as before, and each request is logged with what was missing. An avatar that is only still
+    // downloading its baked textures keeps the 120 s wait.
+    //if (isSelf() || !loading)
+    //{
+    //    return;
+    //}
     if (isSelf() || !loading)
     {
+        mAppearanceRetries = 0;
         return;
     }
+    // </FS:Luna Witch>
 
     if (mPreviousFullyLoaded)
     {
         mRuthTimer.reset();
+        mAppearanceRetries = 0; // <FS:Luna Witch/> [LLBUG]
         debugAvatarRezTime("AvatarRezCloudNotification","became cloud");
     }
 
-    const F32 LOADING_TIMEOUT__SECONDS = 120.f;
+    // <FS:Luna Witch> [LLBUG]
+    //const F32 LOADING_TIMEOUT__SECONDS = 120.f;
+    //if (mRuthTimer.getElapsedTimeF32() > LOADING_TIMEOUT__SECONDS)
+    const bool cloud = getHasMissingParts();
+    const F32 LOADING_TIMEOUT__SECONDS = (cloud && mAppearanceRetries < 3) ? 20.f * (F32)(1 << mAppearanceRetries) : 120.f;
     if (mRuthTimer.getElapsedTimeF32() > LOADING_TIMEOUT__SECONDS)
+    // </FS:Luna Witch>
     {
         LL_DEBUGS("Avatar") << avString()
                 << "Ruth Timer timeout: Missing texture data for '" << getFullname() << "' "
@@ -9780,6 +9797,20 @@ void LLVOAvatar::updateRuthTimer(bool loading)
                 << "( Head : " << isTextureDefined(TEX_HEAD_BAKED) << " )."
                 << LL_ENDL;
 
+        // <FS:Luna Witch> [LLBUG]
+        if (cloud)
+        {
+            ++mAppearanceRetries;
+            LL_INFOS("Avatar") << "Still a cloud after " << (S32)mRuthDebugTimer.getElapsedTimeF32()
+                               << " s, asking for appearance again (request " << mAppearanceRetries << "): " << getID()
+                               << " shape " << (visualParamWeightsAreDefault() ? "missing" : "loaded")
+                               << ", baked head " << (isTextureDefined(TEX_HEAD_BAKED) ? "defined" : "missing")
+                               << ", upper " << (isTextureDefined(TEX_UPPER_BAKED) ? "defined" : "missing")
+                               << ", lower " << (isTextureDefined(TEX_LOWER_BAKED) ? "defined" : "missing")
+                               << ", usable appearance " << (mFirstAppearanceMessageReceived ? "received" : "never received")
+                               << LL_ENDL;
+        }
+        // </FS:Luna Witch>
         LLAvatarPropertiesProcessor::getInstance()->sendAvatarTexturesRequest(getID());
         mRuthTimer.reset();
     }
