@@ -1116,6 +1116,10 @@ public:
     std::map<LLUUID, S32>                           mSimAttachments;
     S32                                             mLastCloudAttachmentCount;
     LLFrameTimer                                    mLastCloudAttachmentChangeTime;
+    // <FS:Luna Witch> [LLBUG] requests sent for missing attachments (updateIsFullyLoaded)
+    S32                                             mAttachmentRetries{0};
+    LLFrameTimer                                    mAttachmentRetryTimer;
+    // </FS:Luna Witch>
 
     //--------------------------------------------------------------------
     // HUD functions

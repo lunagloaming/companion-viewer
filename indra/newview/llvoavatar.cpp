@@ -228,7 +228,11 @@ const U32 LLVOAvatar::VISUAL_COMPLEXITY_UNKNOWN = 0;
 const F64 HUD_OVERSIZED_TEXTURE_DATA_SIZE = 1024 * 1024;
 
 const F32 MAX_TEXTURE_WAIT_TIME_SEC = 60.f;
-const F32 MAX_ATTACHMENT_WAIT_TIME_SEC = 60;
+// <FS:Luna Witch> [LLBUG] Missing attachments are asked for again meanwhile (updateIsFullyLoaded), and an avatar
+// without them shows as a cloud for up to 3 minutes: after 60 s, avatars showed without their mesh body or head.
+//const F32 MAX_ATTACHMENT_WAIT_TIME_SEC = 60;
+const F32 MAX_ATTACHMENT_WAIT_TIME_SEC = 180;
+// </FS:Luna Witch>
 
 const S32 MIN_NONTUNED_AVS = 5;
 
@@ -9738,11 +9742,30 @@ bool LLVOAvatar::updateIsFullyLoaded()
                     mLastCloudAttachmentChangeTime.reset();
                     loading = true;
                 }
+                // <FS:Luna Witch> [LLBUG] progress: start the requests for the rest afresh
+                mAttachmentRetries = 0;
+                mAttachmentRetryTimer.reset();
+                // </FS:Luna Witch>
             }
             else if (mLastCloudAttachmentChangeTime.getElapsedTimeF32() < MAX_ATTACHMENT_WAIT_TIME_SEC)
             {
                 // waiting
                 loading = true;
+                // <FS:Luna Witch> [LLBUG] Attachments that don't arrive were only waited for. Ask the region for the
+                // avatar again after 20, 40 and 80 s without progress, then every 120 s, and log what is missing.
+                const F32 retry_wait = mAttachmentRetries < 3 ? 20.f * (F32)(1 << mAttachmentRetries) : 120.f;
+                if (mAttachmentRetryTimer.getElapsedTimeF32() > retry_wait)
+                {
+                    ++mAttachmentRetries;
+                    mAttachmentRetryTimer.reset();
+                    LL_INFOS("Avatar") << "Attachments still missing after "
+                                       << (S32)mLastCloudAttachmentChangeTime.getElapsedTimeF32()
+                                       << " s without progress, asking for the avatar again (request " << mAttachmentRetries
+                                       << "): " << getID() << " has " << attachment_count << " of " << mSimAttachments.size()
+                                       << " attachments" << LL_ENDL;
+                    requestObjectUpdate();
+                }
+                // </FS:Luna Witch>
             }
             else if (!loading)
             {
