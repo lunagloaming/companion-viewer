@@ -2042,6 +2042,7 @@ bool LLTextureFetchWorker::doWork(S32 param)
             const LLUUID id = mID;
             bc7_cache.load = [store, id](S32 discard) { return store->readBC7(id, discard); };
             bc7_cache.store = [store, id](S32 discard, const LLPointer<FSImageBC7>& bc7) { store->writeBC7(id, discard, bc7); };
+            bc7_cache.rejected = [store, id](S32 discard) { return store->isBC7Rejected(id, discard); };
         }
         //mDecodeHandle = LLAppViewer::getImageDecodeThread()->decodeImage(mFormattedImage,
         //                                                               discard,
