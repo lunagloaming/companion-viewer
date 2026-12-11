@@ -81,8 +81,14 @@ public:
     bool remove(const LLUUID& id);
     // Any thread. The BC7 copy with its level 0 at discard_level, or null when there is none that sharp.
     LLPointer<FSImageBC7> readBC7(const LLUUID& id, S32 discard_level);
-    // Any thread. Keeps a BC7 copy made at discard_level, unless one at least as sharp is cached.
+    // Any thread. Keeps a BC7 copy made at discard_level, unless one at least as sharp is cached. A copy at
+    // full resolution, which a decode can always use (a power-of-two size), replaces the J2C data: the
+    // texture's file keeps its preview and only the J2C header (the first J2C_HEADER_BYTES), which the
+    // fetcher still reads for the image's size.
     void writeBC7(const LLUUID& id, S32 discard_level, const LLPointer<FSImageBC7>& bc7);
+    // Any thread. A BC7 copy at discard_level or sharper is cached (only its header is read).
+    bool hasBC7(const LLUUID& id, S32 discard_level);
+    static constexpr S32 J2C_HEADER_BYTES = 600; // LLTextureCache's TEXTURE_CACHE_ENTRY_SIZE
     // Deletes every cached texture (Clear Cache).
     void removeAll();
 
@@ -130,6 +136,7 @@ private:
 
     std::string getFileName(const LLUUID& id) const;
     bool readHeader(LLFILE* fp, S64 file_size, FileHeader& header);
+    void dropJ2CData(const LLUUID& id); // keeps the preview and the J2C header
     void noteStored(const LLUUID& id, S64 old_size, S64 new_size, bool texture_file = true);
     void startBackgroundWork(bool count_first);
     void stopBackgroundWork(); // waits for it; new work can be started again afterwards

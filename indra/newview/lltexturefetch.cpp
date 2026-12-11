@@ -488,6 +488,11 @@ private:
 
     // Locks:  Mw
     void removeFromCache();
+    // <FS:Luna Witch> The shared texture cache, when this texture's decode may use and keep BC7 copies in it
+    FSTextureCacheStore* getBC7CacheStore();
+    // Its J2C data is dropped but a BC7 copy covers the wanted discard level, for a decode that can use it
+    bool canDecodeFromBC7Cache();
+    // </FS:Luna Witch>
 
     // Threads:  Ttf
     // <FS:Ansariel> OpenSim compatibility
@@ -1362,6 +1367,20 @@ bool LLTextureFetchWorker::doWork(S32 param)
                 LL_WARNS(LOG_TXT) << mID << ": abort, failed to load local file " << mUrl << LL_ENDL;
                 return true;
             }
+            // <FS:Luna Witch> The shared texture cache drops a texture's J2C data, all but its header, once it holds a
+            // full-resolution BC7 copy: decode from that copy instead of downloading the rest (FSBC7CacheHooks).
+            // If the decode can't use it after all, it fails, the texture leaves the cache and is downloaded.
+            else if (canDecodeFromBC7Cache())
+            {
+                mLoadedDiscard = mDesiredDiscard;
+                setState(DECODE_IMAGE);
+                mInCache = true;
+                mWriteToCacheState = NOT_WRITE;
+                LL_DEBUGS(LOG_TXT) << mID << ": Cached as BC7. Desired Discard: " << mDesiredDiscard << LL_ENDL;
+                record(LLTextureFetch::sCacheHitRate, LLUnits::Ratio::fromValue(1));
+                return doWork(param);
+            }
+            // </FS:Luna Witch>
             // need more data
             else
             {
@@ -2018,17 +2037,11 @@ bool LLTextureFetchWorker::doWork(S32 param)
         // when it has one, and keeps the copy compressed after this decode otherwise. The store outlives the
         // decode and compression threads (LLAppViewer::cleanup stops them first).
         FSBC7CacheHooks bc7_cache;
-        FSTextureCacheStore* store = mCompressBC7 && mFTType != FTT_LOCAL_FILE && mUrl.compare(0, 7, "file://") != 0
-                                         ? mFetcher->mTextureCache->getSharedStore() : nullptr;
-        if (store)
+        if (FSTextureCacheStore* store = getBC7CacheStore())
         {
-            static LLCachedControl<bool> bc7_cache_enabled(gSavedSettings, "FSTextureCacheBC7", true);
-            if (bc7_cache_enabled)
-            {
-                const LLUUID id = mID;
-                bc7_cache.load = [store, id](S32 discard) { return store->readBC7(id, discard); };
-                bc7_cache.store = [store, id](S32 discard, const LLPointer<FSImageBC7>& bc7) { store->writeBC7(id, discard, bc7); };
-            }
+            const LLUUID id = mID;
+            bc7_cache.load = [store, id](S32 discard) { return store->readBC7(id, discard); };
+            bc7_cache.store = [store, id](S32 discard, const LLPointer<FSImageBC7>& bc7) { store->writeBC7(id, discard, bc7); };
         }
         //mDecodeHandle = LLAppViewer::getImageDecodeThread()->decodeImage(mFormattedImage,
         //                                                               discard,
@@ -2392,6 +2405,26 @@ bool LLTextureFetchWorker::deleteOK()
 }
 
 // Threads:  Ttf
+// <FS:Luna Witch>
+FSTextureCacheStore* LLTextureFetchWorker::getBC7CacheStore()
+{
+    static LLCachedControl<bool> bc7_cache_enabled(gSavedSettings, "FSTextureCacheBC7", true);
+    if (!bc7_cache_enabled || !mCompressBC7 || mFTType == FTT_LOCAL_FILE || mUrl.compare(0, 7, "file://") == 0)
+    {
+        return nullptr;
+    }
+    return mFetcher->mTextureCache->getSharedStore();
+}
+
+bool LLTextureFetchWorker::canDecodeFromBC7Cache()
+{
+    FSTextureCacheStore* store = getBC7CacheStore();
+    return store && !mNeedsAux && mDesiredDiscard >= 0 && mFormattedImage.notNull()
+           && mFormattedImage->getDataSize() >= FSTextureCacheStore::J2C_HEADER_BYTES
+           && mFormattedImage->getCodec() == IMG_CODEC_J2C && store->hasBC7(mID, mDesiredDiscard);
+}
+// </FS:Luna Witch>
+
 void LLTextureFetchWorker::removeFromCache()
 {
     if (!mInLocalCache)
