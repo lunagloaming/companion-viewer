@@ -95,6 +95,9 @@ int main(int argc, char** argv)
         return 1;
     }
 
+    // X11 first, as the viewer itself: under Wayland a program can't place its own window, and the compositor
+    // put the splash screen off centre. SDL_VIDEODRIVER, when set, still decides.
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11,wayland");
     if (!SDL_Init(SDL_INIT_VIDEO)) // SIGTERM and SIGINT arrive as SDL_EVENT_QUIT
     {
         return 1;
@@ -125,7 +128,21 @@ int main(int argc, char** argv)
     pixels.shrink_to_fit();
     SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND_PREMULTIPLIED);
     SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_LINEAR);
-    SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED_DISPLAY(display), SDL_WINDOWPOS_CENTERED_DISPLAY(display));
+    // Centred on the whole screen, panels included; placed again once shown, in case the window manager moved it
+    SDL_Rect bounds{};
+    const bool have_bounds = display && SDL_GetDisplayBounds(display, &bounds);
+    auto place = [&]()
+    {
+        if (have_bounds)
+        {
+            SDL_SetWindowPosition(window, bounds.x + (bounds.w - width) / 2, bounds.y + (bounds.h - height) / 2);
+        }
+        else
+        {
+            SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+        }
+    };
+    place();
 
     auto draw = [&]()
     {
@@ -137,6 +154,8 @@ int main(int argc, char** argv)
     };
     draw();
     SDL_ShowWindow(window);
+    place();
+    SDL_SyncWindow(window);
     draw();
 
     const Uint64 shown = SDL_GetTicks();
