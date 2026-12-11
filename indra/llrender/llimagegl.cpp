@@ -1794,11 +1794,26 @@ bool LLImageGL::createGLTexture(S32 discard_level, const LLImageRaw* imageraw, S
         }
         imageraw->mBC7Source = nullptr;
     }
+    // A copy read from the texture cache (FSTextureCacheStore) is swapped in the same way, without compressing
+    LLPointer<FSImageBC7> bc7_cached;
+    if (imageraw->mBC7Cached.notNull())
+    {
+        if (bc7Supported() && mUseMipMaps && imageraw->mBC7Cached->getWidth() == (U32)raw_w
+            && imageraw->mBC7Cached->getHeight() == (U32)raw_h)
+        {
+            bc7_cached = imageraw->mBC7Cached;
+        }
+        imageraw->mBC7Cached = nullptr;
+    }
     LLGLuint created_name = 0;
     LLGLuint* name_out = tex_name ? tex_name : &created_name;
     //return createGLTexture(discard_level, rawdata, false, usename, defer_copy, tex_name);
     const bool created = createGLTexture(discard_level, rawdata, false, usename, defer_copy, name_out);
-    if (created && bc7_source.notNull() && *name_out != 0)
+    if (created && bc7_cached.notNull() && *name_out != 0)
+    {
+        queueBC7Ready(bc7_cached, *name_out);
+    }
+    else if (created && bc7_source.notNull() && *name_out != 0)
     {
         queueBC7(bc7_source, *name_out);
     }
@@ -2787,6 +2802,19 @@ void LLImageGL::queueBC7(const LLPointer<LLImageRaw>& source, LLGLuint tex_name)
     // thread) is never taken for a cancelled one
     std::lock_guard<std::mutex> lock(sBC7JobMutex);
     const U64 id = FSBC7Compressor::queue(source);
+    if (id == 0)
+    {
+        return;
+    }
+    sBC7Jobs[id] = { this, tex_name, mCurrentDiscardLevel };
+    mBC7JobId = id;
+}
+
+void LLImageGL::queueBC7Ready(const LLPointer<FSImageBC7>& bc7, LLGLuint tex_name)
+{
+    cancelBC7();
+    std::lock_guard<std::mutex> lock(sBC7JobMutex);
+    const U64 id = FSBC7Compressor::queueReady(bc7);
     if (id == 0)
     {
         return;

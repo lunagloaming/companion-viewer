@@ -32,6 +32,7 @@
 #include "llpointer.h"
 #include "llrefcount.h"
 
+#include <functional>
 #include <vector>
 
 class LLImageRaw;
@@ -54,6 +55,12 @@ public:
     // Compresses an RGB or RGBA image with its whole mipmap chain, down to 1x1. Returns null when the
     // image has another number of channels, or when BC7 would harm it.
     static LLPointer<FSImageBC7> compress(const LLImageRaw* raw);
+    // Made from levels read back from the texture cache (largest first), or null if they don't form a
+    // mipmap chain of whole BC7 blocks.
+    static LLPointer<FSImageBC7> fromLevels(std::vector<Level>&& levels, S32 source_components, bool opaque);
+    // Level 0 decoded to an image with the source's channels (3 or 4), as JPEG 2000 decoding would have
+    // given it, or null.
+    LLPointer<LLImageRaw> decodeToRaw() const;
 
     const std::vector<Level>& getLevels() const { return mLevels; }
     U32 getWidth() const { return mLevels.empty() ? 0 : mLevels[0].width; }
@@ -77,14 +84,28 @@ public:
         U32 dropped = 0;             // queued, then dropped to make room: left uncompressed
         U64 peak_source_bytes = 0;   // the most the copies held at once (from creation, waiting for upload too)
         U64 source_bytes = 0;        // what they hold now
+        U32 cache_hits = 0;          // textures taken from the texture cache's BC7 copies instead of decoded
+        U64 cache_microseconds = 0;  // reading and decoding those
+        U32 cache_writes = 0;        // BC7 copies kept in the texture cache
     };
     static Stats takeStats();
     static void addDecodeTime(U64 microseconds);
+    static void addCacheHit(U64 microseconds);
+    static void addCacheWrite();
 
 private:
     std::vector<Level> mLevels;
     S32 mSourceComponents = 0;
     bool mOpaque = false;
+};
+
+// The texture cache's BC7 copies (FSTextureCacheStore), handed to a decode by the texture fetcher. load
+// returns the cached copy whose level 0 is at the given discard level, or null; store keeps a copy just
+// made at that discard level. Both run on worker threads.
+struct FSBC7CacheHooks
+{
+    std::function<LLPointer<FSImageBC7>(S32 discard)> load;
+    std::function<void(S32 discard, const LLPointer<FSImageBC7>& bc7)> store;
 };
 
 // Compresses decoded textures to BC7 after they are shown: a texture is uploaded uncompressed first, and
@@ -96,7 +117,12 @@ namespace FSBC7Compressor
     U64 queue(const LLPointer<LLImageRaw>& source);
     // A copy of a decoded image to queue once its texture is uploaded, counted against the copies' memory
     // limit for as long as it lives; null when the copies already hold as much as allowed. Any thread.
-    LLPointer<LLImageRaw> makeSource(const LLImageRaw* decoded);
+    // store, if set, is called on a compression thread with the result, so it can be cached.
+    LLPointer<LLImageRaw> makeSource(const LLImageRaw* decoded,
+                                     std::function<void(const LLPointer<FSImageBC7>&)> store = nullptr);
+    // A BC7 copy that is ready already (read from the texture cache): answered as a finished job, so it is
+    // swapped in the same way. The returned id names the job (never 0).
+    U64 queueReady(const LLPointer<FSImageBC7>& bc7);
     // What every copy alive holds, in bytes. Any thread.
     S64 sourceBytes();
     // The job isn't wanted any more: its texture was replaced or freed. Any thread.

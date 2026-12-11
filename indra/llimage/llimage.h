@@ -256,6 +256,9 @@ public:
     // <FS:Luna Witch> A copy of the image the decode thread made for compressing to BC7 after the image is shown
     // (FSBC7Compressor), or null. LLImageGL queues it when it uploads the image, if the sizes still match.
     mutable LLPointer<LLImageRaw> mBC7Source;
+    // The texture cache's BC7 copy this image was decoded from, or null. LLImageGL swaps it in once the image
+    // is uploaded, instead of compressing the image again.
+    mutable LLPointer<FSImageBC7> mBC7Cached;
     // </FS:Luna Witch>
 
 

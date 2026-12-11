@@ -48,6 +48,8 @@
 namespace
 {
     constexpr char MAGIC[4] = { 'C', 'V', 'T', 'C' };
+    constexpr char BC7_MAGIC[4] = { 'C', 'V', 'B', '7' };
+    constexpr S32 MAX_BC7_LEVELS = 16; // 32768 pixels across
     // Trimming starts above the limit and stops at this share of it, so it doesn't run for every write
     constexpr F64 TRIM_LOW_WATER = 0.8;
     // A file read is marked as used again at most this often (each mark is a write to the file system)
@@ -240,6 +242,162 @@ std::string FSTextureCacheStore::getFileName(const LLUUID& id) const
     return gDirUtilp->add(gDirUtilp->add(mDir, name.substr(0, 2)), name + ".tex");
 }
 
+std::string FSTextureCacheStore::getBC7FileName(const LLUUID& id) const
+{
+    const std::string name = id.asString();
+    return gDirUtilp->add(gDirUtilp->add(mDir, name.substr(0, 2)), name + ".bc7");
+}
+
+bool FSTextureCacheStore::readBC7Header(LLFILE* fp, S64 file_size, BC7Header& header, std::vector<BC7LevelInfo>& levels)
+{
+    if (file_size < (S64)sizeof(BC7Header) || fread(&header, sizeof(BC7Header), 1, fp) != 1
+        || memcmp(header.magic, BC7_MAGIC, sizeof(BC7_MAGIC)) != 0 || header.version != BC7_FORMAT_VERSION
+        || header.discard < 0 || (header.source_components != 3 && header.source_components != 4)
+        || header.level_count <= 0 || header.level_count > MAX_BC7_LEVELS)
+    {
+        return false;
+    }
+    levels.resize(header.level_count);
+    if (fread(levels.data(), sizeof(BC7LevelInfo), levels.size(), fp) != levels.size())
+    {
+        return false;
+    }
+    S64 total = (S64)sizeof(BC7Header) + (S64)sizeof(BC7LevelInfo) * header.level_count;
+    for (const BC7LevelInfo& level : levels)
+    {
+        if (level.width == 0 || level.height == 0
+            || (S64)level.bytes != (S64)((level.width + 3) / 4) * ((level.height + 3) / 4) * 16)
+        {
+            return false;
+        }
+        total += level.bytes;
+    }
+    return total == file_size;
+}
+
+LLPointer<FSImageBC7> FSTextureCacheStore::readBC7(const LLUUID& id, S32 discard_level)
+{
+    LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
+    if (!isInitialized() || discard_level < 0)
+    {
+        return nullptr;
+    }
+    const std::string file_name = getBC7FileName(id);
+    LLFILE* fp = open_for_reading(file_name);
+    if (!fp)
+    {
+        return nullptr;
+    }
+    BC7Header header;
+    std::vector<BC7LevelInfo> table;
+    const S64 file_size = file_size_of(fp);
+    if (!readBC7Header(fp, file_size, header, table))
+    {
+        fclose(fp);
+        if (!mReadOnly)
+        {
+            const S64 size = (S64)LLFile::size(file_name);
+            if (LLFile::remove(file_name, ENOENT) == 0)
+            {
+                mUsage -= llmax(size, (S64)0);
+            }
+        }
+        return nullptr;
+    }
+    // The levels from discard_level down, which are the first ones in the file
+    const S32 skip = discard_level - header.discard;
+    const S32 needed = header.level_count - skip;
+    if (skip < 0 || needed <= 0)
+    {
+        fclose(fp);
+        return nullptr;
+    }
+    std::vector<FSImageBC7::Level> levels(needed);
+    bool ok = true;
+    for (S32 i = 0; i < needed && ok; ++i)
+    {
+        FSImageBC7::Level& level = levels[needed - 1 - i]; // largest first in memory
+        level.width = table[i].width;
+        level.height = table[i].height;
+        level.blocks.resize(table[i].bytes);
+        ok = fread(level.blocks.data(), 1, level.blocks.size(), fp) == level.blocks.size();
+    }
+    fclose(fp);
+    if (!ok)
+    {
+        return nullptr;
+    }
+    if (!mReadOnly)
+    {
+        touch_if_old(fsyspath(file_name));
+    }
+    return FSImageBC7::fromLevels(std::move(levels), header.source_components, header.opaque != 0);
+}
+
+void FSTextureCacheStore::writeBC7(const LLUUID& id, S32 discard_level, const LLPointer<FSImageBC7>& bc7)
+{
+    LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
+    if (!isInitialized() || mReadOnly || bc7.isNull() || discard_level < 0 || bc7->getLevels().empty()
+        || (S32)bc7->getLevels().size() > MAX_BC7_LEVELS)
+    {
+        return;
+    }
+    const std::string file_name = getBC7FileName(id);
+
+    // Kept when what is cached is at least as sharp
+    S64 old_size = 0;
+    if (LLFILE* fp = open_for_reading(file_name))
+    {
+        old_size = file_size_of(fp);
+        BC7Header old{};
+        std::vector<BC7LevelInfo> old_table;
+        const bool valid = readBC7Header(fp, old_size, old, old_table);
+        fclose(fp);
+        if (valid && old.discard <= discard_level)
+        {
+            touch_if_old(fsyspath(file_name));
+            return;
+        }
+    }
+
+    const std::vector<FSImageBC7::Level>& levels = bc7->getLevels();
+    BC7Header header{};
+    memcpy(header.magic, BC7_MAGIC, sizeof(BC7_MAGIC));
+    header.version = BC7_FORMAT_VERSION;
+    header.discard = discard_level;
+    header.source_components = bc7->getSourceComponents();
+    header.opaque = bc7->isOpaque() ? 1 : 0;
+    header.level_count = (S32)levels.size();
+    std::vector<BC7LevelInfo> table;
+    S64 new_size = (S64)sizeof(BC7Header);
+    for (auto it = levels.rbegin(); it != levels.rend(); ++it) // smallest first
+    {
+        table.push_back({ it->width, it->height, (U32)it->blocks.size() });
+        new_size += (S64)sizeof(BC7LevelInfo) + (S64)it->blocks.size();
+    }
+
+    const std::string temp_name = file_name + ".tmp" + LLUUID::generateNewID().asString().substr(0, 8);
+    LLFILE* out = LLFile::fopen(temp_name, LLFILE_MODE("wb"));
+    if (!out)
+    {
+        return;
+    }
+    bool ok = fwrite(&header, sizeof(BC7Header), 1, out) == 1;
+    ok = ok && fwrite(table.data(), sizeof(BC7LevelInfo), table.size(), out) == table.size();
+    for (auto it = levels.rbegin(); ok && it != levels.rend(); ++it)
+    {
+        ok = fwrite(it->blocks.data(), 1, it->blocks.size(), out) == it->blocks.size();
+    }
+    ok = (fclose(out) == 0) && ok;
+    if (!ok || !rename_into_place(temp_name, file_name))
+    {
+        LLFile::remove(temp_name);
+        return;
+    }
+    FSImageBC7::addCacheWrite();
+    noteStored(id, old_size, new_size, false);
+}
+
 bool FSTextureCacheStore::readHeader(LLFILE* fp, S64 file_size, FileHeader& header)
 {
     if (file_size < (S64)sizeof(FileHeader) || fread(&header, sizeof(FileHeader), 1, fp) != 1)
@@ -392,8 +550,9 @@ bool FSTextureCacheStore::write(const LLUUID& id, const U8* data, S32 data_size,
     return true;
 }
 
-void FSTextureCacheStore::noteStored(const LLUUID& id, S64 old_size, S64 new_size)
+void FSTextureCacheStore::noteStored(const LLUUID& id, S64 old_size, S64 new_size, bool texture_file)
 {
+    if (texture_file) // mKnown lists the texture files only (readPreview opens them)
     {
         LLMutexLock lock(&mKnownMutex);
         mKnown.insert(id);
@@ -458,6 +617,13 @@ bool FSTextureCacheStore::remove(const LLUUID& id)
     if (mReadOnly)
     {
         return false;
+    }
+    // The BC7 copy goes with it: it was made from the same data
+    const std::string bc7_name = getBC7FileName(id);
+    const S64 bc7_size = (S64)LLFile::size(bc7_name);
+    if (LLFile::remove(bc7_name, ENOENT) == 0)
+    {
+        mUsage -= llmax(bc7_size, (S64)0);
     }
     const std::string file_name = getFileName(id);
     const S64 size = (S64)LLFile::size(file_name);
@@ -646,17 +812,20 @@ void FSTextureCacheStore::count()
             continue;
         }
         const std::string name = utf8_file_name(it->path());
-        if (has_suffix(name, ".tex"))
+        if (has_suffix(name, ".tex") || has_suffix(name, ".bc7"))
         {
             LLUUID id;
             const uintmax_t size = it->file_size(file_ec);
             if (!file_ec && id.set(name.substr(0, name.size() - 4), false))
             {
-                found.insert(id);
+                if (has_suffix(name, ".tex"))
+                {
+                    found.insert(id);
+                }
                 total += (S64)size;
             }
         }
-        else if (!mReadOnly && name.find(".tex.tmp") != std::string::npos)
+        else if (!mReadOnly && (name.find(".tex.tmp") != std::string::npos || name.find(".bc7.tmp") != std::string::npos))
         {
             const auto written = it->last_write_time(file_ec);
             if (!file_ec && now - written > STALE_TEMP_AGE)
@@ -733,6 +902,7 @@ void FSTextureCacheStore::scanAndTrim()
         S64 size;
         std::filesystem::path path;
         LLUUID id;
+        bool texture_file; // .tex, not .bc7
     };
     std::vector<CachedFile> files;
     S64 total = 0;
@@ -748,7 +918,8 @@ void FSTextureCacheStore::scanAndTrim()
         }
         const std::string name = utf8_file_name(it->path());
         LLUUID id;
-        if (!has_suffix(name, ".tex") || !id.set(name.substr(0, name.size() - 4), false))
+        const bool texture_file = has_suffix(name, ".tex");
+        if ((!texture_file && !has_suffix(name, ".bc7")) || !id.set(name.substr(0, name.size() - 4), false))
         {
             continue;
         }
@@ -762,7 +933,7 @@ void FSTextureCacheStore::scanAndTrim()
         {
             continue;
         }
-        files.push_back({ time, (S64)size, it->path(), id });
+        files.push_back({ time, (S64)size, it->path(), id, texture_file });
         total += (S64)size;
     }
     if (mStopping)
@@ -790,12 +961,15 @@ void FSTextureCacheStore::scanAndTrim()
         {
             total -= file.size;
             ++removed;
-            LLMutexLock lock(&mKnownMutex);
-            mKnown.erase(file.id);
+            if (file.texture_file)
+            {
+                LLMutexLock lock(&mKnownMutex);
+                mKnown.erase(file.id);
+            }
         }
         // a file another program holds open can't be removed on Windows: it is trimmed next time
     }
     mUsage = total;
-    LL_INFOS("TextureCache") << "Shared texture cache trimmed: " << removed << " textures removed, " << total / (1024 * 1024)
+    LL_INFOS("TextureCache") << "Shared texture cache trimmed: " << removed << " files removed, " << total / (1024 * 1024)
                              << " MB left (" << timer.getElapsedTimeF32() << " s)" << LL_ENDL;
 }

@@ -28,6 +28,7 @@
 #ifndef FS_TEXTURECACHESTORE_H
 #define FS_TEXTURECACHESTORE_H
 
+#include "fsimagebc7.h"
 #include "llimage.h"
 #include "llmutex.h"
 #include "lluuid.h"
@@ -46,6 +47,11 @@
 // <folder>/<first two hex digits of the id>/<id>.tex:
 //   FileHeader, then the preview (w * h * c bytes, at most 1 KB), then data_size bytes of the image as
 //   received (J2C), of an image of image_size bytes in all.
+//
+// <folder>/<first two hex digits of the id>/<id>.bc7, beside it once the texture has been compressed to BC7:
+//   BC7Header, then a BC7LevelInfo per mipmap level and the levels' blocks, both smallest level first, so
+//   a blurrier copy is a prefix of the file. A decode at a discard level the copy covers takes the image
+//   from here instead of decoding the J2C data (FSBC7CacheHooks).
 //
 // The size limit is kept by deleting the files used least recently (by modification time, refreshed when
 // a file is read) on a background thread, which also counts the folder at startup. Deleting a file another
@@ -73,6 +79,10 @@ public:
     // Main thread: the preview, or null. Only opens files known to exist, once the folder has been counted.
     LLPointer<LLImageRaw> readPreview(const LLUUID& id, S32& discard_level);
     bool remove(const LLUUID& id);
+    // Any thread. The BC7 copy with its level 0 at discard_level, or null when there is none that sharp.
+    LLPointer<FSImageBC7> readBC7(const LLUUID& id, S32 discard_level);
+    // Any thread. Keeps a BC7 copy made at discard_level, unless one at least as sharp is cached.
+    void writeBC7(const LLUUID& id, S32 discard_level, const LLPointer<FSImageBC7>& bc7);
     // Deletes every cached texture (Clear Cache).
     void removeAll();
 
@@ -97,11 +107,30 @@ private:
         S32 preview_discard;
     };
     static constexpr U32 FORMAT_VERSION = 1;
+    struct BC7Header
+    {
+        char magic[4];
+        U32 version;
+        S32 discard;            // the discard level of the largest level
+        S32 source_components;  // 3 or 4
+        S32 opaque;
+        S32 level_count;
+    };
+    struct BC7LevelInfo
+    {
+        U32 width;
+        U32 height;
+        U32 bytes;
+    };
+    static constexpr U32 BC7_FORMAT_VERSION = 1;
+    std::string getBC7FileName(const LLUUID& id) const;
+    // Reads and checks a BC7 file's header and level table (smallest level first)
+    bool readBC7Header(LLFILE* fp, S64 file_size, BC7Header& header, std::vector<BC7LevelInfo>& levels);
     static constexpr S32 MAX_PREVIEW_BYTES = 16 * 16 * 4;
 
     std::string getFileName(const LLUUID& id) const;
     bool readHeader(LLFILE* fp, S64 file_size, FileHeader& header);
-    void noteStored(const LLUUID& id, S64 old_size, S64 new_size);
+    void noteStored(const LLUUID& id, S64 old_size, S64 new_size, bool texture_file = true);
     void startBackgroundWork(bool count_first);
     void stopBackgroundWork(); // waits for it; new work can be started again afterwards
     void backgroundWork(bool count_first);

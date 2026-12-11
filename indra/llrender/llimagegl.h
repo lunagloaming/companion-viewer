@@ -266,6 +266,7 @@ public:
     static void applyCompressedBC7();
 private:
     void queueBC7(const LLPointer<LLImageRaw>& source, LLGLuint tex_name);
+    void queueBC7Ready(const LLPointer<FSImageBC7>& bc7, LLGLuint tex_name); // a copy from the texture cache
     void cancelBC7();   // the texture is changing: a BC7 copy on its way would be stale
     bool swapInBC7(const FSImageBC7& bc7);
     U64 mBC7JobId = 0;  // guarded by the job list's mutex

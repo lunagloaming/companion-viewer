@@ -79,6 +79,9 @@ namespace
     std::atomic<U64> sMicroseconds{ 0 };
     std::atomic<U64> sBytesSaved{ 0 };
     std::atomic<U64> sDecodeMicroseconds{ 0 };
+    std::atomic<U32> sCacheHits{ 0 };
+    std::atomic<U64> sCacheMicroseconds{ 0 };
+    std::atomic<U32> sCacheWrites{ 0 };
     std::atomic<U32> sSkippedBacklog{ 0 };  // decoded while the copies were at their limit: no copy made
     std::atomic<U32> sDroppedJobs{ 0 };     // queued, then dropped to make room
     std::atomic<S64> sPeakSourceBytes{ 0 }; // the most the copies held at once
@@ -170,6 +173,74 @@ U64 FSImageBC7::getBytes() const
     return bytes;
 }
 
+LLPointer<FSImageBC7> FSImageBC7::fromLevels(std::vector<Level>&& levels, S32 source_components, bool opaque)
+{
+    if (levels.empty() || (source_components != 3 && source_components != 4))
+    {
+        return nullptr;
+    }
+    U32 width = levels[0].width;
+    U32 height = levels[0].height;
+    for (const Level& level : levels)
+    {
+        if (level.width != width || level.height != height || level.blocks.size() != (size_t)blocks_in(width, height) * 16)
+        {
+            return nullptr;
+        }
+        width = llmax(width / 2, 1U);
+        height = llmax(height / 2, 1U);
+    }
+    LLPointer<FSImageBC7> image = new FSImageBC7;
+    image->mLevels = std::move(levels);
+    image->mSourceComponents = source_components;
+    image->mOpaque = opaque;
+    return image;
+}
+
+LLPointer<LLImageRaw> FSImageBC7::decodeToRaw() const
+{
+    if (mLevels.empty() || (mSourceComponents != 3 && mSourceComponents != 4))
+    {
+        return nullptr;
+    }
+    const Level& level = mLevels[0];
+    LLPointer<LLImageRaw> raw = new LLImageRaw((U16)level.width, (U16)level.height, (S8)mSourceComponents);
+    U8* out = raw->getData();
+    if (!out)
+    {
+        return nullptr;
+    }
+    const U32 blocks_x = (level.width + 3) / 4;
+    const U32 blocks_y = (level.height + 3) / 4;
+    const S32 components = mSourceComponents;
+    for (U32 by = 0; by < blocks_y; ++by)
+    {
+        for (U32 bx = 0; bx < blocks_x; ++bx)
+        {
+            bc7decomp::color_rgba decoded[16];
+            bc7decomp::unpack_bc7(&level.blocks[((size_t)by * blocks_x + bx) * 16], decoded);
+            const U32 valid_x = llmin(level.width - bx * 4, 4U);
+            const U32 valid_y = llmin(level.height - by * 4, 4U);
+            for (U32 y = 0; y < valid_y; ++y)
+            {
+                for (U32 x = 0; x < valid_x; ++x)
+                {
+                    const bc7decomp::color_rgba& texel = decoded[y * 4 + x];
+                    U8* pixel = out + (((size_t)(by * 4 + y) * level.width) + bx * 4 + x) * components;
+                    pixel[0] = texel.m_comps[0];
+                    pixel[1] = texel.m_comps[1];
+                    pixel[2] = texel.m_comps[2];
+                    if (components == 4)
+                    {
+                        pixel[3] = mOpaque ? 255 : texel.m_comps[3]; // as sampled (GL_TEXTURE_SWIZZLE_A)
+                    }
+                }
+            }
+        }
+    }
+    return raw;
+}
+
 FSImageBC7::Stats FSImageBC7::takeStats()
 {
     Stats stats;
@@ -180,6 +251,9 @@ FSImageBC7::Stats FSImageBC7::takeStats()
     stats.bytes_saved = sBytesSaved.exchange(0);
     stats.decode_microseconds = sDecodeMicroseconds.exchange(0);
     stats.skipped_backlog = sSkippedBacklog.exchange(0);
+    stats.cache_hits = sCacheHits.exchange(0);
+    stats.cache_microseconds = sCacheMicroseconds.exchange(0);
+    stats.cache_writes = sCacheWrites.exchange(0);
     stats.dropped = sDroppedJobs.exchange(0);
     stats.peak_source_bytes = (U64)llmax(sPeakSourceBytes.exchange(0), (S64)0);
     stats.source_bytes = (U64)llmax(FSBC7Compressor::sourceBytes(), (S64)0);
@@ -189,6 +263,17 @@ FSImageBC7::Stats FSImageBC7::takeStats()
 void FSImageBC7::addDecodeTime(U64 microseconds)
 {
     sDecodeMicroseconds += microseconds;
+}
+
+void FSImageBC7::addCacheHit(U64 microseconds)
+{
+    ++sCacheHits;
+    sCacheMicroseconds += microseconds;
+}
+
+void FSImageBC7::addCacheWrite()
+{
+    ++sCacheWrites;
 }
 
 LLPointer<FSImageBC7> FSImageBC7::compress(const LLImageRaw* raw)
@@ -356,8 +441,9 @@ namespace
     class BC7SourceImage : public LLImageRaw
     {
     public:
-        BC7SourceImage(const LLImageRaw* decoded)
-        :   LLImageRaw(decoded->getData(), decoded->getWidth(), decoded->getHeight(), decoded->getComponents())
+        BC7SourceImage(const LLImageRaw* decoded, std::function<void(const LLPointer<FSImageBC7>&)> store)
+        :   LLImageRaw(decoded->getData(), decoded->getWidth(), decoded->getHeight(), decoded->getComponents()),
+            mStore(std::move(store))
         {
             mCountedBytes = getData() ? (S64)getDataSize() : 0;
             const S64 now = (sSourceBytes += mCountedBytes);
@@ -372,6 +458,10 @@ namespace
         {
             sSourceBytes -= mCountedBytes;
         }
+
+    public:
+        // Keeps the finished copy in the texture cache, if asked to
+        std::function<void(const LLPointer<FSImageBC7>&)> mStore;
 
     private:
         S64 mCountedBytes = 0;
@@ -435,6 +525,14 @@ namespace
             sCompressingJobs.insert(job.id);
             lock.unlock();
             result.bc7 = FSImageBC7::compress(job.source);
+            if (result.bc7.notNull())
+            {
+                const BC7SourceImage* source = dynamic_cast<const BC7SourceImage*>(job.source.get());
+                if (source && source->mStore)
+                {
+                    source->mStore(result.bc7);
+                }
+            }
             job.source = nullptr;
             lock.lock();
             sCompressingJobs.erase(job.id);
@@ -500,7 +598,8 @@ void FSBC7Compressor::cancel(U64 id)
     }
 }
 
-LLPointer<LLImageRaw> FSBC7Compressor::makeSource(const LLImageRaw* decoded)
+LLPointer<LLImageRaw> FSBC7Compressor::makeSource(const LLImageRaw* decoded,
+                                                  std::function<void(const LLPointer<FSImageBC7>&)> store)
 {
     if (!decoded || !decoded->getData())
     {
@@ -512,12 +611,24 @@ LLPointer<LLImageRaw> FSBC7Compressor::makeSource(const LLImageRaw* decoded)
         ++sSkippedBacklog;
         return nullptr;
     }
-    LLPointer<LLImageRaw> copy = new BC7SourceImage(decoded);
+    LLPointer<LLImageRaw> copy = new BC7SourceImage(decoded, std::move(store));
     if (!copy->getData())
     {
         return nullptr;
     }
     return copy;
+}
+
+U64 FSBC7Compressor::queueReady(const LLPointer<FSImageBC7>& bc7)
+{
+    std::lock_guard<std::mutex> lock(sCompressMutex);
+    if (sCompressStopping || bc7.isNull())
+    {
+        return 0;
+    }
+    const U64 id = sNextJobId++;
+    sCompressResults.push_back({ id, bc7 });
+    return id;
 }
 
 S64 FSBC7Compressor::sourceBytes()

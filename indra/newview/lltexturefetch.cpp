@@ -2014,11 +2014,34 @@ bool LLTextureFetchWorker::doWork(S32 param)
         // In case worked manages to request decode, be shut down,
         // then init and request decode again with first decode
         // still in progress, assign a sufficiently unique id
+        // <FS:Luna Witch> The shared texture cache keeps each texture's BC7 copy too: a decode takes the image from it
+        // when it has one, and keeps the copy compressed after this decode otherwise. The store outlives the
+        // decode and compression threads (LLAppViewer::cleanup stops them first).
+        FSBC7CacheHooks bc7_cache;
+        FSTextureCacheStore* store = mCompressBC7 && mFTType != FTT_LOCAL_FILE && mUrl.compare(0, 7, "file://") != 0
+                                         ? mFetcher->mTextureCache->getSharedStore() : nullptr;
+        if (store)
+        {
+            static LLCachedControl<bool> bc7_cache_enabled(gSavedSettings, "FSTextureCacheBC7", true);
+            if (bc7_cache_enabled)
+            {
+                const LLUUID id = mID;
+                bc7_cache.load = [store, id](S32 discard) { return store->readBC7(id, discard); };
+                bc7_cache.store = [store, id](S32 discard, const LLPointer<FSImageBC7>& bc7) { store->writeBC7(id, discard, bc7); };
+            }
+        }
+        //mDecodeHandle = LLAppViewer::getImageDecodeThread()->decodeImage(mFormattedImage,
+        //                                                               discard,
+        //                                                               mNeedsAux,
+        //                                                               new DecodeResponder(mFetcher, mID, this),
+        //                                                               mCompressBC7);
         mDecodeHandle = LLAppViewer::getImageDecodeThread()->decodeImage(mFormattedImage,
                                                                        discard,
                                                                        mNeedsAux,
                                                                        new DecodeResponder(mFetcher, mID, this),
-                                                                       mCompressBC7); // <FS:Luna Witch/>
+                                                                       mCompressBC7,
+                                                                       bc7_cache);
+        // </FS:Luna Witch>
         if (mDecodeHandle == 0)
         {
             // Abort, failed to put into queue.
