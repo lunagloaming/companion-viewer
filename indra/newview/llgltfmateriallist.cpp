@@ -516,12 +516,24 @@ public:
     AssetLoadUserData() {}
     tinygltf::Model mModelIn;
     LLPointer<LLFetchedGLTFMaterial> mMaterial;
+    LLTimer mFetchTimer; // <FS:Luna Witch/> since the asset was asked for (FSTextureLoadDiagnostics)
 };
 
 void LLGLTFMaterialList::onAssetLoadComplete(const LLUUID& id, LLAssetType::EType asset_type, void* user_data, S32 status, LLExtStat ext_status)
 {
     LL_PROFILE_ZONE_NAMED("gltf asset callback");
     AssetLoadUserData* asset_data = (AssetLoadUserData*)user_data;
+
+    // <FS:Luna Witch> Diagnostics: a PBR material comes before its textures, so a slow one holds them all up
+    static LLCachedControl<bool> load_diagnostics(gSavedSettings, "FSTextureLoadDiagnostics", false);
+    static LLCachedControl<F32> slow_secs(gSavedSettings, "FSTextureLoadSlowSecs", 3.f);
+    const F32 fetch_secs = asset_data->mFetchTimer.getElapsedTimeF32();
+    if (load_diagnostics && fetch_secs > slow_secs)
+    {
+        LL_INFOS("TextureLoad") << "Slow material " << id << ": " << llformat("%.1f", fetch_secs)
+                                << " s from asking to receiving the asset (status " << status << ")" << LL_ENDL;
+    }
+    // </FS:Luna Witch>
 
     if (status != LL_ERR_NOERR)
     {
