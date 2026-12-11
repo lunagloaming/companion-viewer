@@ -48,14 +48,17 @@ public:
 
     // meant to resemble LLQueuedThread::handle_t
     typedef U32 handle_t;
-    // <FS:Luna Witch> compress_bc7: also hand over a copy of the result for BC7 compression (raw->mBC7Source)
+    // <FS:Luna Witch> compress_bc7: also hand over a copy of the result for BC7 compression (raw->mBC7Source).
+    // bc7_cache: take the image from the texture cache's BC7 copy when it has one (raw->mBC7Cached), and keep
+    // the copy compressed from this one there.
     //handle_t decodeImage(const LLPointer<LLImageFormatted>& image,
     //                     S32 discard, bool needs_aux,
     //                     const LLPointer<Responder>& responder);
     handle_t decodeImage(const LLPointer<LLImageFormatted>& image,
                          S32 discard, bool needs_aux,
                          const LLPointer<Responder>& responder,
-                         bool compress_bc7 = false);
+                         bool compress_bc7 = false,
+                         const FSBC7CacheHooks& bc7_cache = FSBC7CacheHooks());
     // </FS:Luna Witch>
     size_t getPending();
     size_t update(F32 max_time_ms);

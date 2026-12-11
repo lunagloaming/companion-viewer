@@ -152,6 +152,8 @@ public:
     U32 getEntries() { return mUseSharedStore ? mSharedStore.getEntries() : mHeaderEntriesInfo.mEntries; }
     // </FS:Luna Witch>
     U32 getMaxEntries() { return sCacheMaxEntries; };
+    // <FS:Luna Witch> The shared texture cache, or null when Linden Lab's is used (FSSharedCache off)
+    FSTextureCacheStore* getSharedStore() { return mUseSharedStore ? &mSharedStore : nullptr; }
     bool isInCache(const LLUUID& id) ;
     bool isInLocal(const LLUUID& id) ; //not thread safe at the moment
     LLMutex* getFastCacheMutex() { return &mFastCacheMutex; }

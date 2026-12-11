@@ -43,7 +43,8 @@ public:
                  // <FS:Luna Witch> compress_bc7
                  //U32 request_id);
                  U32 request_id,
-                 bool compress_bc7);
+                 bool compress_bc7,
+                 const FSBC7CacheHooks& bc7_cache);
                  // </FS:Luna Witch>
     virtual ~ImageRequest();
 
@@ -59,6 +60,7 @@ private:
     U32 mRequestId;
     bool mNeedsAux;
     bool mCompressBC7; // <FS:Luna Witch/>
+    FSBC7CacheHooks mBC7Cache; // <FS:Luna Witch/>
     // output
     LLPointer<LLImageRaw> mDecodedImageRaw;
     LLPointer<LLImageRaw> mDecodedImageAux;
@@ -102,7 +104,8 @@ LLImageDecodeThread::handle_t LLImageDecodeThread::decodeImage(
     // <FS:Luna Witch> compress_bc7
     //const LLPointer<LLImageDecodeThread::Responder>& responder)
     const LLPointer<LLImageDecodeThread::Responder>& responder,
-    bool compress_bc7)
+    bool compress_bc7,
+    const FSBC7CacheHooks& bc7_cache)
     // </FS:Luna Witch>
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
@@ -115,7 +118,7 @@ LLImageDecodeThread::handle_t LLImageDecodeThread::decodeImage(
     bool posted = mThreadPool->getQueue().post(
         // <FS:Luna Witch> compress_bc7
         //[req = ImageRequest(image, discard, needs_aux, responder, decode_id)]
-        [req = ImageRequest(image, discard, needs_aux, responder, decode_id, compress_bc7)]
+        [req = ImageRequest(image, discard, needs_aux, responder, decode_id, compress_bc7, bc7_cache)]
         // </FS:Luna Witch>
         () mutable
         {
@@ -149,12 +152,14 @@ ImageRequest::ImageRequest(const LLPointer<LLImageFormatted>& image,
                            // <FS:Luna Witch> compress_bc7
                            //U32 request_id)
                            U32 request_id,
-                           bool compress_bc7)
+                           bool compress_bc7,
+                           const FSBC7CacheHooks& bc7_cache)
                            // </FS:Luna Witch>
     : mFormattedImage(image),
       mDiscardLevel(discard),
       mNeedsAux(needs_aux),
       mCompressBC7(compress_bc7), // <FS:Luna Witch/>
+      mBC7Cache(bc7_cache), // <FS:Luna Witch/>
       mDecodedRaw(false),
       mDecodedAux(false),
       mResponder(responder),
@@ -205,6 +210,38 @@ bool ImageRequest::processRequest()
             {
                 mFormattedImage->setDiscardLevel(mDiscardLevel);
             }
+            // <FS:Luna Witch> The texture cache's BC7 copy, when it has one at this discard level, stands in for
+            // decoding: BC7 decodes many times faster than JPEG 2000, and needs no compressing again afterwards.
+            // Not for images that also need their alpha channel on its own (aux), which only J2C gives.
+            if (mBC7Cache.load && mCompressBC7 && !mNeedsAux && mDiscardLevel >= 0
+                && mFormattedImage->getCodec() == IMG_CODEC_J2C)
+            {
+                const auto decode_start = std::chrono::steady_clock::now();
+                LLPointer<FSImageBC7> cached = mBC7Cache.load(mDiscardLevel);
+                LLPointer<LLImageRaw> raw;
+                // The size JPEG 2000 decoding gives at this discard level (power-of-two textures only, where
+                // halving can't round differently)
+                const U32 full_width = (U32)mFormattedImage->getWidth();
+                const U32 full_height = (U32)mFormattedImage->getHeight();
+                if (cached.notNull() && cached->getSourceComponents() == mFormattedImage->getComponents()
+                    && (full_width & (full_width - 1)) == 0 && (full_height & (full_height - 1)) == 0
+                    && cached->getWidth() == llmax(full_width >> mDiscardLevel, 1U)
+                    && cached->getHeight() == llmax(full_height >> mDiscardLevel, 1U))
+                {
+                    raw = cached->decodeToRaw();
+                }
+                if (raw.notNull())
+                {
+                    FSImageBC7::addCacheHit((U64)std::chrono::duration_cast<std::chrono::microseconds>(
+                        std::chrono::steady_clock::now() - decode_start).count());
+                    raw->mBC7Cached = cached;
+                    mDecodedImageRaw = raw;
+                    mDecodedRaw = true;
+                    mErrorString.clear();
+                    return true; // done; no aux wanted
+                }
+            }
+            // </FS:Luna Witch>
             mDecodedImageRaw = new LLImageRaw(mFormattedImage->getWidth(),
                                               mFormattedImage->getHeight(),
                                               mFormattedImage->getComponents());
@@ -240,7 +277,12 @@ bool ImageRequest::processRequest()
         // The copies count against their limit from here on (FSBC7Compressor::makeSource), not only once queued.
         if (mDecodedRaw && mCompressBC7 && mDecodedImageRaw->getComponents() >= 3)
         {
-            mDecodedImageRaw->mBC7Source = FSBC7Compressor::makeSource(mDecodedImageRaw);
+            std::function<void(const LLPointer<FSImageBC7>&)> store;
+            if (mBC7Cache.store && mDiscardLevel >= 0)
+            {
+                store = [hook = mBC7Cache.store, discard = mDiscardLevel](const LLPointer<FSImageBC7>& bc7) { hook(discard, bc7); };
+            }
+            mDecodedImageRaw->mBC7Source = FSBC7Compressor::makeSource(mDecodedImageRaw, std::move(store));
         }
         // </FS:Luna Witch>
 

@@ -3104,6 +3104,17 @@
       <key>Value</key>
       <integer>1</integer>
     </map>
+    <key>FSTextureCacheBC7</key>
+    <map>
+      <key>Comment</key>
+      <string>With the shared texture cache (FSSharedCache) and BC7 compression on: keep each texture's BC7 copy in the cache too, and load it from there instead of decoding and compressing the texture again. The copies take several times the disk space of the textures as received.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
     <key>FSReadOnlyCacheRefreshSecs</key>
     <map>
       <key>Comment</key>

@@ -202,7 +202,7 @@ F32 FSTextureBudget::chooseBias(F32 current_bias, const Inputs& in)
                                       << " textures shrunk while on screen" << LL_ENDL;
         }
         const FSImageBC7::Stats bc7 = FSImageBC7::takeStats();
-        if (diagnostics && (bc7.compressed || bc7.rejected || bc7.skipped_backlog || bc7.dropped))
+        if (diagnostics && (bc7.compressed || bc7.rejected || bc7.skipped_backlog || bc7.dropped || bc7.cache_hits))
         {
             LL_INFOS("TextureMemory") << "BC7 last minute: " << bc7.compressed << " textures compressed, " << bc7.rejected
                                       << " left uncompressed (" << bc7.rejected_alpha << " of them for holes or specks in alpha), "
@@ -211,7 +211,9 @@ F32 FSTextureBudget::chooseBias(F32 current_bias, const Inputs& in)
                                       << (S32)(bc7.decode_microseconds / 1000) << " ms; skipped "
                                       << bc7.skipped_backlog << " textures while the copies were full, dropped "
                                       << bc7.dropped << " queued; copies peaked at " << (S32)(bc7.peak_source_bytes >> 20)
-                                      << " MB, now " << (S32)(bc7.source_bytes >> 20) << " MB" << LL_ENDL;
+                                      << " MB, now " << (S32)(bc7.source_bytes >> 20) << " MB; texture cache: "
+                                      << bc7.cache_hits << " taken from BC7 copies (" << (S32)(bc7.cache_microseconds / 1000)
+                                      << " ms reading and decoding), " << bc7.cache_writes << " copies kept" << LL_ENDL;
         }
         sBiasChanges = 0;
         sShrunkInView = 0;
