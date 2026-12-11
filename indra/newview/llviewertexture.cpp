@@ -1052,7 +1052,13 @@ bool LLViewerTexture::isSystemMemoryLow()
     return physical_low || commit_low;
 // <FS:Luna Witch> Linux memory pressure
 #elif LL_LINUX
-    return physical_low || is_linux_memory_pressure_high();
+    // Pressure counts only while available memory is also short (under a quarter of RAM): stalls also come
+    // from pages read back from swap (zram) long after the shortage that put them there, and taken alone
+    // they blurred every texture with 18 GB of 32 GB available (2026-12-10).
+    const bool pressure_high = is_linux_memory_pressure_high();
+    const F32 total_mb = (F32)LLMemory::getMaxMemKB().value() / 1024.f;
+    const bool available_short = total_mb <= 0.f || (F32)getFreeSystemMemory().value() < total_mb / 4.f;
+    return physical_low || (pressure_high && available_short);
 // </FS:Luna Witch>
 #else
     return physical_low;
