@@ -710,10 +710,14 @@ void LLViewerTexture::updateClass()
                                   << (S32)VRAM_SHORT_HOLD_SECS << " s" << LL_ENDL;
     };
 
-    // The NVIDIA counter counts evictions system-wide ("seen by system"), so one caused by another program or
-    // viewer only holds this viewer's textures when the card is nearly full for it too.
+    // The NVIDIA counter counts evictions system-wide ("seen by system"), so one caused by another program
+    // only holds this viewer's textures when the card is nearly full for it too. While other viewers share
+    // the card (FSInstanceSlots), an eviction holds them anyway: the viewers fill the card together, each
+    // leaving free memory the others count on, so none of them alone sees the card nearly full when it
+    // overflows.
     static S32 last_evictions = -1;
-    if (evictions > last_evictions && last_evictions >= 0 && card_free_mb >= 0 && card_free_mb < (S32)vram_reserve())
+    if (evictions > last_evictions && last_evictions >= 0 && card_free_mb >= 0
+        && (card_free_mb < (S32)vram_reserve() || instance_count > 1.f))
     {
         hold_textures("The driver moved video memory out to system memory");
     }
