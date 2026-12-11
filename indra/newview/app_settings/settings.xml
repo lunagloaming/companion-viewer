@@ -3027,6 +3027,28 @@
       <key>Value</key>
       <integer>0</integer>
     </map>
+    <key>FSTextureLoadDiagnostics</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug: log each texture whose fetch takes longer than FSTextureLoadSlowSecs, with the time it spent in each fetch state (cache, network, decode), and each PBR material asset that takes that long to arrive (TextureLoad).</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
+    <key>FSTextureLoadSlowSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug: with FSTextureLoadDiagnostics, textures and materials taking longer than this many seconds are logged.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>3.0</real>
+    </map>
     <key>FSMemoryDiagnostics</key>
     <map>
       <key>Comment</key>

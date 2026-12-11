@@ -3225,6 +3225,26 @@ bool LLTextureFetch::getRequestFinished(const LLUUID& id, S32& discard_level, S3
             sample(sCacheWriteLatency, cache_write_time);
 
             static LLCachedControl<F32> min_time_to_log(gSavedSettings, "TextureFetchMinTimeToLog", 2.f);
+            // <FS:Luna Witch> Diagnostics: where a slow texture's time went, by fetch state
+            static LLCachedControl<bool> load_diagnostics(gSavedSettings, "FSTextureLoadDiagnostics", false);
+            static LLCachedControl<F32> slow_secs(gSavedSettings, "FSTextureLoadSlowSecs", 3.f);
+            if (load_diagnostics && fetch_time > slow_secs)
+            {
+                std::string states;
+                for (const auto& [state, secs] : logged_state_timers)
+                {
+                    if (secs >= 0.05f && state >= 0 && state < (S32)LL_ARRAY_SIZE(sStateDescs))
+                    {
+                        states += llformat(" %s %.1f s,", sStateDescs[state], secs);
+                    }
+                }
+                LL_INFOS("TextureLoad") << "Slow texture " << id << " (discard " << discard_level << ", " << file_size
+                                        << " bytes): " << llformat("%.1f", fetch_time) << " s in all;" << states
+                                        << llformat(" other states %.1f s; cache read %.2f s, decode %.2f s",
+                                                    skipped_states_time, cache_read_time, decode_time)
+                                        << LL_ENDL;
+            }
+            // </FS:Luna Witch>
             if (fetch_time > min_time_to_log)
             {
                 //LL_INFOS() << "fetch_time: " << fetch_time << " cache_read_time: " << cache_read_time << " decode_time: " << decode_time << " cache_write_time: " << cache_write_time << LL_ENDL;
