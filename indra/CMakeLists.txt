@@ -200,6 +200,7 @@ endif (NOT USE_BUGSPLAT)
 
 if( LINUX )
     add_subdirectory(${VIEWER_PREFIX}linux_crash_logger)
+    add_subdirectory(${VIEWER_PREFIX}splash_screen) # <FS:Luna Witch/> splash screen
 endif()
 
 add_subdirectory(${LIBS_OPEN_PREFIX}llplugin)

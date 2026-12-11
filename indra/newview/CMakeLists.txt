@@ -2804,6 +2804,7 @@ if (LINUX)
     media_plugin_example
     llwebrtc
     linux-crash-logger
+    splash-screen # <FS:Luna Witch/>
     )
 
   add_custom_command(
