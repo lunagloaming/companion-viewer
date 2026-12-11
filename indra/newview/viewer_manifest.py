@@ -2198,6 +2198,7 @@ class LinuxManifest(ViewerManifest):
             # <FS:Beq> Package the independent crash reporter at the path the viewer launches.
             self.path("../linux_crash_logger/linux-crash-logger", "linux-crash-logger.bin")
             # </FS:Beq>
+            self.path("../splash_screen/splash-screen", "splash-screen") # <FS:Luna Witch/> shown by the start script
             self.path2basename("../llplugin/slplugin", "SLPlugin")
             #this copies over the python wrapper script, associated utilities and required libraries, see SL-321, SL-322 and SL-323
             # <FS:Ansariel> Remove VMP
