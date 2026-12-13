@@ -10923,7 +10923,10 @@ void LLVOAvatar::parseAppearanceMessage(LLMessageSystem* mesgsys, LLAppearanceMe
     LL_DEBUGS("AVAppearanceAttachments") << "Agent " << getID() << " has "
                                          << attach_count << " attachments" << LL_ENDL;
     size_t old_size = mSimAttachments.size();
-    mSimAttachments.clear();
+    // <FS:Luna Witch> [LLBUG] The list is read into a copy first: see below.
+    //mSimAttachments.clear();
+    std::map<LLUUID, S32> sim_attachments;
+    // </FS:Luna Witch>
     for (S32 attach_i = 0; attach_i < attach_count; attach_i++)
     {
         mesgsys->getUUIDFast(_PREHASH_AttachmentBlock, _PREHASH_ID, attachment_id, attach_i);
@@ -10934,7 +10937,8 @@ void LLVOAvatar::parseAppearanceMessage(LLMessageSystem* mesgsys, LLAppearanceMe
 
         if (attachment_id.notNull())
         {
-            mSimAttachments[attachment_id] = attach_point;
+            //mSimAttachments[attachment_id] = attach_point; // <FS:Luna Witch/> [LLBUG] into the copy
+            sim_attachments[attachment_id] = attach_point;
         }
         else
         {
@@ -10944,6 +10948,29 @@ void LLVOAvatar::parseAppearanceMessage(LLMessageSystem* mesgsys, LLAppearanceMe
                 << ", discarding" << LL_ENDL;
         }
     }
+
+    // <FS:Luna Witch> [LLBUG] The region resends an avatar's appearance when the viewer asks for it again (the
+    // 120 s Ruth timer). Seen on Second Life (2026-12-13): avatars whose attachments hadn't all arrived were shown
+    // without them 3 s after such a resend, which suggests it lists no attachments. Replacing the list with an empty
+    // one ended the wait for the missing attachments (updateIsFullyLoaded) at once. For other avatars, an empty
+    // list for the same COF version as the last message keeps the list we have; any other list replaces it as
+    // before. Every list is logged with its size, to show what the region sends.
+    if (!isSelf())
+    {
+        LL_INFOS("Avatar") << "Appearance message for " << getID() << ", version " << contents.mCOFVersion << ", lists "
+                           << sim_attachments.size() << " attachments (" << attach_count << " blocks), had "
+                           << old_size << " for version " << mLastUpdateReceivedCOFVersion << LL_ENDL;
+    }
+    if (!isSelf() && sim_attachments.empty() && old_size > 0 && contents.mCOFVersion == mLastUpdateReceivedCOFVersion)
+    {
+        LL_INFOS("Avatar") << "Keeping the " << old_size << " attachments listed before for " << getID()
+                           << ": same version, empty list" << LL_ENDL;
+    }
+    else
+    {
+        mSimAttachments.swap(sim_attachments);
+    }
+    // </FS:Luna Witch>
 
     // todo? Doesn't detect if attachments were switched
     if (old_size != mSimAttachments.size())
