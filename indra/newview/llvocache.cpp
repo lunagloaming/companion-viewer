@@ -1865,7 +1865,20 @@ void LLVOCache::writeToCache(U64 handle, const LLUUID& id, const LLVOCacheEntry:
 
         if(success)
         {
-            S32 num_entries = static_cast<S32>(cache_entry_map.size()); // if removal is enabled num_entries might be wrong
+            // <FS:Luna Witch> [LLBUG] The header counted every entry in the map, but the loop below skips invalid ones
+            // when removal is enabled, so the file held fewer entries than it said. On reading, the next "entry" was
+            // read past the end of the file, and the whole file was reported as corrupt ("Aborting cache file load ...
+            // cache file corruption!") and the region's cache marked dirty. Count only the entries that are written.
+            //S32 num_entries = static_cast<S32>(cache_entry_map.size()); // if removal is enabled num_entries might be wrong
+            S32 num_entries = 0;
+            for (const auto& cache_entry : cache_entry_map)
+            {
+                if (!removal_enabled || cache_entry.second->isValid())
+                {
+                    ++num_entries;
+                }
+            }
+            // </FS:Luna Witch>
             success = check_write(&apr_file, &num_entries, sizeof(S32));
             if (success)
             {
