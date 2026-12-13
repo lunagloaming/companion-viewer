@@ -944,6 +944,10 @@ void LLViewerTextureList::updateImageDecodePriority(LLViewerFetchedTexture* imag
         F32 wanted_off_screen = 0.f;
         F32 wanted_on_screen = 0.f;
         F32 wanted_important = 0.f;
+        F32 wanted_on_avatar = 0.f;
+        // Faces worn by avatars (bodies, heads, clothes, hair) give way last, after all the scenery on screen:
+        // a blurry wall is noticed less than a blurry face
+        constexpr F32 AVATAR_BIAS_THRESHOLD = 2.9f;
         // </FS:Luna Witch>
 
         U32 face_count = 0;
@@ -1000,9 +1004,14 @@ void LLViewerTextureList::updateImageDecodePriority(LLViewerFetchedTexture* imag
                     vsize /= min_scale;
 
                     // <FS:Luna Witch> What this face asks before the bias (the camera boost below included)
+                    const bool on_avatar = objp->isAttachment() && !objp->isHUDAttachment();
                     if (!face->mInFrustum)
                     {
                         wanted_off_screen = llmax(wanted_off_screen, vsize);
+                    }
+                    else if (on_avatar)
+                    {
+                        wanted_on_avatar = llmax(wanted_on_avatar, vsize * llmax(face->mImportanceToCamera * budget_camera_boost, 1.f));
                     }
                     else
                     {
@@ -1015,7 +1024,11 @@ void LLViewerTextureList::updateImageDecodePriority(LLViewerFetchedTexture* imag
 
                     // apply bias to offscreen faces all the time, but only to onscreen faces when bias is large
                     // use mImportanceToCamera to make bias switch a bit more gradual
-                    if (!face->mInFrustum || LLViewerTexture::sDesiredDiscardBias > 1.9f + face->mImportanceToCamera / 2.f)
+                    // <FS:Luna Witch> ... and to faces worn by avatars only above AVATAR_BIAS_THRESHOLD
+                    //if (!face->mInFrustum || LLViewerTexture::sDesiredDiscardBias > 1.9f + face->mImportanceToCamera / 2.f)
+                    if (!face->mInFrustum
+                        || LLViewerTexture::sDesiredDiscardBias > (on_avatar ? AVATAR_BIAS_THRESHOLD : 1.9f + face->mImportanceToCamera / 2.f))
+                    // </FS:Luna Witch>
                     {
                         vsize /= bias;
                     }
@@ -1069,6 +1082,7 @@ void LLViewerTextureList::updateImageDecodePriority(LLViewerFetchedTexture* imag
         imagep->mWantedOffScreen = wanted_off_screen;
         imagep->mWantedOnScreen = wanted_on_screen;
         imagep->mWantedOnScreenImportant = wanted_important;
+        imagep->mWantedOnAvatar = wanted_on_avatar;
         imagep->mWantedInView = on_screen;
         imagep->mWantedFixed = face_count > max_faces_to_check;
         // </FS:Luna Witch>

@@ -438,6 +438,7 @@ public:
     F32 mWantedOffScreen = 0.f;         // largest size asked by a face off screen
     F32 mWantedOnScreen = 0.f;          // largest size asked by a face on screen of little importance to the camera
     F32 mWantedOnScreenImportant = 0.f; // largest size asked by a face on screen of importance 0.2 or more
+    F32 mWantedOnAvatar = 0.f;          // largest size asked by a face on screen worn by an avatar (not a HUD)
     bool mWantedInView = false;         // any face on screen
     bool mWantedFixed = true;           // not changed by the bias (boosted, or on too many faces to check)
     // Bytes this texture would take at each candidate bias, and takes now, in KB, as last added to the budget's totals

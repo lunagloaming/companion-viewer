@@ -3737,6 +3737,7 @@ void LLViewerLODTexture::predictGPUBytes(const F32* biases, S32 count, U64* byte
     const F32 off_screen = levels_for(mWantedOffScreen);
     const F32 on_screen = levels_for(mWantedOnScreen);
     const F32 important = levels_for(mWantedOnScreenImportant);
+    const F32 on_avatar = levels_for(mWantedOnAvatar);
     const F32 kept = levels_for(mMaxVirtualSize);
 
     F32 draw_levels = 0.f;
@@ -3756,11 +3757,12 @@ void LLViewerLODTexture::predictGPUBytes(const F32* biases, S32 count, U64* byte
     {
         const F32 bias = biases[i];
         // LLViewerTextureList::updateImageDecodePriority divides sizes by 4^(bias - 1), the bias limited by
-        // the image's size: off screen always, on screen above 1.9 + importance / 2.
+        // the image's size: off screen always, on screen above 1.9 + importance / 2, worn by an avatar above 2.9.
         const F32 scale_levels = llclamp(max_discard - 2.f, 1.f, bias) - 1.f;
         F32 levels = off_screen + scale_levels;
         levels = llmin(levels, on_screen + (bias > 1.9f ? scale_levels : 0.f));
         levels = llmin(levels, important + (bias > 2.4f ? scale_levels : 0.f));
+        levels = llmin(levels, on_avatar + (bias > 2.9f ? scale_levels : 0.f));
         // mMaxVirtualSize is reset (so that it can fall) only above these biases
         if (bias <= 1.f || (mWantedInView && bias <= 1.5f))
         {
