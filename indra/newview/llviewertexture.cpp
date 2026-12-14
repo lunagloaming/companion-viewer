@@ -67,6 +67,42 @@
 #include "llrendertarget.h" // <FS:Luna Witch/>
 ///////////////////////////////////////////////////////////////////////////////
 
+// <FS:Luna Witch> This viewer's own memory in swap, for the system memory limit (LLViewerTexture::updateClass)
+namespace
+{
+    // VmSwap, read at most once a second; 0 where it isn't known
+    F32 own_swap_mb()
+    {
+        static F32 swap_mb = 0.f;
+#if LL_LINUX
+        static LLFrameTimer read_timer;
+        static bool read_once = false;
+        if (read_once && read_timer.getElapsedTimeF32() < 1.f)
+        {
+            return swap_mb;
+        }
+        read_once = true;
+        read_timer.reset();
+        if (FILE* f = fopen("/proc/self/status", "r"))
+        {
+            char line[256];
+            unsigned long long swap_kb = 0;
+            while (fgets(line, sizeof(line), f))
+            {
+                if (sscanf(line, "VmSwap: %llu", &swap_kb) == 1)
+                {
+                    break;
+                }
+            }
+            fclose(f);
+            swap_mb = (F32)swap_kb / 1024.f;
+        }
+#endif
+        return swap_mb;
+    }
+}
+// </FS:Luna Witch>
+
 // statics
 LLPointer<LLViewerTexture>        LLViewerTexture::sNullImagep = nullptr;
 LLPointer<LLViewerTexture>        LLViewerTexture::sBlackImagep = nullptr;
@@ -668,6 +704,9 @@ void LLViewerTexture::updateClass()
     // below never fired. What this viewer uses plus what the system has available stays about the same while
     // its textures grow or shrink, so the limit holds steady, and several viewers share the memory as they
     // share the card. A budget set by hand is left alone.
+    // What is in swap counts as neither held nor available: swap here is usually zram, which keeps available
+    // memory high by moving the viewer's memory out, so counting its use in full counted that memory twice
+    // (2026-12-13: a viewer allowed 11.4 GB had 5.7 GB of it in swap and thrashed).
     F32 system_limit = 0.f;
 #if LL_LINUX
     static LLCachedControl<U32> ram_reserve(gSavedSettings, "FSTextureSystemMemoryReserve", 0);
@@ -679,7 +718,7 @@ void LLViewerTexture::updateClass()
         {
             // Left for the system and other programs: an eighth of the memory, at least 2 GB, unless set
             const F32 reserve = ram_reserve() > 0 ? (F32)ram_reserve() : llmax(2048.f, total_mb / 8.f);
-            system_limit = llmax(used + available_mb - reserve, MIN_VRAM_BUDGET);
+            system_limit = llmax(llmax(used - own_swap_mb(), 0.f) + available_mb - reserve, MIN_VRAM_BUDGET);
             target = llmin(target, system_limit);
         }
     }
