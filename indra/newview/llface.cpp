@@ -2879,15 +2879,19 @@ bool LLFace::fsCanHideInPlace()
 void LLFace::setVertexBuffer(LLVertexBuffer* buffer)
 {
     mFSBatchedAlphaClass = -1; // <FS:Luna Witch/> set again when the face is put into a batch
-    if (buffer)
-    {
-        LLSculptIDSize::instance().inc(mDrawablep, buffer->getSize() + buffer->getIndicesSize());
-    }
+    // <FS:Luna Witch> [LLBUG] LLSculptIDSize sums each mesh's vertex buffer sizes, but nothing reads the
+    // sums any more and nothing marks a mesh unloaded, so the bookkeeping only costs time: its sorted
+    // tables took about 8% of the main thread while a crowd loaded. Skip it.
+    //if (buffer)
+    //{
+    //    LLSculptIDSize::instance().inc(mDrawablep, buffer->getSize() + buffer->getIndicesSize());
+    //}
 
-    if (mVertexBuffer)
-    {
-        LLSculptIDSize::instance().dec(mDrawablep);
-    }
+    //if (mVertexBuffer)
+    //{
+    //    LLSculptIDSize::instance().dec(mDrawablep);
+    //}
+    // </FS:Luna Witch>
 
     mVertexBuffer = buffer;
     llassert(verify());
@@ -2896,10 +2900,12 @@ void LLFace::setVertexBuffer(LLVertexBuffer* buffer)
 void LLFace::clearVertexBuffer()
 {
     mFSBatchedAlphaClass = -1; // <FS:Luna Witch/>
-    if (mVertexBuffer)
-    {
-        LLSculptIDSize::instance().dec(mDrawablep);
-    }
+    // <FS:Luna Witch> [LLBUG] Skipped like the sums in setVertexBuffer: nothing reads them.
+    //if (mVertexBuffer)
+    //{
+    //    LLSculptIDSize::instance().dec(mDrawablep);
+    //}
+    // </FS:Luna Witch>
 
     mVertexBuffer = NULL;
 }
