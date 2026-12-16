@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Tak" name="cv_greetings_thanks">
+	<string name="not_thanks">Ikke en tak.</string>
+	<string name="thanks_no_names">En tak, men ingen navne at lede efter.</string>
+	<string name="thanks_names">En tak. Ord der ledes efter i navnene på givere, der venter på en tak: [NAMES]</string>
+	<text name="thanks_help">En linje, du siger i chat i nærheden, er en tak, når et af disse mønstre passer på den. Givere, der venter på en tak og nævnes i resten af linjen, markeres som takket og krydses igen af som hilst på. Ét regulært udtryk pr. linje; der skelnes ikke mellem store og små bogstaver.</text>
+	<text name="test_label">Prøv en linje:</text>
+</panel>

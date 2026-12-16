@@ -25610,7 +25610,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>U32</string>
       <key>Value</key>
-      <integer>2047</integer>
+      <integer>6143</integer>
     </map>
     <key>CVRadarMemoryHours</key>
     <map>
@@ -25622,6 +25622,17 @@ Change of this parameter will affect the layout of buttons in notification toast
       <string>F32</string>
       <key>Value</key>
       <real>3.0</real>
+    </map>
+    <key>CVRadarTrackTippers</key>
+    <map>
+      <key>Comment</key>
+      <string>Mark people a tip jar names as tippers on the nearby people list (a coin in the Tipped column): a new tip unticks them as greeted and shows them in their own colour near the top of the list, below newcomers waiting for a greeting, until you thank them by name in nearby chat or tick them by hand. The patterns are set in the Greetings floater.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
     </map>
     <key>FSParcelMusicAutoPlay</key>
     <map>

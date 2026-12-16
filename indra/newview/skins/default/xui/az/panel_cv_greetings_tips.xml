@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Bəxşişlər" name="cv_greetings_tips">
+	<string name="not_a_tip">Bəxşiş deyil.</string>
+	<string name="tip_from">"[NAME]" tərəfindən bəxşiş. Yaxında bu adda düz bir nəfər olduqda sayılır.</string>
+	<text name="tip_help">Bəxşiş qutusunun söhbət və ya İM mesajı bu nümunələrdən birinə uyğun gəldikdə bəxşiş sayılır. Mötərizədəki ilk tutma qrupu bəxşiş verənin tam adıdır: göstərilən ad, Ad Soyad və ya istifadəçi adı. Bəxşiş verən "Bəxşiş verib" sütununda sikkə alır, işarəsi götürülür və siz təşəkkür edənə qədər yaşıl göstərilir. Hər sətirdə bir requlyar ifadə; böyük-kiçik hərf fərqi nəzərə alınmır.</text>
+	<text name="test_label">Sətri yoxlayın:</text>
+</panel>

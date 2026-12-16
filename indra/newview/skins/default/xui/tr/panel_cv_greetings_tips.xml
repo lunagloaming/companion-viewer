@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Bahşişler" name="cv_greetings_tips">
+	<string name="not_a_tip">Bahşiş değil.</string>
+	<string name="tip_from">"[NAME]" adlı kişiden bahşiş. Yakında bu ada sahip tam olarak bir kişi varsa sayılır.</string>
+	<text name="tip_help">Bir bahşiş kavanozunun sohbet mesajı veya anlık iletisi bu kalıplardan biriyle eşleştiğinde bahşiş sayılır. Parantez içindeki ilk yakalama grubu, bahşiş verenin tam adıdır: görünen ad, Ad Soyad veya kullanıcı adı. Bahşiş veren, bahşiş sütununda bir madeni para alır, işareti kaldırılır ve siz teşekkür edene kadar yeşil gösterilir. Satır başına bir düzenli ifade; büyük/küçük harf yok sayılır.</text>
+	<text name="test_label">Bir satır deneyin:</text>
+</panel>

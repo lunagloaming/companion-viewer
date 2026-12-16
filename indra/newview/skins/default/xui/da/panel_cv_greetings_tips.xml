@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Drikkepenge" name="cv_greetings_tips">
+	<string name="not_a_tip">Ikke drikkepenge.</string>
+	<string name="tip_from">Drikkepenge fra "[NAME]". Det tæller, hvis præcis én person i nærheden har det navn.</string>
+	<text name="tip_help">En drikkepengekrukkes chat eller IM er drikkepenge, når et af disse mønstre passer på den. Den første indfangningsgruppe, i parentes, er giverens fulde navn: et visningsnavn, Fornavn Efternavn eller et brugernavn. Giveren får en mønt i drikkepengekolonnen, krydset fjernes, og personen vises med grønt, indtil du har sagt tak. Ét regulært udtryk pr. linje; der skelnes ikke mellem store og små bogstaver.</text>
+	<text name="test_label">Prøv en linje:</text>
+</panel>

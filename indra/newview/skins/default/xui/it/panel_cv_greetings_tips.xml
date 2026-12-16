@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Mance" name="cv_greetings_tips">
+	<string name="not_a_tip">Non è una mancia.</string>
+	<string name="tip_from">Una mancia da «[NAME]». Conta se esattamente una persona vicina ha quel nome.</string>
+	<text name="tip_help">La chat o l'IM di un barattolo delle mance è una mancia quando uno di questi modelli corrisponde. Il primo gruppo di cattura, tra parentesi, è il nome completo di chi dà la mancia: un nome visualizzato, Nome Cognome o un nome utente. Quella persona riceve una moneta nella colonna Mancia, perde la spunta e appare in verde finché non la ringrazi. Un'espressione regolare per riga; maiuscole e minuscole sono ignorate.</text>
+	<text name="test_label">Prova una riga:</text>
+</panel>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Podziękowania" name="cv_greetings_thanks">
+	<string name="not_thanks">To nie podziękowanie.</string>
+	<string name="thanks_no_names">Podziękowanie, ale bez imion do szukania.</string>
+	<string name="thanks_names">Podziękowanie. Słowa szukane w imionach osób, które dały napiwek i czekają na podziękowanie: [NAMES]</string>
+	<text name="thanks_help">Linia, którą mówisz na czacie w pobliżu, jest podziękowaniem, gdy pasuje do niej jeden z tych wzorców. Osoby czekające na podziękowanie za napiwek, wymienione w reszcie linii, są oznaczane jako te, którym podziękowano, i znów zaznaczane jako powitane. Jedno wyrażenie regularne na linię; wielkość liter jest ignorowana.</text>
+	<text name="test_label">Wypróbuj linię:</text>
+</panel>

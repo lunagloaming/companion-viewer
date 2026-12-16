@@ -1541,6 +1541,51 @@
         <key>Value</key>
             <integer>1</integer>
         </map>
+     <key>CVGreetingTipPatterns</key>
+        <map>
+        <key>Comment</key>
+            <string>Regular expressions for a tip jar's chat or IM announcing a tip (case ignored). The first capture group is the tipper's name, written out in full (display name, "First Last" or user name). Edited in the Greetings floater.</string>
+        <key>Persist</key>
+            <integer>1</integer>
+        <key>Type</key>
+            <string>LLSD</string>
+        <key>Value</key>
+            <array>
+                <string>^You received a L\$ ?\d+ tip from (.+?)\s*\.?$</string>
+                <string>^(.+?) has just (tipped|donated)\b</string>
+                <string>^(.+?) has (tipped|donated)\b</string>
+                <string>^(.+?) just (tipped|donated)\b</string>
+                <string>^(.+?) (tipped|donated)\b</string>
+                <string>\bthank you so much,? (.+?),? for (the|your) (L\$ ?\d+ )?(tip|donation)\b</string>
+                <string>\bthanks so much,? (.+?),? for (the|your) (L\$ ?\d+ )?(tip|donation)\b</string>
+                <string>\bthank you,? (.+?),? for (the|your) (L\$ ?\d+ )?(tip|donation)\b</string>
+                <string>\bthanks,? (.+?),? for (the|your) (L\$ ?\d+ )?(tip|donation)\b</string>
+                <string>\btip of L\$ ?\d+ from (.+?)[.!]*$</string>
+                <string>\btip of \d+ from (.+?)[.!]*$</string>
+                <string>\bdonation of L\$ ?\d+ from (.+?)[.!]*$</string>
+                <string>\bdonation of \d+ from (.+?)[.!]*$</string>
+            </array>
+        </map>
+     <key>CVGreetingThanksPatterns</key>
+        <map>
+        <key>Comment</key>
+            <string>Regular expressions that make a line you say in nearby chat a thanks (case ignored). Tippers waiting for thanks who are named in the rest of the line are marked thanked, and ticked as greeted again. Edited in the Greetings floater.</string>
+        <key>Persist</key>
+            <integer>1</integer>
+        <key>Type</key>
+            <string>LLSD</string>
+        <key>Value</key>
+            <array>
+                <string>\bthanks\b</string>
+                <string>\bthank +you\b</string>
+                <string>\bthank +u\b</string>
+                <string>\bthx\b</string>
+                <string>\bthnx\b</string>
+                <string>\bty\b</string>
+                <string>\btyvm\b</string>
+                <string>\btysm\b</string>
+            </array>
+        </map>
     <key>FSCurrentAOState</key>
         <map>
             <key>Comment</key>

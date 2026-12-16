@@ -100,6 +100,8 @@ set(viewer_SOURCE_FILES
     cvradarchecks.cpp # <FS:Luna Witch/>
     cvradarhooks.cpp # <FS:Luna Witch/>
     cvradarlog.cpp # <FS:Luna Witch/>
+    cvradartipline.cpp # <FS:Luna Witch/>
+    cvradartips.cpp # <FS:Luna Witch/>
     daeexport.cpp
     dialogstack.cpp
     exoflickr.cpp
@@ -980,6 +982,8 @@ set(viewer_HEADER_FILES
     cvradarchecks.h # <FS:Luna Witch/>
     cvradarhooks.h # <FS:Luna Witch/>
     cvradarlog.h # <FS:Luna Witch/>
+    cvradartipline.h # <FS:Luna Witch/>
+    cvradartips.h # <FS:Luna Witch/>
     daeexport.h
     dialogstack.h
     exoflickr.h
@@ -3109,6 +3113,7 @@ if (LL_TESTS)
   # This creates a separate test project per file listed.
   include(LLAddBuildTest)
   SET(viewer_TEST_SOURCE_FILES
+    cvradartipline.cpp # <FS:Luna Witch/>
     cvchatnames.cpp # <FS:Luna Witch/>
     cvchatpatterns.cpp # <FS:Luna Witch/>
     llagentaccess.cpp
@@ -3201,6 +3206,10 @@ if (LL_TESTS)
     LL_TEST_ADDITIONAL_SOURCE_FILES
     llversioninfo.cpp
   )
+  # <FS:Luna Witch> Tips and thanks are read with the chat name and pattern code
+  set_source_files_properties(cvradartipline.cpp PROPERTIES
+    LL_TEST_ADDITIONAL_SOURCE_FILES "cvchatnames.cpp;cvchatpatterns.cpp")
+  # </FS:Luna Witch>
 
   LL_ADD_PROJECT_UNIT_TESTS(${VIEWER_BINARY_NAME} "${viewer_TEST_SOURCE_FILES}")
 

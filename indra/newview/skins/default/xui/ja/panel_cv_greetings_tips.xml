@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="チップ" name="cv_greetings_tips">
+	<string name="not_a_tip">チップではありません。</string>
+	<string name="tip_from">「[NAME]」からのチップです。近くにその名前の人がちょうど 1 人いる場合に数えられます。</string>
+	<text name="tip_help">チップジャーのチャットや IM は、これらのパターンのいずれかに一致するとチップとみなされます。括弧で囲んだ最初のキャプチャグループが、チップをくれた人のフルネーム（表示名、名 姓、またはユーザー名）です。その人には「チップ」列にコインが付き、チェックが外れ、お礼を言うまで緑色で表示されます。1 行に 1 つの正規表現。大文字と小文字は区別しません。</text>
+	<text name="test_label">行を試す：</text>
+</panel>

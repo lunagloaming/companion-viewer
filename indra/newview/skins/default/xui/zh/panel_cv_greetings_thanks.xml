@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="道謝" name="cv_greetings_thanks">
+	<string name="not_thanks">不是道謝。</string>
+	<string name="thanks_no_names">是道謝，但沒有要找的名字。</string>
+	<string name="thanks_names">是道謝。在等待道謝的給小費者名字中尋找的詞：[NAMES]</string>
+	<text name="thanks_help">您在附近聊天中說的一行，若符合其中任一模式即視為道謝。該行其餘部分提到、正在等待道謝的給小費者會標記為已道謝，並再次勾選為已問候。每行一個正規表示式，不分大小寫。</text>
+	<text name="test_label">試試一行：</text>
+</panel>

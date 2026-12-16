@@ -92,6 +92,16 @@
 			 parameter="greeted"/>
 		</menu_item_check>
 		<menu_item_check
+		 label="Tipped"
+		 name="tipper">
+			<menu_item_check.on_check
+			 function="Radar.EnableColumn"
+			 parameter="tipper"/>
+			<menu_item_check.on_click
+			 function="Radar.ToggleColumn"
+			 parameter="tipper"/>
+		</menu_item_check>
+		<menu_item_check
 		 label="Voice"
 		 name="voice_level">
 			<menu_item_check.on_check
@@ -180,6 +190,15 @@
 		<menu_item_check.on_click
 		 function="ToggleControl"
 		 parameter="FSRadarColorNamesByDistance"/>
+	</menu_item_check>
+	<menu_item_check
+	 label="Track those who have tipped"
+	 name="radarTrackTippers">
+		<menu_item_check.on_check
+		 control="CVRadarTrackTippers"/>
+		<menu_item_check.on_click
+		 function="ToggleControl"
+		 parameter="CVRadarTrackTippers"/>
 	</menu_item_check>
 	<menu_item_call
 	 label="Greetings..."

@@ -18,6 +18,7 @@
 						<radar_list name="radar_list">
 							<radar_list.columns label="Имя" name="name" tool_tip="[TOTAL] аватаров, [IN_REGION] в этом же регионе, [IN_CHAT_RANGE] в радиусе чата"/>
 							<radar_list.columns name="greeted" tool_tip="Приветствие: Ваш собственный список тех, кого Вы поприветствовали. Хранится 3 часа после выхода (CVRadarMemoryHours)."/>
+							<radar_list.columns name="tipper" tool_tip="Оставил(а) чаевые"/>
 							<radar_list.columns name="voice_level" tool_tip="Говорит"/>
 							<radar_list.columns name="in_region" tool_tip="В этом же регионе"/>
 							<radar_list.columns name="typing_status" tool_tip="Набирает текст"/>

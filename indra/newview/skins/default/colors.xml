@@ -438,6 +438,9 @@
      name="AvatarListItemBeyondShoutRange"
      reference="SL-Silver" />
     <color
+     name="CVRadarAwaitingThanksColor"
+     value="0 1 0 1" />
+    <color
      name="AvatarListItemAgeAlert"
      reference="Red" />
     <color

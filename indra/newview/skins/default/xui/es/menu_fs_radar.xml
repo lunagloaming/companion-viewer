@@ -16,6 +16,7 @@
 	<menu_item_call label="Invitar a un grupo" name="GroupInvite"/>
 	<menu_item_call label="Obtener información de scripts" name="ScriptInfo"/>
 	<menu_item_call label="Transcripción del chat..." name="chat_history"/>
+	<menu_item_check label="Marcar como donante de propina" name="mark_tipper"/>
 	<menu_item_check label="Bloquear/desbloquear" name="Block/Unblock"/>
 	<menu_item_call label="Reportar" name="report"/>
 	<menu_item_call label="Congelar" name="freeze"/>

@@ -11,6 +11,7 @@
 	</context_menu>
 	<context_menu label="Colunas exibidas" name="visible_columns">
 		<menu_item_check label="Cumprimentado" name="greeted"/>
+		<menu_item_check label="Gorjeta" name="tipper"/>
 		<menu_item_check label="Voice" name="voice_level"/>
 		<menu_item_check label="Mesma região" name="in_region"/>
 		<menu_item_check label="Status de digitação" name="typing_status"/>
@@ -38,4 +39,5 @@
 	<menu_item_check label="Aprimorar Radar com ponte LSL-cliente" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Abrir lista de residentes e objetos bloqueados" name="show_blocked_list"/>
 	<menu_item_call label="Cumprimentos..." name="radarGreetings"/>
+	<menu_item_check label="Acompanhar quem deu gorjeta" name="radarTrackTippers"/>
 </toggleable_menu>

@@ -187,6 +187,11 @@
 							 tool_tip="[TOTAL] avatars, [IN_REGION] in the same region, [IN_CHAT_RANGE] in chat range"
 							 dynamic_width="true"/>
 							<radar_list.columns
+							 label="🪙"
+							 name="tipper"
+							 tool_tip="Has tipped"
+							 width="22"/>
+							<radar_list.columns
 							 label=""
 							 name="voice_level"
 							 tool_tip="Is talking on voice"

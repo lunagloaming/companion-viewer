@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="小費" name="cv_greetings_tips">
+	<string name="not_a_tip">不是小費。</string>
+	<string name="tip_from">來自「[NAME]」的小費。附近恰好只有一人叫這個名字時才算數。</string>
+	<text name="tip_help">小費箱的聊天或 IM 若符合其中任一模式即視為小費。括號中的第一個擷取群組是給小費者的全名：顯示名稱、名 姓或使用者名稱。此人會在「打賞」欄顯示一枚硬幣、取消勾選並以綠色顯示，直到您向其道謝。每行一個正規表示式，不分大小寫。</text>
+	<text name="test_label">試試一行：</text>
+</panel>

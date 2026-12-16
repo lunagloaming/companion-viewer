@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="お礼" name="cv_greetings_thanks">
+	<string name="not_thanks">お礼ではありません。</string>
+	<string name="thanks_no_names">お礼ですが、探す名前がありません。</string>
+	<string name="thanks_names">お礼です。お礼待ちのチップをくれた人の名前から探す語：[NAMES]</string>
+	<text name="thanks_help">近くのチャットで発言した行は、これらのパターンのいずれかに一致するとお礼とみなされます。行の残りの部分で名前が挙がったお礼待ちの人はお礼済みになり、再び挨拶済みのチェックが入ります。1 行に 1 つの正規表現。大文字と小文字は区別しません。</text>
+	<text name="test_label">行を試す：</text>
+</panel>

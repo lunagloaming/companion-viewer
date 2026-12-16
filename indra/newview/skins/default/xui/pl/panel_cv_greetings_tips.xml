@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Napiwki" name="cv_greetings_tips">
+	<string name="not_a_tip">To nie napiwek.</string>
+	<string name="tip_from">Napiwek od „[NAME]”. Liczy się, jeśli dokładnie jedna osoba w pobliżu ma to imię.</string>
+	<text name="tip_help">Czat lub IM słoika na napiwki jest napiwkiem, gdy pasuje do niego jeden z tych wzorców. Pierwsza grupa przechwytująca, w nawiasach, to pełne imię osoby dającej napiwek: wyświetlana nazwa, Imię Nazwisko lub nazwa użytkownika. Ta osoba dostaje monetę w kolumnie Napiwek, jest odznaczana i pokazywana na zielono, dopóki jej nie podziękujesz. Jedno wyrażenie regularne na linię; wielkość liter jest ignorowana.</text>
+	<text name="test_label">Wypróbuj linię:</text>
+</panel>

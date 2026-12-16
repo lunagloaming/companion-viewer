@@ -24,4 +24,5 @@
 	<menu_item_check label="Reportar alertas de salida a los scripts" name="RadarLeaveChannelAlert"/>
 	<menu_item_call name="show_blocked_list" label="Mostrar residentes y objetos bloqueados"/>
 	<menu_item_call label="Saludos..." name="radarGreetings"/>
+	<menu_item_check label="Seguir a quienes han dado propina" name="radarTrackTippers"/>
 </toggleable_menu>

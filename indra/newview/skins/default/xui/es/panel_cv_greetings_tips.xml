@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Propinas" name="cv_greetings_tips">
+	<string name="not_a_tip">No es una propina.</string>
+	<string name="tip_from">Una propina de «[NAME]». Cuenta si exactamente una persona cercana tiene ese nombre.</string>
+	<text name="tip_help">El chat o MI de un bote de propinas es una propina cuando uno de estos patrones coincide con él. El primer grupo de captura, entre paréntesis, es el nombre completo de quien da la propina: un nombre mostrado, Nombre Apellido o un nombre de usuario. Esa persona recibe una moneda en la columna de propinas, se desmarca y se muestra en verde hasta que le des las gracias. Una expresión regular por línea; no se distinguen mayúsculas y minúsculas.</text>
+	<text name="test_label">Probar una línea:</text>
+</panel>

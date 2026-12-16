@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel
+ border="true"
+ follows="all"
+ layout="topleft"
+ label="Thanks"
+ name="cv_greetings_thanks">
+	<string name="not_thanks">Not a thanks.</string>
+	<string name="thanks_no_names">A thanks, but no names to look for.</string>
+	<string name="thanks_names">A thanks. Words looked for in the names of tippers waiting for thanks: [NAMES]</string>
+	<text
+	 follows="left|top|right"
+	 layout="topleft"
+	 left="10"
+	 right="-10"
+	 top="8"
+	 height="58"
+	 wrap="true"
+	 name="thanks_help">
+A line you say in nearby chat is a thanks when one of these patterns matches it. Tippers waiting for thanks who are named in the rest of the line are marked thanked and ticked as greeted again. One regular expression per line; case is ignored.
+	</text>
+	<text_editor
+	 follows="left|top|right"
+	 layout="topleft"
+	 left="10"
+	 right="-10"
+	 top_pad="4"
+	 height="150"
+	 max_length="4096"
+	 word_wrap="false"
+	 name="thanks_patterns" />
+	<text
+	 follows="left|top|right"
+	 layout="topleft"
+	 left="10"
+	 right="-10"
+	 top_pad="6"
+	 height="44"
+	 wrap="true"
+	 text_color="Red"
+	 name="errors" />
+	<text
+	 follows="left|top"
+	 layout="topleft"
+	 left="10"
+	 top_pad="6"
+	 height="16"
+	 width="200"
+	 name="test_label">
+Try a line:
+	</text>
+	<line_editor
+	 follows="left|top|right"
+	 layout="topleft"
+	 left="10"
+	 right="-10"
+	 top_pad="2"
+	 height="22"
+	 max_length_bytes="1023"
+	 name="test" />
+	<text
+	 follows="left|top|right"
+	 layout="topleft"
+	 left="10"
+	 right="-10"
+	 top_pad="4"
+	 height="44"
+	 wrap="true"
+	 name="result" />
+</panel>

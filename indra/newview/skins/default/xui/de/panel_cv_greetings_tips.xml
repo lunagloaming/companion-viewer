@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Trinkgeld" name="cv_greetings_tips">
+	<string name="not_a_tip">Kein Trinkgeld.</string>
+	<string name="tip_from">Ein Trinkgeld von „[NAME]“. Es zählt, wenn genau eine Person in der Nähe diesen Namen hat.</string>
+	<text name="tip_help">Chat oder IM eines Trinkgeldglases ist ein Trinkgeld, wenn eines dieser Muster darauf passt. Die erste Erfassungsgruppe in Klammern ist der vollständige Name des Trinkgeldgebers: ein Anzeigename, Vorname Nachname oder ein Benutzername. Der Trinkgeldgeber erhält eine Münze in der Spalte „Trinkgeld“, wird nicht mehr abgehakt und grün angezeigt, bis Sie sich bedankt haben. Ein regulärer Ausdruck pro Zeile; Groß- und Kleinschreibung wird ignoriert.</text>
+	<text name="test_label">Zeile testen:</text>
+</panel>

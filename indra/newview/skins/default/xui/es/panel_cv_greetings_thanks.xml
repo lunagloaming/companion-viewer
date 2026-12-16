@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Agradecimientos" name="cv_greetings_thanks">
+	<string name="not_thanks">No es un agradecimiento.</string>
+	<string name="thanks_no_names">Un agradecimiento, pero sin nombres que buscar.</string>
+	<string name="thanks_names">Un agradecimiento. Palabras buscadas en los nombres de quienes dieron propina y esperan agradecimiento: [NAMES]</string>
+	<text name="thanks_help">Una línea que dices en el chat local es un agradecimiento cuando uno de estos patrones coincide con ella. Quienes dieron propina, esperan agradecimiento y aparecen nombrados en el resto de la línea quedan como agradecidos y se marcan de nuevo como saludados. Una expresión regular por línea; no se distinguen mayúsculas y minúsculas.</text>
+	<text name="test_label">Probar una línea:</text>
+</panel>

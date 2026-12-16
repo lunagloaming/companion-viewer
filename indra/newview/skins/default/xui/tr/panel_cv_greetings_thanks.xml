@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Teşekkürler" name="cv_greetings_thanks">
+	<string name="not_thanks">Teşekkür değil.</string>
+	<string name="thanks_no_names">Bir teşekkür, ama aranacak isim yok.</string>
+	<string name="thanks_names">Bir teşekkür. Teşekkür bekleyen bahşiş verenlerin adlarında aranan kelimeler: [NAMES]</string>
+	<text name="thanks_help">Yakındaki sohbette söylediğiniz bir satır, bu kalıplardan biriyle eşleştiğinde teşekkür sayılır. Satırın geri kalanında adı geçen ve teşekkür bekleyen bahşiş verenler teşekkür edildi olarak, ayrıca yeniden selamlandı olarak işaretlenir. Satır başına bir düzenli ifade; büyük/küçük harf yok sayılır.</text>
+	<text name="test_label">Bir satır deneyin:</text>
+</panel>

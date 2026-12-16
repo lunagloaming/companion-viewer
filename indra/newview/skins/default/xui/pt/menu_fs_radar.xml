@@ -27,6 +27,7 @@
 	<menu_item_call label="Convidar para grupo" name="GroupInvite"/>
 	<menu_item_call label="Obter info de script" name="ScriptInfo"/>
 	<menu_item_call label="Ver histórico de chat..." name="chat_history"/>
+	<menu_item_check label="Marcar como quem deu gorjeta" name="mark_tipper"/>
 	<menu_item_check label="Bloquear/Desbloquear" name="Block/Unblock"/>
 	<menu_item_call label="Denunciar" name="report"/>
 	<menu_item_call label="Congelar" name="freeze"/>

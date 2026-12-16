@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Pourboires" name="cv_greetings_tips">
+	<string name="not_a_tip">Pas un pourboire.</string>
+	<string name="tip_from">Un pourboire de « [NAME] ». Il compte si exactement une personne à proximité porte ce nom.</string>
+	<text name="tip_help">Le chat ou l'IM d'une boîte à pourboires est un pourboire quand l'un de ces motifs y correspond. Le premier groupe de capture, entre parenthèses, est le nom complet du donateur : un nom d'affichage, Prénom Nom ou un nom d'utilisateur. Le donateur reçoit une pièce dans la colonne Pourboire, est décoché et affiché en vert jusqu'à ce que vous le remerciiez. Une expression régulière par ligne ; la casse est ignorée.</text>
+	<text name="test_label">Essayer une ligne :</text>
+</panel>

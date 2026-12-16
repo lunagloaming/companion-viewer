@@ -11,6 +11,7 @@
 	</context_menu>
 	<context_menu label="Отображаемые колонки" name="visible_columns">
 		<menu_item_check label="Приветствие" name="greeted"/>
+		<menu_item_check label="Чаевые" name="tipper"/>
 		<menu_item_check label="Голос" name="voice_level"/>
 		<menu_item_check label="В этом же регионе" name="in_region"/>
 		<menu_item_check label="Индикатор набора" name="typing_status"/>
@@ -38,4 +39,5 @@
 	<menu_item_check label="Усиление радара с помощью моста LSL" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Показывать заблокированных пользователей и объекты" name="show_blocked_list"/>
 	<menu_item_call label="Приветствия..." name="radarGreetings"/>
+	<menu_item_check label="Отслеживать тех, кто дал чаевые" name="radarTrackTippers"/>
 </toggleable_menu>

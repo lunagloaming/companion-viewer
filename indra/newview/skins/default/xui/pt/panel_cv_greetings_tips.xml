@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Gorjetas" name="cv_greetings_tips">
+	<string name="not_a_tip">Não é uma gorjeta.</string>
+	<string name="tip_from">Uma gorjeta de "[NAME]". Conta se exatamente uma pessoa próxima tiver esse nome.</string>
+	<text name="tip_help">O chat ou MI de um pote de gorjetas é uma gorjeta quando um destes padrões corresponde a ele. O primeiro grupo de captura, entre parênteses, é o nome completo de quem deu a gorjeta: um nome de exibição, Nome Sobrenome ou um nome de usuário. Essa pessoa recebe uma moeda na coluna Gorjeta, é desmarcada e mostrada em verde até você agradecer. Uma expressão regular por linha; maiúsculas e minúsculas são ignoradas.</text>
+	<text name="test_label">Testar uma linha:</text>
+</panel>
