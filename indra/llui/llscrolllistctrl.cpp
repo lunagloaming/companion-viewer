@@ -760,7 +760,13 @@ bool LLScrollListCtrl::updateColumnWidths()
         }
         else if (column->mDynamicWidth)
         {
-            new_width = (mItemListRect.getWidth() - mTotalStaticColumnWidth - mTotalColumnPadding) / mNumDynamicWidthColumns;
+            // <FS:Luna Witch> [LLBUG] When the fixed-width columns take more than the list's width, a dynamic-width
+            // column got a negative width, which marks a hidden column: updateColumns then skipped it, so its header
+            // was never moved into the header row nor hidden and was drawn wherever it was made (seen on the Nearby
+            // list's Name column in a narrow People panel). Squeezed out, it now has no width instead.
+            //new_width = (mItemListRect.getWidth() - mTotalStaticColumnWidth - mTotalColumnPadding) / mNumDynamicWidthColumns;
+            new_width = llmax(0, (mItemListRect.getWidth() - mTotalStaticColumnWidth - mTotalColumnPadding) / mNumDynamicWidthColumns);
+            // </FS:Luna Witch>
         }
         else
         {
@@ -3409,7 +3415,10 @@ void LLScrollListCtrl::addColumn(const LLScrollListColumn::Params& column_params
             else if (new_column->mDynamicWidth)
             {
                 mNumDynamicWidthColumns++;
-                new_column->setWidth((mItemListRect.getWidth() - mTotalStaticColumnWidth - mTotalColumnPadding) / mNumDynamicWidthColumns);
+                // <FS:Luna Witch> [LLBUG] never negative, which would mark it hidden (see updateColumnWidths)
+                //new_column->setWidth((mItemListRect.getWidth() - mTotalStaticColumnWidth - mTotalColumnPadding) / mNumDynamicWidthColumns);
+                new_column->setWidth(llmax(0, (mItemListRect.getWidth() - mTotalStaticColumnWidth - mTotalColumnPadding) / mNumDynamicWidthColumns));
+                // </FS:Luna Witch>
             }
             S32 top = mItemListRect.mTop;
 
