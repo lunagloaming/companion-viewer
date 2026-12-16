@@ -57,7 +57,12 @@ namespace
     constexpr F64 SAVE_SECONDS = 60.0;
 
     std::unordered_set<LLUUID> sTicked;
-    std::vector<std::function<void(const LLUUID&, bool)>> sByHand;
+    // A function-local static: other features register from static initialisers in their own files
+    std::vector<std::function<void(const LLUUID&, bool)>>& byHand()
+    {
+        static std::vector<std::function<void(const LLUUID&, bool)>> sByHand;
+        return sByHand;
+    }
     bool sLoaded = false;
     bool sDirty = false;
     time_t sSaved = 0;
@@ -201,7 +206,7 @@ void CVRadarChecks::setTicked(const LLUUID& avatar_id, bool ticked, bool by_hand
     if (by_hand)
     {
         CVRadarLog::writeAbout(ticked ? "ticked by hand" : "unticked by hand", avatar_id);
-        for (const auto& callback : sByHand)
+        for (const auto& callback : byHand())
         {
             callback(avatar_id, ticked);
         }
@@ -211,7 +216,7 @@ void CVRadarChecks::setTicked(const LLUUID& avatar_id, bool ticked, bool by_hand
 
 void CVRadarChecks::onTickedByHand(std::function<void(const LLUUID&, bool)> callback)
 {
-    sByHand.push_back(std::move(callback));
+    byHand().push_back(std::move(callback));
 }
 
 bool CVRadarChecks::remembers(F64 age_seconds)
