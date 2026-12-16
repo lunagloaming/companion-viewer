@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="cv_greetings" title="Salutations">
+	<string name="bad_patterns">Ces motifs ne sont pas des expressions régulières valides et sont ignorés :
+[ERRORS]</string>
+</floater>

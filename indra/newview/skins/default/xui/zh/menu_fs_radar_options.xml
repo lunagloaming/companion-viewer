@@ -37,4 +37,5 @@
 	<menu_item_check label="傳送離開頻道提示" name="RadarLeaveChannelAlert" />
 	<menu_item_check label="使用LSL橋提高準確性" name="FSRadarEnhanceByBridge" />
 	<menu_item_call label="檢視被封鎖的居民&amp;物件列表" name="show_blocked_list" />
+	<menu_item_call label="問候..." name="radarGreetings"/>
 </toggleable_menu>

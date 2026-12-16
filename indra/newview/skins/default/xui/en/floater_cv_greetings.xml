@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater
+ name="cv_greetings"
+ title="Greetings"
+ can_resize="true"
+ height="470"
+ width="470"
+ min_width="380"
+ min_height="400"
+ layout="topleft"
+ save_rect="true"
+ single_instance="true">
+	<string name="bad_patterns">These patterns aren't valid regular expressions and are left out:
+[ERRORS]</string>
+	<tab_container
+	 follows="all"
+	 layout="topleft"
+	 left="1"
+	 right="-1"
+	 top="2"
+	 bottom="-1"
+	 name="greetings_tabs"
+	 tab_position="top"
+	 tab_height="20"
+	 tab_min_width="80"/>
+</floater>
