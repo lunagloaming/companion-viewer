@@ -55,9 +55,25 @@ namespace
 {
     constexpr S32 RECORD_VERSION = 1;
     constexpr F32 MAX_PERCENT = 5.f;
-    constexpr F64 CHECK_INTERVAL = 2.0;  // seconds between looks at each avatar
-    constexpr F64 SETTLE_TIME = 30.0;    // write this long after the last change...
-    constexpr F64 MAX_DIRTY_TIME = 120.0; // ...or after this long, if it keeps changing
+
+    // Debug settings for testers (main thread only)
+    F64 checkInterval() // seconds between looks at each avatar
+    {
+        static LLCachedControl<F32> secs(gSavedSettings, "CVDebugAvatarCacheCheckSecs", 2.f);
+        return secs;
+    }
+
+    F64 settleTime() // write this long after the last change...
+    {
+        static LLCachedControl<F32> secs(gSavedSettings, "CVDebugAvatarCacheSettleSecs", 30.f);
+        return secs;
+    }
+
+    F64 maxDirtyTime() // ...or after this long, if it keeps changing
+    {
+        static LLCachedControl<F32> secs(gSavedSettings, "CVDebugAvatarCacheMaxDirtySecs", 120.f);
+        return secs;
+    }
 
     struct Watched
     {
@@ -75,8 +91,13 @@ namespace
 
     // The slow parts (reading, comparing, checking and writing records) run on the "General" worker threads;
     // only reading the avatars and their prims, which isn't thread safe, stays on the main thread, and at most
-    // one avatar is snapshotted per frame, so a crowd finishing loading at once doesn't bunch into a hitch.
-    constexpr S32 SNAPSHOTS_PER_FRAME = 1;
+    // one avatar is snapshotted per frame (CVDebugAvatarCacheSnapshotsPerFrame), so a crowd finishing loading
+    // at once doesn't bunch into a hitch.
+    S32 snapshotsPerFrame()
+    {
+        static LLCachedControl<S32> per_frame(gSavedSettings, "CVDebugAvatarCacheSnapshotsPerFrame", 1);
+        return llmax((S32)per_frame, 1);
+    }
 
     // range-for over an LLSD array (an undefined LLSD reads as empty)
     struct InArray
@@ -439,7 +460,7 @@ namespace
             return;
         }
         const F64 time = now();
-        if (force || time - watched.mChangedAt >= SETTLE_TIME || time - watched.mDirtySince >= MAX_DIRTY_TIME)
+        if (force || time - watched.mChangedAt >= settleTime() || time - watched.mDirtySince >= maxDirtyTime())
         {
             auto record = std::make_shared<const LLSD>(std::move(watched.mRecord));
             watched.mRecord = LLSD();
@@ -477,7 +498,7 @@ namespace
                 Watched& watched = sWatched[id];
                 watched.mFirstSeen = time;
                 // first look spread over the check interval, so a crowd isn't checked all in one frame
-                watched.mLastCheck = time - CHECK_INTERVAL * ll_frand();
+                watched.mLastCheck = time - checkInterval() * ll_frand();
                 const std::string path = recordPath(id);
                 const bool posted = onWorker(
                     [path]()
@@ -505,7 +526,7 @@ namespace
                 continue;
             }
             Watched& watched = found->second;
-            if (time - watched.mLastCheck < CHECK_INTERVAL)
+            if (time - watched.mLastCheck < checkInterval())
             {
                 continue;
             }
@@ -523,9 +544,9 @@ namespace
                 continue;
             }
 
-            // shown for the first time, or changed since: snapshot it, at most SNAPSHOTS_PER_FRAME a frame
+            // shown for the first time, or changed since: snapshot it, at most snapshotsPerFrame() a frame
             // (the rest are looked at again next frame)
-            if (snapshots >= SNAPSHOTS_PER_FRAME)
+            if (snapshots >= snapshotsPerFrame())
             {
                 continue;
             }
