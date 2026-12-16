@@ -37,5 +37,7 @@
 	<menu_item_check label="Austrittsmeldungen an Skripte senden" name="RadarLeaveChannelAlert"/>
 	<menu_item_check label="LSL-Brücke zur Verbesserung der Genauigkeit verwenden" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Liste ignorierter Einwohner &amp; Objekte öffnen" name="show_blocked_list"/>
+	<menu_item_check label="Personen hervorheben, die nach mir ankommen" name="radarHighlightArrivals"/>
+	<menu_item_check label="Personen abhaken, die ich im Chat begrüße" name="radarTickWelcomed"/>
 	<menu_item_call label="Begrüßungen..." name="radarGreetings"/>
 </toggleable_menu>

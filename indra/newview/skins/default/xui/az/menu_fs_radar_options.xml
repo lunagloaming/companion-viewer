@@ -37,5 +37,7 @@
 	<menu_item_check label="Skriptlər çıxanda xəbər ver" name="RadarLeaveChannelAlert"/>
 	<menu_item_check label="LSL körpüsü ilə radarın gücləndirməsi" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Bloklanmış istifadəçiləri və obyektləri göstər" name="show_blocked_list"/>
+	<menu_item_check label="Məndən sonra gələnləri vurğula" name="radarHighlightArrivals"/>
+	<menu_item_check label="Söhbətdə salamladığım adamları işarələ" name="radarTickWelcomed"/>
 	<menu_item_call label="Salamlar..." name="radarGreetings"/>
 </toggleable_menu>

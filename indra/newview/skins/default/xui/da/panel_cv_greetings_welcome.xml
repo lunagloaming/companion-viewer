@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Velkomst" name="cv_greetings_welcome">
+	<string name="not_a_welcome">Ikke en velkomst.</string>
+	<string name="welcome_no_names">En velkomst, men ingen navne at lede efter.</string>
+	<string name="welcome_names">En velkomst. Ord der ledes efter i navnene på folk i nærheden: [NAMES]</string>
+	<text name="welcome_help">En linje, du siger i chat i nærheden, er en velkomst, når et af disse mønstre passer på den. Personer i nærheden, der nævnes i resten af linjen, krydses af som hilst på. Ét regulært udtryk pr. linje; der skelnes ikke mellem store og små bogstaver.</text>
+	<text name="not_welcome_help">Aldrig en velkomst: dele af en linje, som disse mønstre passer på, fjernes først, f.eks. "you're welcome".</text>
+	<text name="test_label">Prøv en linje:</text>
+</panel>

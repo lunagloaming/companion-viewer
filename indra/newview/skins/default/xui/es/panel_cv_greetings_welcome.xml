@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Bienvenida" name="cv_greetings_welcome">
+	<string name="not_a_welcome">No es una bienvenida.</string>
+	<string name="welcome_no_names">Una bienvenida, pero sin nombres que buscar.</string>
+	<string name="welcome_names">Una bienvenida. Palabras buscadas en los nombres de las personas cercanas: [NAMES]</string>
+	<text name="welcome_help">Una línea que dices en el chat local es una bienvenida cuando uno de estos patrones coincide con ella. Las personas cercanas nombradas en el resto de la línea se marcan como saludadas. Una expresión regular por línea; no se distinguen mayúsculas y minúsculas.</text>
+	<text name="not_welcome_help">Nunca una bienvenida: las partes de una línea que coinciden con estos patrones se quitan primero, como «you're welcome».</text>
+	<text name="test_label">Probar una línea:</text>
+</panel>

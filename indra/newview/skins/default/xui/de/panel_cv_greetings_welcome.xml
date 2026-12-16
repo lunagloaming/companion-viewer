@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Begrüßung" name="cv_greetings_welcome">
+	<string name="not_a_welcome">Keine Begrüßung.</string>
+	<string name="welcome_no_names">Eine Begrüßung, aber ohne Namen zum Suchen.</string>
+	<string name="welcome_names">Eine Begrüßung. In den Namen der Personen in der Nähe gesuchte Wörter: [NAMES]</string>
+	<text name="welcome_help">Eine Zeile, die Sie im Chat in der Nähe sagen, ist eine Begrüßung, wenn eines dieser Muster darauf passt. Personen in der Nähe, die im Rest der Zeile genannt werden, werden als begrüßt abgehakt. Ein regulärer Ausdruck pro Zeile; Groß- und Kleinschreibung wird ignoriert.</text>
+	<text name="not_welcome_help">Nie eine Begrüßung: Teile einer Zeile, auf die diese Muster passen, werden zuerst entfernt, etwa „you're welcome“.</text>
+	<text name="test_label">Zeile testen:</text>
+</panel>

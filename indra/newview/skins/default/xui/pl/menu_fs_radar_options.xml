@@ -37,5 +37,7 @@
 	<menu_item_check label="Wysyłaj alerty wyjść do skryptów" name="RadarLeaveChannelAlert"/>
 	<menu_item_check label="Wspomaganie radaru za pomocą Mostu LSL" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Pokaż zablokowanych Rezydentów i obiekty" name="show_blocked_list"/>
+	<menu_item_check label="Wyróżniaj osoby, które przyjdą po mnie" name="radarHighlightArrivals"/>
+	<menu_item_check label="Zaznaczaj osoby, które witam na czacie" name="radarTickWelcomed"/>
 	<menu_item_call label="Powitania..." name="radarGreetings"/>
 </toggleable_menu>

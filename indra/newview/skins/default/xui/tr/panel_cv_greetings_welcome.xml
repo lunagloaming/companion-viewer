@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Karşılama" name="cv_greetings_welcome">
+	<string name="not_a_welcome">Bir karşılama değil.</string>
+	<string name="welcome_no_names">Bir karşılama, ama aranacak isim yok.</string>
+	<string name="welcome_names">Bir karşılama. Yakındaki kişilerin adlarında aranan kelimeler: [NAMES]</string>
+	<text name="welcome_help">Yakındaki sohbette söylediğiniz bir satır, bu kalıplardan biriyle eşleştiğinde karşılama sayılır. Satırın geri kalanında adı geçen yakındaki kişiler selamlandı olarak işaretlenir. Satır başına bir düzenli ifade; büyük/küçük harf yok sayılır.</text>
+	<text name="not_welcome_help">Asla karşılama değil: bir satırın bu kalıplarla eşleşen kısımları önce çıkarılır, örneğin "you're welcome".</text>
+	<text name="test_label">Bir satır deneyin:</text>
+</panel>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Accueil" name="cv_greetings_welcome">
+	<string name="not_a_welcome">Pas un accueil.</string>
+	<string name="welcome_no_names">Un accueil, mais aucun nom à chercher.</string>
+	<string name="welcome_names">Un accueil. Mots cherchés dans les noms des personnes à proximité : [NAMES]</string>
+	<text name="welcome_help">Une ligne que vous dites dans le chat local est un accueil quand l'un de ces motifs y correspond. Les personnes à proximité nommées dans le reste de la ligne sont cochées comme saluées. Une expression régulière par ligne ; la casse est ignorée.</text>
+	<text name="not_welcome_help">Jamais un accueil : les parties d'une ligne correspondant à ces motifs sont d'abord retirées, comme « you're welcome ».</text>
+	<text name="test_label">Essayer une ligne :</text>
+</panel>

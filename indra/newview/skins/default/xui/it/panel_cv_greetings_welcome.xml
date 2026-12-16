@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Benvenuto" name="cv_greetings_welcome">
+	<string name="not_a_welcome">Non è un benvenuto.</string>
+	<string name="welcome_no_names">Un benvenuto, ma senza nomi da cercare.</string>
+	<string name="welcome_names">Un benvenuto. Parole cercate nei nomi delle persone vicine: [NAMES]</string>
+	<text name="welcome_help">Una riga che scrivi nella chat locale è un benvenuto quando uno di questi modelli corrisponde. Le persone vicine nominate nel resto della riga vengono spuntate come salutate. Un'espressione regolare per riga; maiuscole e minuscole sono ignorate.</text>
+	<text name="not_welcome_help">Mai un benvenuto: le parti di una riga che corrispondono a questi modelli vengono tolte prima, come «you're welcome».</text>
+	<text name="test_label">Prova una riga:</text>
+</panel>

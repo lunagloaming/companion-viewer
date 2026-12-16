@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Powitanie" name="cv_greetings_welcome">
+	<string name="not_a_welcome">To nie powitanie.</string>
+	<string name="welcome_no_names">Powitanie, ale bez imion do szukania.</string>
+	<string name="welcome_names">Powitanie. Słowa szukane w imionach osób w pobliżu: [NAMES]</string>
+	<text name="welcome_help">Linia, którą mówisz na czacie w pobliżu, jest powitaniem, gdy pasuje do niej jeden z tych wzorców. Osoby w pobliżu wymienione w reszcie linii są zaznaczane jako powitane. Jedno wyrażenie regularne na linię; wielkość liter jest ignorowana.</text>
+	<text name="not_welcome_help">Nigdy powitanie: części linii pasujące do tych wzorców są najpierw pomijane, np. „you're welcome”.</text>
+	<text name="test_label">Wypróbuj linię:</text>
+</panel>

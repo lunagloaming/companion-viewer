@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="歓迎" name="cv_greetings_welcome">
+	<string name="not_a_welcome">歓迎ではありません。</string>
+	<string name="welcome_no_names">歓迎ですが、探す名前がありません。</string>
+	<string name="welcome_names">歓迎です。近くにいる人の名前から探す語：[NAMES]</string>
+	<text name="welcome_help">近くのチャットで発言した行は、これらのパターンのいずれかに一致すると歓迎とみなされます。行の残りの部分で名前が挙がった近くの人に、挨拶済みのチェックが入ります。1 行に 1 つの正規表現。大文字と小文字は区別しません。</text>
+	<text name="not_welcome_help">歓迎とみなさないもの：これらのパターンに一致する部分は先に取り除かれます（例：「you're welcome」）。</text>
+	<text name="test_label">行を試す：</text>
+</panel>

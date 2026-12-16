@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Приветствие" name="cv_greetings_welcome">
+	<string name="not_a_welcome">Не приветствие.</string>
+	<string name="welcome_no_names">Приветствие, но имён для поиска нет.</string>
+	<string name="welcome_names">Приветствие. Слова, которые ищутся в именах людей рядом: [NAMES]</string>
+	<text name="welcome_help">Строка, которую Вы говорите в общем чате, считается приветствием, если ей соответствует один из этих шаблонов. Люди рядом, названные в остальной части строки, отмечаются как поприветствованные. Одно регулярное выражение на строку; регистр не учитывается.</text>
+	<text name="not_welcome_help">Никогда не приветствие: части строки, соответствующие этим шаблонам, сначала исключаются, например «you're welcome».</text>
+	<text name="test_label">Проверить строку:</text>
+</panel>

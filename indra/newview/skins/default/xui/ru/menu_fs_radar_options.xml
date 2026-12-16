@@ -37,5 +37,7 @@
 	<menu_item_check label="Отправлять оповещения о выходе скриптов" name="RadarLeaveChannelAlert"/>
 	<menu_item_check label="Усиление радара с помощью моста LSL" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Показывать заблокированных пользователей и объекты" name="show_blocked_list"/>
+	<menu_item_check label="Выделять тех, кто пришёл после меня" name="radarHighlightArrivals"/>
+	<menu_item_check label="Отмечать тех, кого я приветствую в чате" name="radarTickWelcomed"/>
 	<menu_item_call label="Приветствия..." name="radarGreetings"/>
 </toggleable_menu>

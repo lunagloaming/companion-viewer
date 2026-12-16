@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="Salamlama" name="cv_greetings_welcome">
+	<string name="not_a_welcome">Salamlama deyil.</string>
+	<string name="welcome_no_names">Salamlamadır, amma axtarılacaq ad yoxdur.</string>
+	<string name="welcome_names">Salamlamadır. Yaxındakı adamların adlarında axtarılan sözlər: [NAMES]</string>
+	<text name="welcome_help">Ümumi söhbətdə dediyiniz sətir bu nümunələrdən birinə uyğun gəldikdə salamlama sayılır. Sətrin qalan hissəsində adı çəkilən yaxındakı adamlar salamlanmış kimi işarələnir. Hər sətirdə bir requlyar ifadə; böyük-kiçik hərf fərqi nəzərə alınmır.</text>
+	<text name="not_welcome_help">Heç vaxt salamlama deyil: sətrin bu nümunələrə uyğun hissələri əvvəlcə çıxarılır, məsələn "you're welcome".</text>
+	<text name="test_label">Sətri yoxlayın:</text>
+</panel>

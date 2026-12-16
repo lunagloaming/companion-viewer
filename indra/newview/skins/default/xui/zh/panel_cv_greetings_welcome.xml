@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel label="歡迎" name="cv_greetings_welcome">
+	<string name="not_a_welcome">不是歡迎。</string>
+	<string name="welcome_no_names">是歡迎，但沒有要找的名字。</string>
+	<string name="welcome_names">是歡迎。在附近的人名中尋找的詞：[NAMES]</string>
+	<text name="welcome_help">您在附近聊天中說的一行，若符合其中任一模式即視為歡迎。該行其餘部分提到的附近的人會被勾選為已問候。每行一個正規表示式，不分大小寫。</text>
+	<text name="not_welcome_help">絕不視為歡迎：符合這些模式的部分會先被去除，例如「you're welcome」。</text>
+	<text name="test_label">試試一行：</text>
+</panel>
