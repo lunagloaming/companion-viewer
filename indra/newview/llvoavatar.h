@@ -297,6 +297,7 @@ public:
     void            idleUpdateLipSync(bool voice_enabled);
     void            idleUpdateLoadingEffect();
     void            idleUpdateAttachmentRetry(); // <FS:Luna Witch/> [LLBUG]
+    void            logLoadingDiagnostics(S32 listed, S32 present); // <FS:Luna Witch/> [LLBUG]
     void            idleUpdateWindEffect();
     void            idleUpdateNameTag(const LLVector3& root_pos_last);
     void            idleUpdateNameTagText(bool new_name);
@@ -1122,6 +1123,7 @@ public:
     S32                                             mAttachmentWatchCount{-1}; // attachments present at the last check
     S32                                             mAttachmentRequests{0}; // requests since the attachments were last complete
     LLFrameTimer                                    mAttachmentCheckTimer;
+    LLFrameTimer                                    mLoadingDiagnosticsTimer; // CVAvatarLoadingDiagnostics
     // </FS:Luna Witch>
 
     //--------------------------------------------------------------------

@@ -83,6 +83,8 @@
 #include "lltoolmgr.h"
 #include "lltoolmorph.h"
 #include "llviewercamera.h"
+#include "llviewerpartsim.h" // <FS:Luna Witch/> [LLBUG] avatar loading diagnostics
+#include "llviewerpartsource.h" // <FS:Luna Witch/> [LLBUG] avatar loading diagnostics
 #include "llviewertexlayer.h"
 #include "llviewertexturelist.h"
 #include "llviewermenu.h"
@@ -9786,6 +9788,7 @@ void LLVOAvatar::idleUpdateAttachmentRetry()
 
     const S32 listed = (S32)mSimAttachments.size();
     const S32 present = getAttachmentCount();
+    logLoadingDiagnostics(listed, present);
     if (listed == 0 || present >= listed)
     {
         if (mAttachmentRequests > 0 && listed > 0)
@@ -9819,6 +9822,52 @@ void LLVOAvatar::idleUpdateAttachmentRetry()
                            << "): " << getID() << " has " << present << " of " << listed << " attachments" << LL_ENDL;
         requestObjectUpdate();
     }
+}
+
+// Avatars waiting for attachments showed neither a loading cloud nor a name tag in a crowd (2026-12-15),
+// although the code that sets both ran for them. With CVAvatarLoadingDiagnostics on, every 10 s for each
+// avatar still loading or missing attachments, log what decides whether it, its cloud and its tag are
+// drawn, so the next crowd shows which of these is off.
+void LLVOAvatar::logLoadingDiagnostics(S32 listed, S32 present)
+{
+    static LLCachedControl<bool> diagnostics(gSavedSettings, "CVAvatarLoadingDiagnostics", false);
+    if (!diagnostics || (isFullyLoaded() && present >= listed) || mLoadingDiagnosticsTimer.getElapsedTimeF32() < 10.f)
+    {
+        return;
+    }
+    mLoadingDiagnosticsTimer.reset();
+
+    const LLViewerObject* parent = (const LLViewerObject*)getParent();
+    const LLVector3 pos = getPositionAgent();
+    const LLVector3 camera = LLViewerCamera::getInstance()->getOrigin();
+    std::string cloud = "none";
+    if (mPartSourcep.notNull())
+    {
+        cloud = mPartSourcep->isDead() ? "dead" : "active";
+    }
+    std::string tag = "none";
+    if (mNameText.notNull())
+    {
+        tag = mNameText->getVisible() ? "visible" : "hidden";
+    }
+
+    LL_INFOS("Avatar") << "Loading diagnostics: " << getID()
+        << " state " << (isFullyLoaded() ? "shown" : "loading")
+        << ", attachments " << present << " of " << listed
+        << ", drawable " << (mDrawable.isNull() ? "none" : (mDrawable->isVisible() ? "visible" : "not visible"))
+        << (mDrawable.notNull() && mDrawable->isState(LLDrawable::FORCE_INVISIBLE) ? " (forced invisible)" : "")
+        << ", orphan " << (isOrphaned() ? "yes" : "no")
+        << ", seated " << (parent ? (parent->isDead() ? "on dead object" : "yes") : "no")
+        << ", position " << pos << " distance " << dist_vec(pos, camera)
+        << ", appearance " << (S32)getOverallAppearance()
+        << (isImpostor() ? " impostor" : "") << (isTooComplex() ? " too complex" : "")
+        << ", app angle " << mAppAngle << " pixel area " << getPixelArea()
+        << ", name tag " << tag
+        << ", cloud " << cloud
+        << ", particles " << LLViewerPartSim::getPartCount() << " of " << LLViewerPartSim::getMaxPartCount()
+        << " burst rate " << LLViewerPartSim::getInstance()->getBurstRate()
+        << ", fps " << gFPSClamped
+        << LL_ENDL;
 }
 // </FS:Luna Witch>
 

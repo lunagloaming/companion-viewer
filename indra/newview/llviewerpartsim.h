@@ -180,6 +180,7 @@ public:
     bool aboveParticleLimit() const { return sParticleCount > sMaxParticleCount; }
     static void setMaxPartCount(const S32 max_parts)    { sMaxParticleCount = max_parts; }
     static S32  getMaxPartCount()                       { return sMaxParticleCount; }
+    static S32  getPartCount()                          { return sParticleCount; } // <FS:Luna Witch/> [LLBUG] for avatar loading diagnostics
 
     // <FS:Beq> FIRE-34600 - bugsplat AVX2 particle count mismatch
     // Deprecate these and use native operators for consistency
