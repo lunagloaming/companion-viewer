@@ -9788,13 +9788,14 @@ void LLVOAvatar::idleUpdateAttachmentRetry()
     const S32 present = getAttachmentCount();
     if (listed == 0 || present >= listed)
     {
-        if (mAttachmentRetries > 0 && listed > 0)
+        if (mAttachmentRequests > 0 && listed > 0)
         {
-            LL_INFOS("Avatar") << "Attachments complete after " << mAttachmentRetries << " request(s): " << getID()
+            LL_INFOS("Avatar") << "Attachments complete after " << mAttachmentRequests << " request(s): " << getID()
                                << " has " << present << " of " << listed << LL_ENDL;
         }
         mAttachmentWatchCount = present;
         mAttachmentRetries = 0;
+        mAttachmentRequests = 0;
         mAttachmentRetryTimer.reset();
         return;
     }
@@ -9810,6 +9811,7 @@ void LLVOAvatar::idleUpdateAttachmentRetry()
     if (mAttachmentRetryTimer.getElapsedTimeF32() > retry_wait)
     {
         ++mAttachmentRetries;
+        ++mAttachmentRequests;
         mAttachmentRetryTimer.reset();
         LL_INFOS("Avatar") << "Attachments still missing without progress, asking for the avatar again (request "
                            << mAttachmentRetries << ", " << (isFullyLoaded() ? "shown" : "loading")

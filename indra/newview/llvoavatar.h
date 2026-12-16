@@ -1120,6 +1120,7 @@ public:
     S32                                             mAttachmentRetries{0};
     LLFrameTimer                                    mAttachmentRetryTimer;
     S32                                             mAttachmentWatchCount{-1}; // attachments present at the last check
+    S32                                             mAttachmentRequests{0}; // requests since the attachments were last complete
     LLFrameTimer                                    mAttachmentCheckTimer;
     // </FS:Luna Witch>
 
