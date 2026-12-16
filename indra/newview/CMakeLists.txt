@@ -3104,6 +3104,7 @@ if (LL_TESTS)
   include(LLAddBuildTest)
   SET(viewer_TEST_SOURCE_FILES
     cvchatnames.cpp # <FS:Luna Witch/>
+    cvchatpatterns.cpp # <FS:Luna Witch/>
     llagentaccess.cpp
     llchatservicehistorycore.cpp
     llconversationlog.cpp
