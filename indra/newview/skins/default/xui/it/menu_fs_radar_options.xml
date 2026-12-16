@@ -36,4 +36,5 @@
 	<menu_item_check label="Mostra notifiche sugli script in uscita" name="RadarLeaveChannelAlert"/>
 	<menu_item_check label="Potenzia il radar utilizzando il Bridge di Firestorm" name="FSRadarEnhanceByBridge"/>
 	<menu_item_call label="Apri la lista dei residenti e degli oggetti bloccati" name="show_blocked_list"/>
+	<menu_item_call label="Saluti..." name="radarGreetings"/>
 </toggleable_menu>

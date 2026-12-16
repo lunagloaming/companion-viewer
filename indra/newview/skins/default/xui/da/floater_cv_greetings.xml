@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="cv_greetings" title="Hilsner">
+	<string name="bad_patterns">Disse mønstre er ikke gyldige regulære udtryk og springes over:
+[ERRORS]</string>
+</floater>

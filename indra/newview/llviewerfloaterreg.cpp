@@ -199,6 +199,7 @@
 #include "fsareasearch.h"
 #include "fsfloateraddtocontactset.h"
 #include "fsfloaterassetblacklist.h"
+#include "cvfloatergreetings.h" // <FS:Luna Witch/>
 #include "fsfloateravatarrendersettings.h"
 #include "fsfloaterbigpreview.h"
 #include "fsfloatercontacts.h"
@@ -641,6 +642,7 @@ void LLViewerFloaterReg::registerFloaters()
     LLFloaterReg::add("flickr", "floater_flickr.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterFlickr>);
     LLFloaterReg::add("primfeed", "floater_primfeed.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterPrimfeed>);
     LLFloaterReg::add("fs_asset_blacklist", "floater_fs_asset_blacklist.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterAssetBlacklist>);
+    LLFloaterReg::add("cv_greetings", "floater_cv_greetings.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<CVFloaterGreetings>); // <FS:Luna Witch/>
     LLFloaterReg::add("fs_avatar_render_settings", "floater_fs_avatar_render_settings.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterAvatarRenderSettings>);
     LLFloaterReg::add("fs_big_preview", "floater_fs_big_preview.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterBigPreview>);
     LLFloaterReg::add("fs_blocklist", "floater_fs_blocklist.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterBlocklist>);

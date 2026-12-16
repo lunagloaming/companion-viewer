@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="cv_greetings" title="Saluti">
+	<string name="bad_patterns">Questi modelli non sono espressioni regolari valide e vengono ignorati:
+[ERRORS]</string>
+</floater>

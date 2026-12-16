@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="cv_greetings" title="Powitania">
+	<string name="bad_patterns">Te wzorce nie są poprawnymi wyrażeniami regularnymi i są pomijane:
+[ERRORS]</string>
+</floater>

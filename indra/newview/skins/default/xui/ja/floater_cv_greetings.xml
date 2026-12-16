@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="cv_greetings" title="挨拶">
+	<string name="bad_patterns">次のパターンは有効な正規表現ではないため、使用されません：
+[ERRORS]</string>
+</floater>
