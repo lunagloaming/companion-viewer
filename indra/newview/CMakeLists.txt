@@ -97,9 +97,9 @@ set(viewer_SOURCE_FILES
     aoengine.cpp
     aoset.cpp
     chatbar_as_cmdline.cpp
-    cvradarchecks.cpp
-    cvradarhooks.cpp
-    cvradarlog.cpp
+    cvradarchecks.cpp # <FS:Luna Witch/>
+    cvradarhooks.cpp # <FS:Luna Witch/>
+    cvradarlog.cpp # <FS:Luna Witch/>
     daeexport.cpp
     dialogstack.cpp
     exoflickr.cpp
@@ -979,9 +979,9 @@ set(viewer_HEADER_FILES
     aoengine.h
     aoset.h
     chatbar_as_cmdline.h
-    cvradarchecks.h
-    cvradarhooks.h
-    cvradarlog.h
+    cvradarchecks.h # <FS:Luna Witch/>
+    cvradarhooks.h # <FS:Luna Witch/>
+    cvradarlog.h # <FS:Luna Witch/>
     daeexport.h
     dialogstack.h
     exoflickr.h
