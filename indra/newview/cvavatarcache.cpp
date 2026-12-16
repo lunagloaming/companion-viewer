@@ -66,7 +66,7 @@ namespace
         U64 mFingerprint = 0;
         F64 mChangedAt = 0.0;   // when the fingerprint last changed, while not yet written
         F64 mDirtySince = 0.0;  // first unwritten change
-        bool mComplete = false;
+        bool mShown = false;
         bool mDirty = false;
         bool mPreviousLoading = true; // the remembered record is being read on the worker thread
         LLSD mRecord;    // the latest snapshot, until it is handed to the worker thread to be written
@@ -171,9 +171,11 @@ namespace
         return print.get();
     }
 
-    bool isComplete(LLVOAvatar* avatar)
+    // Remembered once shown, attachments missing or not: what was seen is how they looked. Someone never shown
+    // is never remembered. A missing attachment that arrives later changes the fingerprint and is written then.
+    bool isShown(LLVOAvatar* avatar)
     {
-        return avatar->isFullyLoaded() && avatar->getAttachmentCount() >= (S32)avatar->mSimAttachments.size();
+        return avatar->isFullyLoaded();
     }
 
     LLSD snapshot(LLVOAvatar* avatar)
@@ -289,11 +291,11 @@ namespace
     }
 
     // How the remembered avatar compares with what the region sent this time (worker thread).
-    void compare(const LLUUID& id, const LLSD& before, const LLSD& after, F64 complete_after)
+    void compare(const LLUUID& id, const LLSD& before, const LLSD& after, F64 shown_after)
     {
         if (!before.isMap())
         {
-            LL_INFOS("AvatarCache") << id << " not remembered; complete after " << llformat("%.1f", complete_after)
+            LL_INFOS("AvatarCache") << id << " not remembered; shown after " << llformat("%.1f", shown_after)
                                     << " s" << LL_ENDL;
             return;
         }
@@ -321,6 +323,18 @@ namespace
                     ++added;
                 }
             }
+        };
+
+        // listed by the region but not worn when the record was made (shown with attachments missing)
+        auto missing = [&ids](const LLSD& record)
+        {
+            const std::set<LLUUID> worn = ids(record["attachments"], "object");
+            S32 count = 0;
+            for (const LLUUID& listed : ids(record["listed"], "id"))
+            {
+                count += (S32)!worn.contains(listed);
+            }
+            return count;
         };
 
         S32 listed_same, listed_gone, listed_new;
@@ -369,7 +383,8 @@ namespace
             << "; by object " << objects_same << " same, " << objects_gone << " gone, " << objects_new << " new"
             << "; listed ids match " << listed_are_items << " item ids and " << listed_are_objects << " object ids"
             << "; prims identical " << prims_identical << " of " << prims_now
-            << "; complete after " << llformat("%.1f", complete_after) << " s" << LL_ENDL;
+            << "; missing " << missing(before) << " then, " << missing(after) << " now"
+            << "; shown after " << llformat("%.1f", shown_after) << " s" << LL_ENDL;
     }
 
     // Runs work on the "General" worker threads, then followup on the main thread with its result. Records are
@@ -390,7 +405,7 @@ namespace
     // Checks that every packed prim reads back, compares with what was remembered (if anything) and writes
     // the record (worker thread).
     void checkCompareAndWrite(const LLUUID& id, const LLSD& record, const LLSD& previous, bool compare_it,
-                              F64 complete_after)
+                              F64 shown_after)
     {
         S32 prims = 0, unverified = 0;
         for (const LLSD& attachment : InArray(record["attachments"]))
@@ -411,7 +426,7 @@ namespace
         }
         if (compare_it)
         {
-            compare(id, previous, record, complete_after);
+            compare(id, previous, record, shown_after);
         }
         writeRecord(id, record);
     }
@@ -495,20 +510,20 @@ namespace
                 continue;
             }
 
-            if (watched.mPreviousLoading || !isComplete(avatar))
+            if (watched.mPreviousLoading || !isShown(avatar))
             {
                 watched.mLastCheck = time;
                 continue;
             }
             const U64 print = fingerprint(avatar);
-            if (watched.mComplete && print == watched.mFingerprint)
+            if (watched.mShown && print == watched.mFingerprint)
             {
                 watched.mLastCheck = time;
                 writeIfDue(id, watched, false);
                 continue;
             }
 
-            // complete for the first time, or changed since: snapshot it, at most SNAPSHOTS_PER_FRAME a frame
+            // shown for the first time, or changed since: snapshot it, at most SNAPSHOTS_PER_FRAME a frame
             // (the rest are looked at again next frame)
             if (snapshots >= SNAPSHOTS_PER_FRAME)
             {
@@ -524,19 +539,19 @@ namespace
             }
             watched.mDirty = true;
             watched.mRecord = snapshot(avatar);
-            if (!watched.mComplete)
+            if (!watched.mShown)
             {
-                // the first complete look is compared and written at once
-                watched.mComplete = true;
+                // the first look once shown is compared and written at once
+                watched.mShown = true;
                 auto record = std::make_shared<const LLSD>(std::move(watched.mRecord));
                 auto previous = std::make_shared<const LLSD>(std::move(watched.mPrevious));
                 watched.mRecord = LLSD();
                 watched.mPrevious = LLSD();
                 watched.mDirty = false;
-                const F64 complete_after = time - watched.mFirstSeen;
-                onWorker([id, record, previous, complete_after]()
+                const F64 shown_after = time - watched.mFirstSeen;
+                onWorker([id, record, previous, shown_after]()
                          {
-                             checkCompareAndWrite(id, *record, *previous, true, complete_after);
+                             checkCompareAndWrite(id, *record, *previous, true, shown_after);
                              return true;
                          },
                          [](bool) {});
