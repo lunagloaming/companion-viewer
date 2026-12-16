@@ -24764,16 +24764,49 @@ Change of this parameter will affect the layout of buttons in notification toast
         <string>preview_anim</string>
       </array>
     </map>
-    <key>CVWindowEdgeDockDiagnostics</key>
+    <key>CVDebugWindowEdgeDock</key>
     <map>
       <key>Comment</key>
-      <string>Debug: log floaters docking, undocking and being excluded, and the window edge docking layout whenever it changes, and warn when a docked area takes space without showing any floater (to diagnose empty docked areas).</string>
+      <string>Debug (for testing): log floaters docking, undocking and being excluded, and the window edge docking layout whenever it changes, and warn when a docked area takes space without showing any floater (to diagnose empty docked areas).</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
       <string>Boolean</string>
       <key>Value</key>
       <integer>0</integer>
+    </map>
+    <key>CVDebugWindowEdgeDockMaxShare</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): the largest share of the window (0 to 1) a docked area may take across its edge; a floater whose minimum size across the edge is larger cannot dock there.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>0.4</real>
+    </map>
+    <key>CVDebugWindowEdgeDockDropZone</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): how close to a window edge, in pixels, the mouse must be while dragging a title bar to dock the floater there.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>16</integer>
+    </map>
+    <key>CVDebugWindowEdgeDockUndockSlop</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): how far, in pixels, the title bar of a docked floater must be dragged before the floater comes loose.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>12</integer>
     </map>
     <key>CVWindowEdgeDockByDragging</key>
     <map>

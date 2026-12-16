@@ -63,9 +63,6 @@ class CVWindowEdgeDock : public LLSingleton<CVWindowEdgeDock>
     ~CVWindowEdgeDock();
 
 public:
-    // How far a docked floater's title bar must be dragged before it comes loose
-    static constexpr S32 UNDOCK_SLOP = 12;
-
     using EEdge = CVWindowEdgeGeometry::EEdge;
     using enum CVWindowEdgeGeometry::EEdge;
 
@@ -103,7 +100,7 @@ public:
     static bool fitInside(LLFloaterView* floater_view, LLFloater* floater);
     // LLFloaterView::getSnapRect: leaves out the docked areas (otherwise the toolbar view, which they shrink, does)
     static void leaveOutDockedAreas(LLRect& snap_rect);
-    // LLDragHandle::handleHover, the title bar of a docked floater dragged: held until it has moved UNDOCK_SLOP,
+    // LLDragHandle::handleHover, the title bar of a docked floater dragged: held until it has moved CVDebugWindowEdgeDockUndockSlop pixels,
     // then loose at its free size under the mouse (the drag start is moved there). True if this handled the move.
     static bool dragFromEdge(LLFloater* floater, S32 screen_x, S32 screen_y, S32& drag_last_x, S32& drag_last_y,
                              S32& mouse_last_x, S32& mouse_last_y);
@@ -197,7 +194,7 @@ private:
     void restoreFloater(LLFloater* floater, const LLRect& free_rect);
 
     // An area that takes space without showing any of its floaters: its floaters are placed again, and if
-    // that doesn't bring one back, undocked, so they can be reached. Diagnostics (CVWindowEdgeDockDiagnostics):
+    // that doesn't bring one back, undocked, so they can be reached. Diagnostics (CVDebugWindowEdgeDock):
     // the layout is logged whenever it changes, and such an area is reported once
     bool diagnosticsEnabled() const;
     std::string describeState() const;
