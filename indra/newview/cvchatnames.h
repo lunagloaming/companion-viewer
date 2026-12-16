@@ -30,8 +30,11 @@
 
 #include "llstring.h"
 
-// Names in chat are usually short forms ("Bel" for Bella Lark) and display
-// names are often written in lookalike letters ("ᴘᴇʙʙʟᴇ", "Nєℓℓɪє", "R0s3").
+#include <utility>
+#include <vector>
+
+// Names in chat are usually short forms ("Quo" for Quorrina Vell) and display
+// names are often written in lookalike letters ("ᴘᴇʙʙʟᴇ", "Nєℓℓɪє", "K3l0").
 // Both sides are folded to plain lowercase Latin letters before they are
 // compared: lookalikes become the letter they imitate, accents are dropped,
 // and l and i count as the same letter, because a 1 or a | could stand for
@@ -44,14 +47,28 @@ namespace CVChatNames
 
     // Every folded form of an avatar's name that a word in chat can match:
     // the words of the display name and username, once with digits read as
-    // letters ("R0s3" is "rose") and once with digits as separators
-    // ("Mia77" is "mia"). Runs of single letters are also joined, so
+    // letters ("K3l0" is "kelo") and once with digits as separators
+    // ("Ysa77" is "ysa"). Runs of single letters are also joined, so
     // "K T" can be matched by "KT", and CamelCase names are split, so
-    // "HollyBramble" is also "holly" and "bramble".
+    // "DovrinGrell" is also "dovrin" and "grell".
     std::vector<LLWString> nameKeys(std::string_view display_name, std::string_view username);
 
     // Words that are never names in a greeting: "welcome", "to", "and", "everyone"...
     bool isFillerWord(const LLWString& word);
+
+    // Which people each word of a line could name, for every feature that looks for names in chat
+    // (welcomes, thanks). people_keys holds each person's nameKeys. A whole key wins over the start of
+    // one, so "Nek" is Nek and not Nekira; the start of a key needs at least three letters. Filler words
+    // and the words in skip (such as the place's name) are left out; a word that names no one is kept,
+    // with no people.
+    struct WordMatch
+    {
+        LLWString                                   mWord;
+        bool                                        mWhole = false;   // matched whole keys, not starts
+        std::vector<std::pair<size_t, LLWString>>   mPeople;          // index into people_keys, the key matched
+    };
+    std::vector<WordMatch> matchWords(const std::vector<LLWString>& words, const std::vector<std::vector<LLWString>>& people_keys,
+                                      const std::vector<LLWString>& skip = {});
 }
 
 #endif // CV_CHATNAMES_H

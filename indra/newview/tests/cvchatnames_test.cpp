@@ -96,8 +96,8 @@ namespace tut
         ensure("negative squared", has_key(CVChatNames::nameKeys("🅺🅴🅰", "x1"), "kea"));
         ensure("regional indicators", has_key(CVChatNames::nameKeys("🇰🇪🇦", "x1"), "kea"));
         ensure("accents dropped", has_key(CVChatNames::nameKeys("Ilvë", "x1"), "ilve"));
-        ensure("CJK decoration letters", has_key(CVChatNames::nameKeys("尺ﾑ卄", "x1"), "rah"));
-        ensure("Thai fancy alphabet", has_key(CVChatNames::nameKeys("ค๒๔", "x1"), "abd"));
+        ensure("CJK decoration letters", has_key(CVChatNames::nameKeys("乃乇长", "x1"), "bek"));
+        ensure("Thai fancy alphabet", has_key(CVChatNames::nameKeys("๏๓๒ย", "x1"), "ombu"));
         ensure("decoration around a name", has_key(CVChatNames::nameKeys("亗Wren亗", "x1"), "wren"));
         ensure("leet digits in names", has_key(CVChatNames::nameKeys("Qu1ll", "x1"), "quill"));
     }
@@ -128,9 +128,27 @@ namespace tut
         {
             ensure(std::string("filler: ") + word, CVChatNames::isFillerWord(folded(word)));
         }
-        for (const char* word : { "quorra", "juniper", "vantwick" })
+        for (const char* word : { "quorra", "thistle", "vantwick" })
         {
             ensure(std::string("not filler: ") + word, !CVChatNames::isFillerWord(folded(word)));
         }
+    }
+
+    // Matching the words of a line to people: whole keys before starts, fillers and skipped words left out
+    template<> template<>
+    void greetingnames_object::test<6>()
+    {
+        const std::vector<std::vector<LLWString>> people = { CVChatNames::nameKeys("Nek", "x1"),
+                                                             CVChatNames::nameKeys("Nekira", "x2"),
+                                                             CVChatNames::nameKeys("ᴘᴇʙʙʟᴇ", "x3"),
+                                                             CVChatNames::nameKeys("BluebellBay", "x4") };
+        const auto matches = CVChatNames::matchWords(CVChatNames::chatWords("Welcome Nek, Peb and Xoqen to Bluebell"), people,
+                                                     CVChatNames::chatWords("Bluebell Bay"));
+        ensure_equals("fillers and place words left out", matches.size(), (size_t)3);
+        ensure("a whole word wins over a start", matches[0].mWhole && matches[0].mPeople.size() == 1 && matches[0].mPeople[0].first == 0);
+        ensure("the start of a lookalike name", !matches[1].mWhole && matches[1].mPeople.size() == 1 && matches[1].mPeople[0].first == 2
+               && matches[1].mPeople[0].second == folded("pebble"));
+        ensure("a word that names no one is kept", matches[2].mPeople.empty());
+        ensure("a start needs three letters", CVChatNames::matchWords(CVChatNames::chatWords("Ma"), people).front().mPeople.empty());
     }
 }
