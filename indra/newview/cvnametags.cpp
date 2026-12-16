@@ -45,7 +45,11 @@ namespace
 
     // Height of a tag above the avatar object's centre, beyond half its height: about where the drawn
     // skeleton puts it.
-    constexpr F32 ABOVE_HEAD = 0.3f;
+    F32 aboveHead()
+    {
+        static LLCachedControl<F32> above_head(gSavedSettings, "CVDebugNameTagAboveHead", 0.3f);
+        return above_head;
+    }
 }
 
 S32 CVNameTags::limitLOD(S32 lod)
@@ -61,6 +65,6 @@ LLVector3 CVNameTags::tagPosition(const LLVOAvatar* avatar, const LLVector3& ske
     }
     // Not drawn: its skeleton isn't updated, but the object is moved by every update and interpolation.
     LLVector3 position = avatar->getPositionAgent();
-    position.mV[VZ] += avatar->getScale().mV[VZ] * 0.5f + ABOVE_HEAD;
+    position.mV[VZ] += avatar->getScale().mV[VZ] * 0.5f + aboveHead();
     return position;
 }
