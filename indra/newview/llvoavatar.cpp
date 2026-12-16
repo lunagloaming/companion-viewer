@@ -9900,7 +9900,12 @@ void LLVOAvatar::updateRuthTimer(bool loading)
     //const F32 LOADING_TIMEOUT__SECONDS = 120.f;
     //if (mRuthTimer.getElapsedTimeF32() > LOADING_TIMEOUT__SECONDS)
     const bool cloud = getHasMissingParts();
-    const F32 LOADING_TIMEOUT__SECONDS = (cloud && mAppearanceRetries < 3) ? 20.f * (F32)(1 << mAppearanceRetries) : 120.f;
+    // Debug settings for testers: the first wait, how many times it doubles, and the wait after that
+    static LLCachedControl<F32> retry_base(gSavedSettings, "CVDebugAppearanceRetryBaseSecs", 20.f);
+    static LLCachedControl<S32> retry_steps(gSavedSettings, "CVDebugAppearanceRetrySteps", 3);
+    static LLCachedControl<F32> retry_max(gSavedSettings, "CVDebugAppearanceRetryMaxSecs", 120.f);
+    const S32 steps = llclamp((S32)retry_steps, 0, 8);
+    const F32 LOADING_TIMEOUT__SECONDS = (cloud && mAppearanceRetries < steps) ? retry_base * (F32)(1 << mAppearanceRetries) : (F32)retry_max;
     if (mRuthTimer.getElapsedTimeF32() > LOADING_TIMEOUT__SECONDS)
     // </FS:Luna Witch>
     {
