@@ -41,6 +41,10 @@ namespace CVSoundCache
     // Deletes the oldest decoded sounds until they fit their share, and decoded sounds left loose in the cache
     // folder, where they went before they had a folder of their own.
     void trim();
+
+    // Deletes every decoded sound (Clear Cache): they live in their own folder now, which clearing the files
+    // in the cache folder no longer reaches.
+    void clear();
 }
 
 #endif // CV_SOUNDCACHE_H

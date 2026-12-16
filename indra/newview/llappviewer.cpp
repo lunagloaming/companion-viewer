@@ -5960,6 +5960,7 @@ void LLAppViewer::purgeCache()
     LLViewerShaderMgr::instance()->clearShaderCache();
     purgeCefStaleCaches();
     gDirUtilp->deleteFilesInDir(gDirUtilp->getExpandedFilename(LL_PATH_CACHE, ""), "*");
+    CVSoundCache::clear(); // <FS:Luna Witch/> decoded sounds have their own folder now
 }
 
 //purge cache immediately, do not wait until the next login.
@@ -5980,6 +5981,7 @@ void LLAppViewer::purgeCacheImmediate()
         gDirUtilp->deleteFilesInDir(cache_dir, mask); //delete all files
         LLFile::remove(cache_dir);
     }
+    CVSoundCache::clear(); // <FS:Luna Witch/> decoded sounds have their own folder now
 }
 
 std::string LLAppViewer::getSecondLifeTitle() const

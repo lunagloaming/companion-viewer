@@ -109,3 +109,9 @@ void CVSoundCache::trim()
     LL_INFOS("SoundCache") << "Decoded sounds: " << files.size() << " files, " << before / (1024 * 1024) << " MB of "
                            << sMaxBytes / (1024 * 1024) << " MB allowed; removed " << removed << LL_ENDL;
 }
+
+void CVSoundCache::clear()
+{
+    LL_INFOS("SoundCache") << "Deleting every decoded sound" << LL_ENDL;
+    gDirUtilp->deleteFilesInDir(gDirUtilp->getExpandedFilename(LL_PATH_FS_SOUND_CACHE, ""), "*.dsf");
+}
