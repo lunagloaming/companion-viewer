@@ -296,6 +296,7 @@ public:
     virtual void    idleUpdateAppearanceAnimation();
     void            idleUpdateLipSync(bool voice_enabled);
     void            idleUpdateLoadingEffect();
+    void            idleUpdateAttachmentRetry(); // <FS:Luna Witch/> [LLBUG]
     void            idleUpdateWindEffect();
     void            idleUpdateNameTag(const LLVector3& root_pos_last);
     void            idleUpdateNameTagText(bool new_name);
@@ -1116,9 +1117,11 @@ public:
     std::map<LLUUID, S32>                           mSimAttachments;
     S32                                             mLastCloudAttachmentCount;
     LLFrameTimer                                    mLastCloudAttachmentChangeTime;
-    // <FS:Luna Witch> [LLBUG] requests sent for missing attachments (updateIsFullyLoaded)
+    // <FS:Luna Witch> [LLBUG] requests sent for missing attachments (idleUpdateAttachmentRetry)
     S32                                             mAttachmentRetries{0};
     LLFrameTimer                                    mAttachmentRetryTimer;
+    S32                                             mAttachmentWatchCount{-1}; // attachments present at the last check
+    LLFrameTimer                                    mAttachmentCheckTimer;
     // </FS:Luna Witch>
 
     //--------------------------------------------------------------------
