@@ -231,9 +231,14 @@ const F64 HUD_OVERSIZED_TEXTURE_DATA_SIZE = 1024 * 1024;
 
 const F32 MAX_TEXTURE_WAIT_TIME_SEC = 60.f;
 // <FS:Luna Witch> [LLBUG] Missing attachments are asked for again meanwhile (updateIsFullyLoaded), and an avatar
-// without them shows as a cloud for up to 3 minutes: after 60 s, avatars showed without their mesh body or head.
+// without them shows as a cloud for up to 3 minutes (CVDebugAttachmentWaitSecs, 180): after 60 s, avatars showed
+// without their mesh body or head.
 //const F32 MAX_ATTACHMENT_WAIT_TIME_SEC = 60;
-const F32 MAX_ATTACHMENT_WAIT_TIME_SEC = 180;
+static F32 attachmentWaitSecs()
+{
+    static LLCachedControl<F32> wait(gSavedSettings, "CVDebugAttachmentWaitSecs", 180.f);
+    return wait;
+}
 // </FS:Luna Witch>
 
 const S32 MIN_NONTUNED_AVS = 5;
@@ -9754,7 +9759,7 @@ bool LLVOAvatar::updateIsFullyLoaded()
                     loading = true;
                 }
             }
-            else if (mLastCloudAttachmentChangeTime.getElapsedTimeF32() < MAX_ATTACHMENT_WAIT_TIME_SEC)
+            else if (mLastCloudAttachmentChangeTime.getElapsedTimeF32() < attachmentWaitSecs()) // <FS:Luna Witch/> [LLBUG]
             {
                 // waiting
                 loading = true;
@@ -9810,27 +9815,36 @@ void LLVOAvatar::idleUpdateAttachmentRetry()
         mAttachmentRetryTimer.reset();
         return;
     }
-    const F32 retry_wait = mAttachmentRetries < 3 ? 20.f * (F32)(1 << mAttachmentRetries) : 120.f;
+    // Debug settings for testers: the first wait, how many times it doubles, and the wait after that
+    static LLCachedControl<F32> retry_base(gSavedSettings, "CVDebugAttachmentRetryBaseSecs", 20.f);
+    static LLCachedControl<S32> retry_steps(gSavedSettings, "CVDebugAttachmentRetrySteps", 3);
+    static LLCachedControl<F32> retry_max(gSavedSettings, "CVDebugAttachmentRetryMaxSecs", 120.f);
+    const S32 steps = llclamp((S32)retry_steps, 0, 8);
+    const F32 retry_wait = mAttachmentRetries < steps ? retry_base * (F32)(1 << mAttachmentRetries) : (F32)retry_max;
     if (mAttachmentRetryTimer.getElapsedTimeF32() > retry_wait)
     {
         ++mAttachmentRetries;
         ++mAttachmentRequests;
         mAttachmentRetryTimer.reset();
-        LL_INFOS("Avatar") << "Attachments still missing without progress, asking for the avatar again (request "
-                           << mAttachmentRetries << ", " << (isFullyLoaded() ? "shown" : "loading")
-                           << (mDrawable.notNull() && mDrawable->isVisible() ? ", on screen" : ", off screen")
-                           << "): " << getID() << " has " << present << " of " << listed << " attachments" << LL_ENDL;
+        static LLCachedControl<bool> diagnostics(gSavedSettings, "CVDebugAvatarLoading", false);
+        if (diagnostics)
+        {
+            LL_INFOS("Avatar") << "Attachments still missing without progress, asking for the avatar again (request "
+                               << mAttachmentRetries << ", " << (isFullyLoaded() ? "shown" : "loading")
+                               << (mDrawable.notNull() && mDrawable->isVisible() ? ", on screen" : ", off screen")
+                               << "): " << getID() << " has " << present << " of " << listed << " attachments" << LL_ENDL;
+        }
         requestObjectUpdate();
     }
 }
 
 // Avatars waiting for attachments showed neither a loading cloud nor a name tag in a crowd (2026-12-15),
-// although the code that sets both ran for them. With CVAvatarLoadingDiagnostics on, every 10 s for each
+// although the code that sets both ran for them. With CVDebugAvatarLoading on, every 10 s for each
 // avatar still loading or missing attachments, log what decides whether it, its cloud and its tag are
 // drawn, so the next crowd shows which of these is off.
 void LLVOAvatar::logLoadingDiagnostics(S32 listed, S32 present)
 {
-    static LLCachedControl<bool> diagnostics(gSavedSettings, "CVAvatarLoadingDiagnostics", false);
+    static LLCachedControl<bool> diagnostics(gSavedSettings, "CVDebugAvatarLoading", false);
     if (!diagnostics || (isFullyLoaded() && present >= listed) || mLoadingDiagnosticsTimer.getElapsedTimeF32() < 10.f)
     {
         return;
@@ -11082,8 +11096,9 @@ void LLVOAvatar::parseAppearanceMessage(LLMessageSystem* mesgsys, LLAppearanceMe
     // without them 3 s after such a resend, which suggests it lists no attachments. Replacing the list with an empty
     // one ended the wait for the missing attachments (updateIsFullyLoaded) at once. For other avatars, an empty
     // list for the same COF version as the last message keeps the list we have; any other list replaces it as
-    // before. Every list is logged with its size, to show what the region sends.
-    if (!isSelf())
+    // before. With CVDebugAvatarLoading on, every list is logged with its size, to show what the region sends.
+    static LLCachedControl<bool> diagnostics(gSavedSettings, "CVDebugAvatarLoading", false);
+    if (diagnostics && !isSelf())
     {
         LL_INFOS("Avatar") << "Appearance message for " << getID() << ", version " << contents.mCOFVersion << ", lists "
                            << sim_attachments.size() << " attachments (" << attach_count << " blocks), had "

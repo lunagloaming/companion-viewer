@@ -1124,7 +1124,7 @@ public:
     S32                                             mAttachmentWatchCount{-1}; // attachments present at the last check
     S32                                             mAttachmentRequests{0}; // requests since the attachments were last complete
     LLFrameTimer                                    mAttachmentCheckTimer;
-    LLFrameTimer                                    mLoadingDiagnosticsTimer; // CVAvatarLoadingDiagnostics
+    LLFrameTimer                                    mLoadingDiagnosticsTimer; // CVDebugAvatarLoading
     // </FS:Luna Witch>
 
     //--------------------------------------------------------------------
