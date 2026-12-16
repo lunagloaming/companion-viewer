@@ -2328,6 +2328,39 @@
       <key>Backup</key>
       <integer>0</integer>
     </map>
+    <key>CVDebugAppearanceRetryBaseSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): seconds a cloud avatar (no shape or baked textures) waits before its appearance is asked for again; the wait doubles with each request, CVDebugAppearanceRetrySteps times.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>20.0</real>
+    </map>
+    <key>CVDebugAppearanceRetrySteps</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): how many doubling waits (from CVDebugAppearanceRetryBaseSecs) a cloud avatar gets before the wait becomes CVDebugAppearanceRetryMaxSecs. 0 keeps Linden Lab's single wait.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>3</integer>
+    </map>
+    <key>CVDebugAppearanceRetryMaxSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): seconds between requests for an avatar's appearance after the doubling waits, and for an avatar only still downloading its baked textures (Linden Lab's value: 120).</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>120.0</real>
+    </map>
     <key>AvatarRotateThresholdSlow</key>
     <map>
       <key>Comment</key>
