@@ -48,18 +48,43 @@
 
 namespace
 {
-    // An area may take at most this share of the window across its edge, and a floater
-    // whose minimum size across the edge is larger can't dock there.
-    constexpr F32 MAX_AREA_SHARE = 0.4f;
-
-    // How close to the window edge the mouse must be while dragging a title bar to dock there.
-    constexpr S32 DROP_ZONE = 16;
-
     const char* const EDGE_NAMES[CVWindowEdgeDock::EDGE_COUNT] = { "top", "left", "right", "bottom" };
 
     LLControlGroup* settings()
     {
         return LLUI::getInstance()->mSettingGroups["config"];
+    }
+
+    // Debug settings for testers, read when used; today's values if a setting is missing
+    F32 debugF32(const char* name, F32 fallback)
+    {
+        LLControlGroup* group = settings();
+        return group && group->controlExists(name) ? group->getF32(name) : fallback;
+    }
+
+    S32 debugS32(const char* name, S32 fallback)
+    {
+        LLControlGroup* group = settings();
+        return group && group->controlExists(name) ? group->getS32(name) : fallback;
+    }
+
+    // An area may take at most this share of the window across its edge, and a floater
+    // whose minimum size across the edge is larger can't dock there.
+    F32 maxAreaShare()
+    {
+        return debugF32("CVDebugWindowEdgeDockMaxShare", 0.4f);
+    }
+
+    // How close to the window edge (pixels) the mouse must be while dragging a title bar to dock there.
+    S32 dropZone()
+    {
+        return debugS32("CVDebugWindowEdgeDockDropZone", 16);
+    }
+
+    // How far (pixels) a docked floater's title bar must be dragged before it comes loose
+    S32 undockSlop()
+    {
+        return debugS32("CVDebugWindowEdgeDockUndockSlop", 12);
     }
 
     // Whether a floater is on a list setting, by the name it is registered under or the name in its XUI file
@@ -551,7 +576,7 @@ S32 CVWindowEdgeDock::alongMinimum(LLFloater* floater, EEdge edge) const
 
 S32 CVWindowEdgeDock::maxDepth(EEdge edge, const LLRect& frame) const
 {
-    return (S32)((isHorizontal(edge) ? frame.getHeight() : frame.getWidth()) * MAX_AREA_SHARE);
+    return (S32)((isHorizontal(edge) ? frame.getHeight() : frame.getWidth()) * maxAreaShare());
 }
 
 bool CVWindowEdgeDock::canDock(LLFloater* floater, EEdge edge)
@@ -832,7 +857,8 @@ bool CVWindowEdgeDock::dragFromEdge(LLFloater* floater, S32 screen_x, S32 screen
     {
         return false;
     }
-    if (llabs(screen_x - drag_last_x) < UNDOCK_SLOP && llabs(screen_y - drag_last_y) < UNDOCK_SLOP)
+    const S32 slop = undockSlop();
+    if (llabs(screen_x - drag_last_x) < slop && llabs(screen_y - drag_last_y) < slop)
     {
         return true;
     }
@@ -1482,9 +1508,10 @@ void CVWindowEdgeDock::updateDrag(LLFloater* floater, S32 screen_x, S32 screen_y
     if (edge == EDGE_NONE)
     {
         const S32 distances[EDGE_COUNT] = { frame.mTop - y, x - frame.mLeft, frame.mRight - x, y - frame.mBottom };
+        const S32 drop_zone = dropZone();
         for (S32 e = 0; e < EDGE_COUNT; ++e)
         {
-            if (distances[e] < DROP_ZONE && (edge == EDGE_NONE || distances[e] < distances[edge]))
+            if (distances[e] < drop_zone && (edge == EDGE_NONE || distances[e] < distances[edge]))
             {
                 edge = (EEdge)e;
             }
@@ -1723,7 +1750,7 @@ bool CVWindowEdgeDock::onMenuIsDocked()
 bool CVWindowEdgeDock::diagnosticsEnabled() const
 {
     LLControlGroup* group = settings();
-    return group && group->controlExists("CVWindowEdgeDockDiagnostics") && group->getBOOL("CVWindowEdgeDockDiagnostics");
+    return group && group->controlExists("CVDebugWindowEdgeDock") && group->getBOOL("CVDebugWindowEdgeDock");
 }
 
 std::string CVWindowEdgeDock::describeState() const
