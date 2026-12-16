@@ -28,6 +28,7 @@
 #ifndef CV_WINDOWEDGEDOCK_H
 #define CV_WINDOWEDGEDOCK_H
 
+#include "cvwindowedgegeometry.h"
 #include "llframetimer.h"
 #include "llhandle.h"
 #include "llrect.h"
@@ -65,15 +66,8 @@ public:
     // How far a docked floater's title bar must be dragged before it comes loose
     static constexpr S32 UNDOCK_SLOP = 12;
 
-    enum EEdge
-    {
-        EDGE_NONE = -1,
-        EDGE_TOP = 0,
-        EDGE_LEFT,
-        EDGE_RIGHT,
-        EDGE_BOTTOM,
-        EDGE_COUNT
-    };
+    using EEdge = CVWindowEdgeGeometry::EEdge;
+    using enum CVWindowEdgeGeometry::EEdge;
 
     static EEdge edgeFromName(const std::string& name);
     static std::string edgeName(EEdge edge);

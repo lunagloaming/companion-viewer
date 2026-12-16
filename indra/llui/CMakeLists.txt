@@ -118,6 +118,7 @@ set(llui_SOURCE_FILES
     llviewereventrecorder.cpp
     llvirtualtrackball.cpp
     cvwindowedgedock.cpp # <FS:Luna Witch/>
+    cvwindowedgegeometry.cpp # <FS:Luna Witch/>
     llwindowshade.cpp
     llxuiparser.cpp
     llxyvector.cpp
@@ -245,6 +246,7 @@ set(llui_HEADER_FILES
     llviewquery.h
     llvirtualtrackball.h
     cvwindowedgedock.h # <FS:Luna Witch/>
+    cvwindowedgegeometry.h # <FS:Luna Witch/>
     llwindowshade.h
     llxuiparser.h
     llxyvector.h
@@ -290,6 +292,7 @@ if(LL_TESTS)
   set(test_libs llmessage llcorehttp llxml llrender llcommon ll::hunspell)
 
   SET(llui_TEST_SOURCE_FILES
+      cvwindowedgegeometry.cpp # <FS:Luna Witch/>
       llurlmatch.cpp
       )
   set_property( SOURCE ${llui_TEST_SOURCE_FILES} PROPERTY LL_TEST_ADDITIONAL_LIBRARIES ${test_libs})

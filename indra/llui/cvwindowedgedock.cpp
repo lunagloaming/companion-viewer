@@ -794,27 +794,10 @@ bool CVWindowEdgeDock::fitInside(LLFloaterView* floater_view, LLFloater* floater
     else
     {
         // Too big even after shrinking: inside where it fits, else aligned with the top and left, where the title bar is
-        S32 delta_x = 0;
-        if (old_rect.getWidth() > free_area.getWidth() || old_rect.mLeft < free_area.mLeft)
+        const CVWindowEdgeGeometry::Move move = CVWindowEdgeGeometry::alignTooBig(old_rect, free_area);
+        if (move.mX != 0 || move.mY != 0)
         {
-            delta_x = free_area.mLeft - old_rect.mLeft;
-        }
-        else if (old_rect.mRight > free_area.mRight)
-        {
-            delta_x = free_area.mRight - old_rect.mRight;
-        }
-        S32 delta_y = 0;
-        if (old_rect.getHeight() > free_area.getHeight() || old_rect.mTop > free_area.mTop)
-        {
-            delta_y = free_area.mTop - old_rect.mTop;
-        }
-        else if (old_rect.mBottom < free_area.mBottom)
-        {
-            delta_y = free_area.mBottom - old_rect.mBottom;
-        }
-        if (delta_x != 0 || delta_y != 0)
-        {
-            floater->translate(delta_x, delta_y);
+            floater->translate(move.mX, move.mY);
         }
     }
 
@@ -869,32 +852,10 @@ void CVWindowEdgeDock::stopInsideWhileDragged(LLFloater* floater, LLRect& transl
     {
         return;
     }
-    const LLRect free_area = gFloaterView->getSnapRect();
-    if (translated_rect.getWidth() > free_area.getWidth() || translated_rect.getHeight() > free_area.getHeight())
-    {
-        return;
-    }
-    S32 stop_x = 0;
-    if (translated_rect.mLeft < free_area.mLeft)
-    {
-        stop_x = free_area.mLeft - translated_rect.mLeft;
-    }
-    else if (translated_rect.mRight > free_area.mRight)
-    {
-        stop_x = free_area.mRight - translated_rect.mRight;
-    }
-    S32 stop_y = 0;
-    if (translated_rect.mBottom < free_area.mBottom)
-    {
-        stop_y = free_area.mBottom - translated_rect.mBottom;
-    }
-    else if (translated_rect.mTop > free_area.mTop)
-    {
-        stop_y = free_area.mTop - translated_rect.mTop;
-    }
-    translated_rect.translate(stop_x, stop_y);
-    delta_x += stop_x;
-    delta_y += stop_y;
+    const CVWindowEdgeGeometry::Move stop = CVWindowEdgeGeometry::stopInside(translated_rect, gFloaterView->getSnapRect());
+    translated_rect.translate(stop.mX, stop.mY);
+    delta_x += stop.mX;
+    delta_y += stop.mY;
 }
 
 // static
@@ -1173,58 +1134,7 @@ void CVWindowEdgeDock::updateUse(const S32 depths[EDGE_COUNT])
 void CVWindowEdgeDock::computeAreaRects(const LLRect& frame, const S32 depths[EDGE_COUNT], const std::vector<EEdge>& order,
                                         LLRect rects[EDGE_COUNT], LLRect* world_out) const
 {
-    // Each area in turn takes a strip along its edge of what the areas before it left. All of them start below the
-    // navigation bar's location row; a top area starts below its favorites row too, which stays visible above it.
-    LLRect remaining = frame;
-    remaining.mTop = llmin(remaining.mTop, mDockTop);
-    bool top_area = false;
-    for (S32 e = 0; e < EDGE_COUNT; ++e)
-    {
-        rects[e] = LLRect();
-    }
-    for (EEdge edge : order)
-    {
-        const S32 depth = depths[edge];
-        if (depth <= 0)
-        {
-            continue;
-        }
-        switch (edge)
-        {
-        case EDGE_LEFT:
-            rects[edge] = LLRect(remaining.mLeft, remaining.mTop, remaining.mLeft + depth, remaining.mBottom);
-            remaining.mLeft += depth;
-            break;
-        case EDGE_RIGHT:
-            rects[edge] = LLRect(remaining.mRight - depth, remaining.mTop, remaining.mRight, remaining.mBottom);
-            remaining.mRight -= depth;
-            break;
-        case EDGE_TOP:
-        {
-            const S32 top = llmin(remaining.mTop, mFavoritesBottom);
-            rects[edge] = LLRect(remaining.mLeft, top, remaining.mRight, top - depth);
-            remaining.mTop = top - depth;
-            top_area = true;
-            break;
-        }
-        case EDGE_BOTTOM:
-            rects[edge] = LLRect(remaining.mLeft, remaining.mBottom + depth, remaining.mRight, remaining.mBottom);
-            remaining.mBottom += depth;
-            break;
-        default:
-            break;
-        }
-    }
-
-    if (world_out)
-    {
-        // Without a top area, the world view runs up under the navigation bar, as it always has
-        *world_out = remaining;
-        if (!top_area)
-        {
-            world_out->mTop = frame.mTop;
-        }
-    }
+    CVWindowEdgeGeometry::areaRects(frame, mDockTop, mFavoritesBottom, depths, order, rects, world_out);
 }
 
 void CVWindowEdgeDock::arrange()
