@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="cv_greetings" title="Приветствия">
+	<string name="bad_patterns">Эти шаблоны не являются допустимыми регулярными выражениями и пропускаются:
+[ERRORS]</string>
+</floater>

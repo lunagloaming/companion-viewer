@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater name="cv_greetings" title="Begrüßungen">
+	<string name="bad_patterns">Diese Muster sind keine gültigen regulären Ausdrücke und werden übergangen:
+[ERRORS]</string>
+</floater>
