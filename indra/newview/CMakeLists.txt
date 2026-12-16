@@ -97,6 +97,8 @@ set(viewer_SOURCE_FILES
     aoengine.cpp
     aoset.cpp
     chatbar_as_cmdline.cpp
+    cvavatarcache.cpp
+    cvobjectsnapshot.cpp
     daeexport.cpp
     dialogstack.cpp
     exoflickr.cpp
@@ -971,6 +973,8 @@ set(viewer_HEADER_FILES
     aoengine.h
     aoset.h
     chatbar_as_cmdline.h
+    cvavatarcache.h
+    cvobjectsnapshot.h
     daeexport.h
     dialogstack.h
     exoflickr.h

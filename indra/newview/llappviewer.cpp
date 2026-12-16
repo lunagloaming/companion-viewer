@@ -288,6 +288,7 @@ using namespace LL;
 
 #include "growlmanager.h"
 #include "fsavatarrenderpersistence.h"
+#include "cvavatarcache.h" // <FS:Luna Witch/>
 
 // *FIX: These extern globals should be cleaned up.
 // The globals either represent state/config/resource-storage of either
@@ -5648,7 +5649,8 @@ bool LLAppViewer::initCache()
     // <FS:Ansariel> Better cache size control
     //const uintmax_t disk_cache_size = uintmax_t(cache_total_size * disk_cache_percent / 100);
     const unsigned int disk_cache_mb = gSavedSettings.getU32("FSDiskCacheSize");
-    const uintmax_t disk_cache_size = disk_cache_mb * 1024ULL * 1024ULL;
+    //const uintmax_t disk_cache_size = disk_cache_mb * 1024ULL * 1024ULL;
+    const uintmax_t disk_cache_size = CVAvatarCache::setup(disk_cache_mb * 1024ULL * 1024ULL); // <FS:Luna Witch/> the avatar cache's share comes out of it
     // </FS:Ansariel>
     const bool enable_cache_debug_info = gSavedSettings.getBOOL("EnableDiskCacheDebugInfo");
     std::string cache_purge_path; // <FS:TJ/> Background cache purge the correct path
@@ -5951,6 +5953,7 @@ void LLAppViewer::purgeCache()
     LLViewerShaderMgr::instance()->clearShaderCache();
     purgeCefStaleCaches();
     gDirUtilp->deleteFilesInDir(gDirUtilp->getExpandedFilename(LL_PATH_CACHE, ""), "*");
+    CVAvatarCache::clear(); // <FS:Luna Witch/>
 }
 
 //purge cache immediately, do not wait until the next login.
@@ -5971,6 +5974,7 @@ void LLAppViewer::purgeCacheImmediate()
         gDirUtilp->deleteFilesInDir(cache_dir, mask); //delete all files
         LLFile::remove(cache_dir);
     }
+    CVAvatarCache::clear(); // <FS:Luna Witch/>
 }
 
 std::string LLAppViewer::getSecondLifeTitle() const

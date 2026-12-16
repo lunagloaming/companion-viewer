@@ -126,6 +126,7 @@ class LLViewerObject
     public LLRefCount,
     public LLGLUpdate
 {
+    friend class CVObjectSnapshot; // <FS:Luna Witch/> packs attachments for the avatar cache
 protected:
     virtual ~LLViewerObject(); // use unref()
 
