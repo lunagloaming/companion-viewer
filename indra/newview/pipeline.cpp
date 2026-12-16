@@ -2261,16 +2261,31 @@ void LLPipeline::updateMoveNormalAsync(LLDrawable* drawablep)
 void LLPipeline::updateMovedList(LLDrawable::drawable_vector_t& moved_list)
 {
     LL_PROFILE_ZONE_SCOPED;
-    for (LLDrawable::drawable_vector_t::iterator iter = moved_list.begin();
-         iter != moved_list.end(); )
+    // <FS:Luna Witch> [LLBUG] Every finished entry was erased from the vector on its own, shifting every
+    // entry behind it. Each frame the lists are refilled with every attachment (and spatial bridge) of
+    // every visible avatar and then emptied, so the removals cost the square of the list's length per
+    // frame: 24% of the main thread with 66 full avatars in a crowd of ~100. Unfinished entries are now
+    // moved forward over the finished ones in one pass, in the same order, and the tail is dropped once.
+    // Indices, not iterators, since the original loop also handled entries pushed while it ran.
+    //for (LLDrawable::drawable_vector_t::iterator iter = moved_list.begin();
+    //     iter != moved_list.end(); )
+    //{
+    //    LLDrawable::drawable_vector_t::iterator curiter = iter++;
+    //    LLDrawable *drawablep = *curiter;
+    //    if (!drawablep)
+    //    {
+    //        iter = moved_list.erase(curiter);
+    //        continue;
+    //    }
+    size_t keep = 0;
+    for (size_t i = 0; i < moved_list.size(); ++i)
     {
-        LLDrawable::drawable_vector_t::iterator curiter = iter++;
-        LLDrawable *drawablep = *curiter;
+        LLDrawable *drawablep = moved_list[i];
         if (!drawablep)
         {
-            iter = moved_list.erase(curiter);
             continue;
         }
+    // </FS:Luna Witch>
         bool done = true;
         if (!drawablep->isDead() && (!drawablep->isState(LLDrawable::EARLY_MOVE)))
         {
@@ -2294,9 +2309,20 @@ void LLPipeline::updateMovedList(LLDrawable::drawable_vector_t& moved_list)
                     drawablep->getVObj()->dirtySpatialGroup();
                 }
             }
-            iter = moved_list.erase(curiter);
+            // <FS:Luna Witch> [LLBUG] finished entries are dropped together after the loop
+            //iter = moved_list.erase(curiter);
+            continue;
+            // </FS:Luna Witch>
         }
+        // <FS:Luna Witch> [LLBUG] keep the unfinished entry, in order
+        if (keep != i)
+        {
+            moved_list[keep] = std::move(moved_list[i]);
+        }
+        ++keep;
+        // </FS:Luna Witch>
     }
+    moved_list.resize(keep); // <FS:Luna Witch/> [LLBUG] drop the finished entries in one step
 }
 
 void LLPipeline::updateMove()
