@@ -27,6 +27,7 @@
 #include "llviewerprecompiledheaders.h"
 
 #include "llvoavatar.h"
+#include "cvnametags.h" // <FS:Luna Witch/>
 
 #include <stdio.h>
 #include <ctype.h>
@@ -3316,7 +3317,8 @@ void LLVOAvatar::idleUpdate(LLAgent &agent, const F64 &time)
     bool voice_enabled = (visualizers_in_calls || LLVoiceClient::getInstance()->inProximalChannel()) &&
                          LLVoiceClient::getInstance()->getVoiceEnabled(mID);
 
-    LLVector3 hud_name_pos = idleCalcNameTagPosition(mLastRootPos);
+    //LLVector3 hud_name_pos = idleCalcNameTagPosition(mLastRootPos);
+    LLVector3 hud_name_pos = CVNameTags::tagPosition(this, idleCalcNameTagPosition(mLastRootPos)); // <FS:Luna Witch/> follows the avatar when not drawn
 
     idleUpdateVoiceVisualizer(voice_enabled, hud_name_pos);
     idleUpdateMisc( detailed_update );

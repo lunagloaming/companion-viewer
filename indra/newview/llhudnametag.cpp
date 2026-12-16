@@ -48,6 +48,7 @@
 #include "llstatusbar.h"
 #include "llmenugl.h"
 #include "pipeline.h"
+#include "cvnametags.h" // <FS:Luna Witch/>
 #include <boost/tokenizer.hpp>
 
 
@@ -855,7 +856,8 @@ void LLHUDNameTag::updateAll()
 
 void LLHUDNameTag::setLOD(S32 lod)
 {
-    mLOD = lod;
+    //mLOD = lod;
+    mLOD = CVNameTags::limitLOD(lod); // <FS:Luna Witch/> a crowd's farther tags were hidden altogether
     //RN: uncomment this to visualize LOD levels
     //std::string label = llformat("%d", lod);
     //setLabel(label);

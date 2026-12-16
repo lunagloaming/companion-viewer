@@ -13022,6 +13022,17 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Backup</key>
       <integer>0</integer>
     </map>
+    <key>CVNameTagsAlways</key>
+    <map>
+      <key>Comment</key>
+      <string>Every avatar the viewer has an object for keeps its name tag: tags are no longer hidden in crowds once nearer tags cover enough of the screen (only chat lines are trimmed), and the tag of an avatar not drawn (off screen, culled, behind a wall) follows the avatar instead of staying where it was last drawn. Fading with distance, the name tag preferences and RLV's name restrictions work as before. Takes effect at once.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
     <key>RenderNameFadeDuration</key>
     <map>
       <key>Comment</key>
