@@ -292,4 +292,43 @@ namespace CVChatNames
         }();
         return filler.contains(word);
     }
+
+    std::vector<WordMatch> matchWords(const std::vector<LLWString>& words, const std::vector<std::vector<LLWString>>& people_keys,
+                                      const std::vector<LLWString>& skip)
+    {
+        std::vector<WordMatch> matches;
+        for (const LLWString& word : words)
+        {
+            if (isFillerWord(word) || std::find(skip.begin(), skip.end(), word) != skip.end())
+            {
+                continue;
+            }
+            WordMatch match{ word };
+            std::vector<std::pair<size_t, LLWString>> starts;
+            for (size_t person = 0; person < people_keys.size(); ++person)
+            {
+                const std::vector<LLWString>& keys = people_keys[person];
+                if (std::find(keys.begin(), keys.end(), word) != keys.end())
+                {
+                    match.mPeople.emplace_back(person, word);
+                    continue;
+                }
+                if (word.size() >= 3)
+                {
+                    auto start = std::find_if(keys.begin(), keys.end(), [&](const LLWString& key) { return key.starts_with(word); });
+                    if (start != keys.end())
+                    {
+                        starts.emplace_back(person, *start);
+                    }
+                }
+            }
+            match.mWhole = !match.mPeople.empty();
+            if (!match.mWhole)
+            {
+                match.mPeople = std::move(starts);
+            }
+            matches.push_back(std::move(match));
+        }
+        return matches;
+    }
 }
