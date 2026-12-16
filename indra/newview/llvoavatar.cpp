@@ -3315,6 +3315,7 @@ void LLVOAvatar::idleUpdate(LLAgent &agent, const F64 &time)
     // store off last frame's root position to be consistent with camera position
     mLastRootPos = mRoot->getWorldPosition();
     bool detailed_update = updateCharacter(agent);
+    idleUpdateAttachmentRetry(); // <FS:Luna Witch/> [LLBUG] on screen or not, loaded or not
 
     static LLUICachedControl<bool> visualizers_in_calls("ShowVoiceVisualizersInCalls", false);
     bool voice_enabled = (visualizers_in_calls || LLVoiceClient::getInstance()->inProximalChannel()) &&
@@ -3775,6 +3776,14 @@ void LLVOAvatar::idleUpdateLoadingEffect()
             if (mFirstFullyVisible)
             {
                 mFirstFullyVisible = false;
+                // <FS:Luna Witch> [LLBUG] shown without all its attachments: idleUpdateAttachmentRetry keeps asking
+                if (!isSelf() && getAttachmentCount() < (S32)mSimAttachments.size())
+                {
+                    LL_INFOS("Avatar") << "Shown with attachments missing: " << getID() << " has " << getAttachmentCount()
+                                       << " of " << mSimAttachments.size() << " after "
+                                       << (S32)mFirstAppearanceMessageTimer.getElapsedTimeF32() << " s" << LL_ENDL;
+                }
+                // </FS:Luna Witch>
                 mLastCloudAttachmentCount = (S32)mSimAttachments.size();
                 mFirstDecloudTime = mFirstAppearanceMessageTimer.getElapsedTimeF32();
                 if (isSelf())
@@ -9742,30 +9751,11 @@ bool LLVOAvatar::updateIsFullyLoaded()
                     mLastCloudAttachmentChangeTime.reset();
                     loading = true;
                 }
-                // <FS:Luna Witch> [LLBUG] progress: start the requests for the rest afresh
-                mAttachmentRetries = 0;
-                mAttachmentRetryTimer.reset();
-                // </FS:Luna Witch>
             }
             else if (mLastCloudAttachmentChangeTime.getElapsedTimeF32() < MAX_ATTACHMENT_WAIT_TIME_SEC)
             {
                 // waiting
                 loading = true;
-                // <FS:Luna Witch> [LLBUG] Attachments that don't arrive were only waited for. Ask the region for the
-                // avatar again after 20, 40 and 80 s without progress, then every 120 s, and log what is missing.
-                const F32 retry_wait = mAttachmentRetries < 3 ? 20.f * (F32)(1 << mAttachmentRetries) : 120.f;
-                if (mAttachmentRetryTimer.getElapsedTimeF32() > retry_wait)
-                {
-                    ++mAttachmentRetries;
-                    mAttachmentRetryTimer.reset();
-                    LL_INFOS("Avatar") << "Attachments still missing after "
-                                       << (S32)mLastCloudAttachmentChangeTime.getElapsedTimeF32()
-                                       << " s without progress, asking for the avatar again (request " << mAttachmentRetries
-                                       << "): " << getID() << " has " << attachment_count << " of " << mSimAttachments.size()
-                                       << " attachments" << LL_ENDL;
-                    requestObjectUpdate();
-                }
-                // </FS:Luna Witch>
             }
             else if (!loading)
             {
@@ -9778,6 +9768,57 @@ bool LLVOAvatar::updateIsFullyLoaded()
     updateRuthTimer(loading);
     return processFullyLoadedChange(loading);
 }
+
+// <FS:Luna Witch> [LLBUG] Attachments that don't arrive were only waited for, and only while the avatar was a
+// cloud on screen: updateIsFullyLoaded runs from idleUpdateLoadingEffect, which is skipped for avatars that
+// get no detailed update (off screen, skipped impostors), and not at all once the avatar has been shown. An
+// avatar listing 11 attachments was shown at 124 s with none and never asked for again (2026-12-15). Once a
+// second, for every other avatar, on screen or not, before and after it is shown: while it has fewer
+// attachments than its appearance lists, ask the region for it again after 20, 40 and 80 s without progress,
+// then every 120 s, and log each request.
+void LLVOAvatar::idleUpdateAttachmentRetry()
+{
+    if (isSelf() || mIsControlAvatar || mAttachmentCheckTimer.getElapsedTimeF32() < 1.f)
+    {
+        return;
+    }
+    mAttachmentCheckTimer.reset();
+
+    const S32 listed = (S32)mSimAttachments.size();
+    const S32 present = getAttachmentCount();
+    if (listed == 0 || present >= listed)
+    {
+        if (mAttachmentRetries > 0 && listed > 0)
+        {
+            LL_INFOS("Avatar") << "Attachments complete after " << mAttachmentRetries << " request(s): " << getID()
+                               << " has " << present << " of " << listed << LL_ENDL;
+        }
+        mAttachmentWatchCount = present;
+        mAttachmentRetries = 0;
+        mAttachmentRetryTimer.reset();
+        return;
+    }
+    if (present != mAttachmentWatchCount)
+    {
+        // progress: start the requests for the rest afresh
+        mAttachmentWatchCount = present;
+        mAttachmentRetries = 0;
+        mAttachmentRetryTimer.reset();
+        return;
+    }
+    const F32 retry_wait = mAttachmentRetries < 3 ? 20.f * (F32)(1 << mAttachmentRetries) : 120.f;
+    if (mAttachmentRetryTimer.getElapsedTimeF32() > retry_wait)
+    {
+        ++mAttachmentRetries;
+        mAttachmentRetryTimer.reset();
+        LL_INFOS("Avatar") << "Attachments still missing without progress, asking for the avatar again (request "
+                           << mAttachmentRetries << ", " << (isFullyLoaded() ? "shown" : "loading")
+                           << (mDrawable.notNull() && mDrawable->isVisible() ? ", on screen" : ", off screen")
+                           << "): " << getID() << " has " << present << " of " << listed << " attachments" << LL_ENDL;
+        requestObjectUpdate();
+    }
+}
+// </FS:Luna Witch>
 
 void LLVOAvatar::updateRuthTimer(bool loading)
 {
