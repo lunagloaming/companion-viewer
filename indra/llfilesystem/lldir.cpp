@@ -1201,8 +1201,12 @@ bool LLDir::setSoundCacheDir(const std::string& path)
 {
     bool result = false;
 
-    // Default to normal cache directory
-    mSoundCacheDir = getCacheDir();
+    // <FS:Luna Witch> Default to a "soundcache" folder beside the object cache, not loose in the cache directory
+    //// Default to normal cache directory
+    //mSoundCacheDir = getCacheDir();
+    mSoundCacheDir = add(getCacheDir(), "soundcache");
+    LLFile::mkdir(mSoundCacheDir);
+    // </FS:Luna Witch>
 
     if (path.empty() )
     {

@@ -288,6 +288,7 @@ using namespace LL;
 
 #include "growlmanager.h"
 #include "fsavatarrenderpersistence.h"
+#include "cvsoundcache.h" // <FS:Luna Witch/>
 
 // *FIX: These extern globals should be cleaned up.
 // The globals either represent state/config/resource-storage of either
@@ -2304,6 +2305,12 @@ bool LLAppViewer::cleanup()
     {
         gDirUtilp->deleteFilesInDir(gDirUtilp->getExpandedFilename(LL_PATH_FS_SOUND_CACHE, ""), "*.dsf");
     }
+    // <FS:Luna Witch> Kept decoded sounds are trimmed to their share of the asset cache
+    else
+    {
+        CVSoundCache::trim();
+    }
+    // </FS:Luna Witch>
     // </FS:Ansariel>
     removeCacheFiles("*.bodypart");
     removeCacheFiles("*.clothing");
@@ -5648,7 +5655,8 @@ bool LLAppViewer::initCache()
     // <FS:Ansariel> Better cache size control
     //const uintmax_t disk_cache_size = uintmax_t(cache_total_size * disk_cache_percent / 100);
     const unsigned int disk_cache_mb = gSavedSettings.getU32("FSDiskCacheSize");
-    const uintmax_t disk_cache_size = disk_cache_mb * 1024ULL * 1024ULL;
+    //const uintmax_t disk_cache_size = disk_cache_mb * 1024ULL * 1024ULL;
+    const uintmax_t disk_cache_size = CVSoundCache::takeShare(disk_cache_mb * 1024ULL * 1024ULL); // <FS:Luna Witch/> decoded sounds' share comes out of it
     // </FS:Ansariel>
     const bool enable_cache_debug_info = gSavedSettings.getBOOL("EnableDiskCacheDebugInfo");
     std::string cache_purge_path; // <FS:TJ/> Background cache purge the correct path
@@ -5737,6 +5745,7 @@ bool LLAppViewer::initCache()
         gSavedSettings.setString("FSSoundCacheLocation", "");
     }
     // </FS:Ansariel>
+    CVSoundCache::trim(); // <FS:Luna Witch/> decoded sounds within their share, strays from the old location removed
 
     const std::string cache_dir = gDirUtilp->getExpandedFilename(LL_PATH_CACHE, cache_dir_name);
     // <FS:Beq> Improve cache purge triggering

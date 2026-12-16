@@ -580,6 +580,17 @@
     <key>Value</key>
     <integer>0</integer>
   </map>
+  <key>CVSoundCachePercent</key>
+  <map>
+    <key>Comment</key>
+    <string>Share of the asset cache size, in percent (0 to 2), that decoded sounds kept with FSKeepUnpackedCacheFiles may use; the asset cache gets the rest. The oldest decoded sounds are deleted at login and logout to stay within it. Takes effect at the next login.</string>
+    <key>Persist</key>
+    <integer>1</integer>
+    <key>Type</key>
+    <string>F32</string>
+    <key>Value</key>
+    <real>1.0</real>
+  </map>
   <key>FSKeepUnpackedCacheFiles</key>
   <map>
     <key>Comment</key>
