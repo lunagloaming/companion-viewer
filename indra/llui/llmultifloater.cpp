@@ -32,7 +32,7 @@
 #include "llmultifloater.h"
 #include "llresizehandle.h"
 #include "lldraghandle.h"
-#include "llwindowedgedock.h"
+#include "cvwindowedgedock.h"
 
 //
 // LLMultiFloater
@@ -173,7 +173,7 @@ void LLMultiFloater::addFloater(LLFloater* floaterp, bool select_added_floater, 
     // be back before setCanResize() hides them, or undocking later shows them again inside the tab.
     if (floaterp->isEdgeDocked())
     {
-        LLWindowEdgeDock::instance().undock(floaterp);
+        CVWindowEdgeDock::instance().undock(floaterp);
     }
     // </FS:Luna Witch>
 

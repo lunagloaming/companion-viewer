@@ -41,7 +41,7 @@
 #include "llwindow.h"
 #include "llfocusmgr.h"
 #include "lluictrlfactory.h"
-#include "llwindowedgedock.h"
+#include "cvwindowedgedock.h"
 
 const S32 LEADING_PAD = 5;
 const S32 TITLE_HPAD = 8;
@@ -302,7 +302,7 @@ bool LLDragHandle::handleMouseUp(S32 x, S32 y, MASK mask)
         // Dropped at a window edge: dock it there
         if (LLFloater* floater = dynamic_cast<LLFloater*>(getParent()))
         {
-            LLWindowEdgeDock::instance().endDrag(floater);
+            CVWindowEdgeDock::instance().endDrag(floater);
         }
     }
 
@@ -332,11 +332,11 @@ bool LLDragHandle::handleHover(S32 x, S32 y, MASK mask)
         // Docked to a window edge: once dragged far enough, it comes loose at its old size under the mouse
         if (parent && parent->isEdgeDocked() && !parent->isMinimized())
         {
-            if (llabs(delta_x) < LLWindowEdgeDock::UNDOCK_SLOP && llabs(delta_y) < LLWindowEdgeDock::UNDOCK_SLOP)
+            if (llabs(delta_x) < CVWindowEdgeDock::UNDOCK_SLOP && llabs(delta_y) < CVWindowEdgeDock::UNDOCK_SLOP)
             {
                 return true;
             }
-            LLWindowEdgeDock::instance().undockForDrag(parent, screen_x, screen_y);
+            CVWindowEdgeDock::instance().undockForDrag(parent, screen_x, screen_y);
             mDragLastScreenX = screen_x;
             mDragLastScreenY = screen_y;
             mLastMouseScreenX = screen_x;
@@ -385,12 +385,12 @@ bool LLDragHandle::handleHover(S32 x, S32 y, MASK mask)
         delta_y = new_rect.mBottom - pre_snap_y;
         translated_rect.translate(delta_x, delta_y);
 
-        // <FS:Luna Witch> [CVBUG] A floater kept inside the free area (FSKeepFloatersInside) stops at its edge
+        // <FS:Luna Witch> [CVBUG] A floater kept inside the free area (CVKeepFloatersInside) stops at its edge
         // while dragged too, instead of sliding under the toolbars and docked areas until it is dropped. Docking by
         // dragging goes by the mouse, which can still go on to a window edge. The stop is added to the last mouse
         // position like a snap, so the floater only comes back once the mouse is back where it holds the title bar.
         if (parent && gFloaterView && !parent->isMinimized() && parent->getParent() == gFloaterView
-            && LLWindowEdgeDock::instance().keepsInside(parent))
+            && CVWindowEdgeDock::instance().keepsInside(parent))
         {
             const LLRect free_area = gFloaterView->getSnapRect();
             if (translated_rect.getWidth() <= free_area.getWidth() && translated_rect.getHeight() <= free_area.getHeight())
@@ -430,7 +430,7 @@ bool LLDragHandle::handleHover(S32 x, S32 y, MASK mask)
         // Near a window edge: show where it would dock
         if (parent)
         {
-            LLWindowEdgeDock::instance().updateDrag(parent, screen_x, screen_y);
+            CVWindowEdgeDock::instance().updateDrag(parent, screen_x, screen_y);
         }
 
         getWindow()->setCursor(UI_CURSOR_ARROW);
@@ -456,7 +456,7 @@ bool LLDragHandle::handleRightMouseDown(S32 x, S32 y, MASK mask)
     if (floater
         && dynamic_cast<LLDragHandleTop*>(this)
         && y >= getRect().getHeight() - floater->getHeaderHeight()
-        && LLWindowEdgeDock::instance().showMenu(floater, this, x, y))
+        && CVWindowEdgeDock::instance().showMenu(floater, this, x, y))
     {
         return true;
     }

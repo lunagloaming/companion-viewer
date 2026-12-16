@@ -1,5 +1,5 @@
 /**
- * @file llwindowedgedock.h
+ * @file cvwindowedgedock.h
  * @brief Docks floaters to the edges of the viewer window, taking the space from the world view.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
@@ -25,8 +25,8 @@
  * $/LicenseInfo$
  */
 
-#ifndef LL_LLWINDOWEDGEDOCK_H
-#define LL_LLWINDOWEDGEDOCK_H
+#ifndef CV_WINDOWEDGEDOCK_H
+#define CV_WINDOWEDGEDOCK_H
 
 #include "llframetimer.h"
 #include "llhandle.h"
@@ -52,12 +52,12 @@ class LLView;
 // closed, hidden or minimized gives up its place: when one of them shows
 // again, that edge comes after the ones already showing. Several floaters in one area share it: stacked top to bottom
 // at the sides, left to right at the top and bottom. Every floater can dock
-// unless it is on the exclusion list (FSWindowEdgeDockExcluded) or too big for
-// the edge. The layout is saved in FSWindowEdgeDockLayout.
-class LLWindowEdgeDock : public LLSingleton<LLWindowEdgeDock>
+// unless it is on the exclusion list (CVWindowEdgeDockExcluded) or too big for
+// the edge. The layout is saved in CVWindowEdgeDockLayout.
+class CVWindowEdgeDock : public LLSingleton<CVWindowEdgeDock>
 {
-    LLSINGLETON(LLWindowEdgeDock);
-    ~LLWindowEdgeDock();
+    LLSINGLETON(CVWindowEdgeDock);
+    ~CVWindowEdgeDock();
 
 public:
     // How far a docked floater's title bar must be dragged before it comes loose
@@ -111,7 +111,7 @@ public:
     void update();
 
     // Whether a free floater is kept entirely inside the space the docked areas and
-    // toolbars leave (FSKeepFloatersInside, unless on FSKeepFloatersInsideExcluded)
+    // toolbars leave (CVKeepFloatersInside, unless on CVKeepFloatersInsideExcluded)
     bool keepsInside(LLFloater* floater) const;
 
     // The space the docked areas take from each side of the floater view
@@ -161,7 +161,7 @@ private:
     void restoreFloater(LLFloater* floater, const LLRect& free_rect);
 
     // An area that takes space without showing any of its floaters: its floaters are placed again, and if
-    // that doesn't bring one back, undocked, so they can be reached. Diagnostics (FSWindowEdgeDockDiagnostics):
+    // that doesn't bring one back, undocked, so they can be reached. Diagnostics (CVWindowEdgeDockDiagnostics):
     // the layout is logged whenever it changes, and such an area is reported once
     bool diagnosticsEnabled() const;
     std::string describeState() const;
@@ -213,4 +213,4 @@ private:
     LLHandle<LLFloater>     mMenuFloater;
 };
 
-#endif // LL_LLWINDOWEDGEDOCK_H
+#endif // CV_WINDOWEDGEDOCK_H

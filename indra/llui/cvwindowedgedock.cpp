@@ -1,5 +1,5 @@
 /**
- * @file llwindowedgedock.cpp
+ * @file cvwindowedgedock.cpp
  * @brief Docks floaters to the edges of the viewer window, taking the space from the world view.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
@@ -27,7 +27,7 @@
 
 #include "linden_common.h"
 
-#include "llwindowedgedock.h"
+#include "cvwindowedgedock.h"
 
 #include "llapp.h"
 #include "llcontrol.h"
@@ -53,7 +53,7 @@ namespace
     // How close to the window edge the mouse must be while dragging a title bar to dock there.
     constexpr S32 DROP_ZONE = 16;
 
-    const char* const EDGE_NAMES[LLWindowEdgeDock::EDGE_COUNT] = { "top", "left", "right", "bottom" };
+    const char* const EDGE_NAMES[CVWindowEdgeDock::EDGE_COUNT] = { "top", "left", "right", "bottom" };
 
     LLControlGroup* settings()
     {
@@ -83,7 +83,7 @@ namespace
     }
 }
 
-LLWindowEdgeDock::LLWindowEdgeDock()
+CVWindowEdgeDock::CVWindowEdgeDock()
 {
     for (S32 edge = 0; edge < EDGE_COUNT; ++edge)
     {
@@ -93,12 +93,12 @@ LLWindowEdgeDock::LLWindowEdgeDock()
     }
 }
 
-LLWindowEdgeDock::~LLWindowEdgeDock()
+CVWindowEdgeDock::~CVWindowEdgeDock()
 {
 }
 
 // static
-LLWindowEdgeDock::EEdge LLWindowEdgeDock::edgeFromName(const std::string& name)
+CVWindowEdgeDock::EEdge CVWindowEdgeDock::edgeFromName(const std::string& name)
 {
     for (S32 edge = 0; edge < EDGE_COUNT; ++edge)
     {
@@ -111,12 +111,12 @@ LLWindowEdgeDock::EEdge LLWindowEdgeDock::edgeFromName(const std::string& name)
 }
 
 // static
-std::string LLWindowEdgeDock::edgeName(EEdge edge)
+std::string CVWindowEdgeDock::edgeName(EEdge edge)
 {
     return (edge > EDGE_NONE && edge < EDGE_COUNT) ? EDGE_NAMES[edge] : "";
 }
 
-void LLWindowEdgeDock::addInsetView(LLView* view)
+void CVWindowEdgeDock::addInsetView(LLView* view)
 {
     if (view)
     {
@@ -125,7 +125,7 @@ void LLWindowEdgeDock::addInsetView(LLView* view)
     }
 }
 
-void LLWindowEdgeDock::setNavigationBar(LLView* location_row, LLView* favorites_row, LLView* favorites)
+void CVWindowEdgeDock::setNavigationBar(LLView* location_row, LLView* favorites_row, LLView* favorites)
 {
     mLocationRow = location_row ? location_row->getHandle() : LLHandle<LLView>();
     mFavoritesRow = favorites_row ? favorites_row->getHandle() : LLHandle<LLView>();
@@ -139,7 +139,7 @@ void LLWindowEdgeDock::setNavigationBar(LLView* location_row, LLView* favorites_
     mLayoutDirty = true;
 }
 
-bool LLWindowEdgeDock::measureNavigationBar()
+bool CVWindowEdgeDock::measureNavigationBar()
 {
     // The bottom of each row in the floater view, if shown
     auto bottom_of = [](const LLHandle<LLView>& handle)
@@ -165,7 +165,7 @@ bool LLWindowEdgeDock::measureNavigationBar()
     return changed;
 }
 
-void LLWindowEdgeDock::fitFavorites(const LLRect rects[EDGE_COUNT])
+void CVWindowEdgeDock::fitFavorites(const LLRect rects[EDGE_COUNT])
 {
     LLView* favorites = mFavorites.get();
     LLView* parent = favorites ? favorites->getParent() : nullptr;
@@ -206,17 +206,17 @@ void LLWindowEdgeDock::fitFavorites(const LLRect rects[EDGE_COUNT])
 // Saved layout
 //-----------------------------------------------------------------------------
 
-void LLWindowEdgeDock::loadLayout()
+void CVWindowEdgeDock::loadLayout()
 {
     mLoaded = true;
 
     LLControlGroup* group = settings();
-    if (!group || !group->controlExists("FSWindowEdgeDockLayout"))
+    if (!group || !group->controlExists("CVWindowEdgeDockLayout"))
     {
         return;
     }
 
-    const LLSD layout = group->getLLSD("FSWindowEdgeDockLayout");
+    const LLSD layout = group->getLLSD("CVWindowEdgeDockLayout");
     if (!layout.isMap())
     {
         return;
@@ -279,10 +279,10 @@ void LLWindowEdgeDock::loadLayout()
     updateOrder();
 }
 
-void LLWindowEdgeDock::saveLayout()
+void CVWindowEdgeDock::saveLayout()
 {
     LLControlGroup* group = settings();
-    if (!group || !group->controlExists("FSWindowEdgeDockLayout"))
+    if (!group || !group->controlExists("CVWindowEdgeDockLayout"))
     {
         return;
     }
@@ -318,14 +318,14 @@ void LLWindowEdgeDock::saveLayout()
     layout["order"] = order;
     layout["in_use"] = in_use;
     layout["floaters"] = floaters;
-    group->setLLSD("FSWindowEdgeDockLayout", layout);
+    group->setLLSD("CVWindowEdgeDockLayout", layout);
 }
 
 //-----------------------------------------------------------------------------
 // Entries
 //-----------------------------------------------------------------------------
 
-LLWindowEdgeDock::Entry* LLWindowEdgeDock::findEntry(const LLFloater* floater, EEdge* edge_out, size_t* index_out)
+CVWindowEdgeDock::Entry* CVWindowEdgeDock::findEntry(const LLFloater* floater, EEdge* edge_out, size_t* index_out)
 {
     if (!floater)
     {
@@ -355,7 +355,7 @@ LLWindowEdgeDock::Entry* LLWindowEdgeDock::findEntry(const LLFloater* floater, E
 }
 
 // A saved entry with no live floater that this floater should take over
-LLWindowEdgeDock::Entry* LLWindowEdgeDock::findSavedEntry(LLFloater* floater, EEdge* edge_out)
+CVWindowEdgeDock::Entry* CVWindowEdgeDock::findSavedEntry(LLFloater* floater, EEdge* edge_out)
 {
     const std::string& name = floater->getInstanceName();
     if (name.empty())
@@ -379,7 +379,7 @@ LLWindowEdgeDock::Entry* LLWindowEdgeDock::findSavedEntry(LLFloater* floater, EE
     return nullptr;
 }
 
-void LLWindowEdgeDock::removeEntry(EEdge edge, size_t index, bool restore_free_rect)
+void CVWindowEdgeDock::removeEntry(EEdge edge, size_t index, bool restore_free_rect)
 {
     std::vector<Entry>& entries = mAreas[edge].mEntries;
     if (index >= entries.size())
@@ -407,7 +407,7 @@ void LLWindowEdgeDock::removeEntry(EEdge edge, size_t index, bool restore_free_r
     arrange();
 }
 
-bool LLWindowEdgeDock::isActive(const Entry& entry) const
+bool CVWindowEdgeDock::isActive(const Entry& entry) const
 {
     LLFloater* floater = entry.mFloater.get();
     return floater
@@ -418,7 +418,7 @@ bool LLWindowEdgeDock::isActive(const Entry& entry) const
         && floater->getParent() == gFloaterView;
 }
 
-void LLWindowEdgeDock::setDockedState(LLFloater* floater, bool docked)
+void CVWindowEdgeDock::setDockedState(LLFloater* floater, bool docked)
 {
     EEdge edge = EDGE_NONE;
     if (docked)
@@ -428,7 +428,7 @@ void LLWindowEdgeDock::setDockedState(LLFloater* floater, bool docked)
     floater->setEdgeDocked(docked, edge);
 }
 
-void LLWindowEdgeDock::restoreFloater(LLFloater* floater, const LLRect& free_rect)
+void CVWindowEdgeDock::restoreFloater(LLFloater* floater, const LLRect& free_rect)
 {
     LLRect rect = free_rect;
     if (rect.isEmpty())
@@ -447,12 +447,12 @@ void LLWindowEdgeDock::restoreFloater(LLFloater* floater, const LLRect& free_rec
 // Docking
 //-----------------------------------------------------------------------------
 
-LLRect LLWindowEdgeDock::getFrame() const
+LLRect CVWindowEdgeDock::getFrame() const
 {
     return gFloaterView ? gFloaterView->getLocalRect() : LLRect();
 }
 
-S32 LLWindowEdgeDock::acrossSize(LLFloater* floater, EEdge edge) const
+S32 CVWindowEdgeDock::acrossSize(LLFloater* floater, EEdge edge) const
 {
     if (isHorizontal(edge))
     {
@@ -461,7 +461,7 @@ S32 LLWindowEdgeDock::acrossSize(LLFloater* floater, EEdge edge) const
     return floater->isResizable() ? floater->getMinWidth() : floater->getRect().getWidth();
 }
 
-S32 LLWindowEdgeDock::alongMinimum(LLFloater* floater, EEdge edge) const
+S32 CVWindowEdgeDock::alongMinimum(LLFloater* floater, EEdge edge) const
 {
     if (!floater->isResizable())
     {
@@ -470,12 +470,12 @@ S32 LLWindowEdgeDock::alongMinimum(LLFloater* floater, EEdge edge) const
     return isHorizontal(edge) ? floater->getMinWidth() : floater->getMinHeight();
 }
 
-S32 LLWindowEdgeDock::maxDepth(EEdge edge, const LLRect& frame) const
+S32 CVWindowEdgeDock::maxDepth(EEdge edge, const LLRect& frame) const
 {
     return (S32)((isHorizontal(edge) ? frame.getHeight() : frame.getWidth()) * MAX_AREA_SHARE);
 }
 
-bool LLWindowEdgeDock::canDock(LLFloater* floater, EEdge edge)
+bool CVWindowEdgeDock::canDock(LLFloater* floater, EEdge edge)
 {
     if (!floater || edge <= EDGE_NONE || edge >= EDGE_COUNT || !gFloaterView)
     {
@@ -492,7 +492,7 @@ bool LLWindowEdgeDock::canDock(LLFloater* floater, EEdge edge)
         return false;
     }
 
-    if (isListed("FSWindowEdgeDockExcluded", floater))
+    if (isListed("CVWindowEdgeDockExcluded", floater))
     {
         return false;
     }
@@ -511,10 +511,10 @@ bool LLWindowEdgeDock::canDock(LLFloater* floater, EEdge edge)
     return true;
 }
 
-bool LLWindowEdgeDock::keepsInside(LLFloater* floater) const
+bool CVWindowEdgeDock::keepsInside(LLFloater* floater) const
 {
     LLControlGroup* group = settings();
-    if (!floater || !group || !group->controlExists("FSKeepFloatersInside") || !group->getBOOL("FSKeepFloatersInside"))
+    if (!floater || !group || !group->controlExists("CVKeepFloatersInside") || !group->getBOOL("CVKeepFloatersInside"))
     {
         return false;
     }
@@ -523,20 +523,20 @@ bool LLWindowEdgeDock::keepsInside(LLFloater* floater) const
         // Attached to a toolbar button (LLDockableFloater), which places it
         return false;
     }
-    return !isListed("FSKeepFloatersInsideExcluded", floater);
+    return !isListed("CVKeepFloatersInsideExcluded", floater);
 }
 
-LLWindowEdgeDock::EEdge LLWindowEdgeDock::getEdge(const LLFloater* floater) const
+CVWindowEdgeDock::EEdge CVWindowEdgeDock::getEdge(const LLFloater* floater) const
 {
     EEdge edge = EDGE_NONE;
     if (floater && floater->isEdgeDocked())
     {
-        const_cast<LLWindowEdgeDock*>(this)->findEntry(floater, &edge);
+        const_cast<CVWindowEdgeDock*>(this)->findEntry(floater, &edge);
     }
     return edge;
 }
 
-void LLWindowEdgeDock::dock(LLFloater* floater, EEdge edge, S32 position)
+void CVWindowEdgeDock::dock(LLFloater* floater, EEdge edge, S32 position)
 {
     if (!mLoaded)
     {
@@ -607,7 +607,7 @@ void LLWindowEdgeDock::dock(LLFloater* floater, EEdge edge, S32 position)
     floater->setFrontmost(false);
 }
 
-void LLWindowEdgeDock::undock(LLFloater* floater)
+void CVWindowEdgeDock::undock(LLFloater* floater)
 {
     EEdge edge = EDGE_NONE;
     size_t index = 0;
@@ -622,7 +622,7 @@ void LLWindowEdgeDock::undock(LLFloater* floater)
 // Hooks
 //-----------------------------------------------------------------------------
 
-void LLWindowEdgeDock::onFloaterVisibilityChanged(LLFloater* floater, bool visible)
+void CVWindowEdgeDock::onFloaterVisibilityChanged(LLFloater* floater, bool visible)
 {
     if (!floater || (!visible && !floater->isEdgeDocked()) || floater->getInstanceName().empty())
     {
@@ -668,7 +668,7 @@ void LLWindowEdgeDock::onFloaterVisibilityChanged(LLFloater* floater, bool visib
     arrange();
 }
 
-void LLWindowEdgeDock::onFloaterMinimized(LLFloater* floater)
+void CVWindowEdgeDock::onFloaterMinimized(LLFloater* floater)
 {
     if (floater && floater->isEdgeDocked())
     {
@@ -677,7 +677,7 @@ void LLWindowEdgeDock::onFloaterMinimized(LLFloater* floater)
     }
 }
 
-void LLWindowEdgeDock::onFloaterClosed(LLFloater* floater, bool app_quitting)
+void CVWindowEdgeDock::onFloaterClosed(LLFloater* floater, bool app_quitting)
 {
     if (!app_quitting)
     {
@@ -691,7 +691,7 @@ void LLWindowEdgeDock::onFloaterClosed(LLFloater* floater, bool app_quitting)
     }
 }
 
-void LLWindowEdgeDock::onFloaterAttachedElsewhere(LLFloater* floater)
+void CVWindowEdgeDock::onFloaterAttachedElsewhere(LLFloater* floater)
 {
     EEdge edge = EDGE_NONE;
     size_t index = 0;
@@ -703,7 +703,7 @@ void LLWindowEdgeDock::onFloaterAttachedElsewhere(LLFloater* floater)
     }
 }
 
-void LLWindowEdgeDock::onFloaterReshapedByUser(LLFloater* floater, const LLRect& old_rect)
+void CVWindowEdgeDock::onFloaterReshapedByUser(LLFloater* floater, const LLRect& old_rect)
 {
     if (mArranging)
     {
@@ -818,7 +818,7 @@ void LLWindowEdgeDock::onFloaterReshapedByUser(LLFloater* floater, const LLRect&
 // Layout
 //-----------------------------------------------------------------------------
 
-void LLWindowEdgeDock::updateOrder()
+void CVWindowEdgeDock::updateOrder()
 {
     // Edges no longer docked to drop out; newly docked ones go last
     for (S32 e = 0; e < EDGE_COUNT; ++e)
@@ -840,7 +840,7 @@ void LLWindowEdgeDock::updateOrder()
     }
 }
 
-void LLWindowEdgeDock::updateUse(const S32 depths[EDGE_COUNT])
+void CVWindowEdgeDock::updateUse(const S32 depths[EDGE_COUNT])
 {
     // An area that shows a floater again after showing none goes after the areas already showing, so the
     // area docked to first keeps the full length of its edge (an area whose floater was closed doesn't
@@ -876,7 +876,7 @@ void LLWindowEdgeDock::updateUse(const S32 depths[EDGE_COUNT])
     }
 }
 
-void LLWindowEdgeDock::computeAreaRects(const LLRect& frame, const S32 depths[EDGE_COUNT], const std::vector<EEdge>& order,
+void CVWindowEdgeDock::computeAreaRects(const LLRect& frame, const S32 depths[EDGE_COUNT], const std::vector<EEdge>& order,
                                         LLRect rects[EDGE_COUNT], LLRect* world_out) const
 {
     // Each area in turn takes a strip along its edge of what the areas before it left. All of them start below the
@@ -933,7 +933,7 @@ void LLWindowEdgeDock::computeAreaRects(const LLRect& frame, const S32 depths[ED
     }
 }
 
-void LLWindowEdgeDock::arrange()
+void CVWindowEdgeDock::arrange()
 {
     if (mArranging || !gFloaterView)
     {
@@ -1115,7 +1115,7 @@ void LLWindowEdgeDock::arrange()
     logStateIfChanged("arranged");
 }
 
-bool LLWindowEdgeDock::resizeInProgress() const
+bool CVWindowEdgeDock::resizeInProgress() const
 {
     // While an area or a divider is being dragged, the world view keeps its size: changing it
     // rebuilds the render targets. It catches up when the mouse is let go.
@@ -1128,7 +1128,7 @@ bool LLWindowEdgeDock::resizeInProgress() const
     return false;
 }
 
-void LLWindowEdgeDock::applyInsets()
+void CVWindowEdgeDock::applyInsets()
 {
     mInsetsDirty = false;
 
@@ -1166,7 +1166,7 @@ void LLWindowEdgeDock::applyInsets()
     mAppliedInsets[EDGE_BOTTOM] = world.mBottom - frame.mBottom;
 }
 
-void LLWindowEdgeDock::update()
+void CVWindowEdgeDock::update()
 {
     // The navigation bar's rows can be shown and hidden at any time (Preferences, Hide UI)
     if (measureNavigationBar())
@@ -1188,12 +1188,12 @@ void LLWindowEdgeDock::update()
     }
 }
 
-void LLWindowEdgeDock::drawBackgrounds()
+void CVWindowEdgeDock::drawBackgrounds()
 {
     LLRect rects[EDGE_COUNT];
     computeAreaRects(getFrame(), mDepths, mOrder, rects);
 
-    static LLUIColor background = LLUIColorTable::instance().getColor("WindowEdgeDockBackgroundColor", LLColor4(0.1f, 0.1f, 0.1f, 1.f));
+    static LLUIColor background = LLUIColorTable::instance().getColor("CVWindowEdgeDockBackgroundColor", LLColor4(0.1f, 0.1f, 0.1f, 1.f));
     for (S32 e = 0; e < EDGE_COUNT; ++e)
     {
         if (mDepths[e] > 0)
@@ -1207,7 +1207,7 @@ void LLWindowEdgeDock::drawBackgrounds()
 // Dragging
 //-----------------------------------------------------------------------------
 
-bool LLWindowEdgeDock::undockForDrag(LLFloater* floater, S32 screen_x, S32 screen_y)
+bool CVWindowEdgeDock::undockForDrag(LLFloater* floater, S32 screen_x, S32 screen_y)
 {
     EEdge edge = EDGE_NONE;
     size_t index = 0;
@@ -1240,14 +1240,14 @@ bool LLWindowEdgeDock::undockForDrag(LLFloater* floater, S32 screen_x, S32 scree
     return true;
 }
 
-void LLWindowEdgeDock::updateDrag(LLFloater* floater, S32 screen_x, S32 screen_y)
+void CVWindowEdgeDock::updateDrag(LLFloater* floater, S32 screen_x, S32 screen_y)
 {
     mDropEdge = EDGE_NONE;
     mDropPosition = -1;
 
     LLControlGroup* group = settings();
     if (!gFloaterView || !floater || floater->isEdgeDocked()
-        || (group && group->controlExists("FSWindowEdgeDockByDragging") && !group->getBOOL("FSWindowEdgeDockByDragging")))
+        || (group && group->controlExists("CVWindowEdgeDockByDragging") && !group->getBOOL("CVWindowEdgeDockByDragging")))
     {
         return;
     }
@@ -1364,7 +1364,7 @@ void LLWindowEdgeDock::updateDrag(LLFloater* floater, S32 screen_x, S32 screen_y
     mDropEdge = edge;
 }
 
-void LLWindowEdgeDock::endDrag(LLFloater* floater)
+void CVWindowEdgeDock::endDrag(LLFloater* floater)
 {
     const EEdge edge = mDropEdge;
     const S32 position = mDropPosition;
@@ -1377,7 +1377,7 @@ void LLWindowEdgeDock::endDrag(LLFloater* floater)
     }
 }
 
-void LLWindowEdgeDock::drawDropPreview()
+void CVWindowEdgeDock::drawDropPreview()
 {
     // The drag ended some other way (the mouse capture was taken away)
     if (mDropEdge != EDGE_NONE && !dynamic_cast<LLDragHandle*>(gFocusMgr.getMouseCapture()))
@@ -1389,7 +1389,7 @@ void LLWindowEdgeDock::drawDropPreview()
         return;
     }
 
-    static LLUIColor preview = LLUIColorTable::instance().getColor("WindowEdgeDockPreviewColor", LLColor4(0.3f, 0.6f, 1.f, 1.f));
+    static LLUIColor preview = LLUIColorTable::instance().getColor("CVWindowEdgeDockPreviewColor", LLColor4(0.3f, 0.6f, 1.f, 1.f));
     LLColor4 fill = preview.get();
     fill.mV[VALPHA] *= 0.3f;
     gl_rect_2d(mDropRect, fill, true);
@@ -1400,7 +1400,7 @@ void LLWindowEdgeDock::drawDropPreview()
 // Title bar menu
 //-----------------------------------------------------------------------------
 
-bool LLWindowEdgeDock::showMenu(LLFloater* floater, LLView* spawning_view, S32 x, S32 y)
+bool CVWindowEdgeDock::showMenu(LLFloater* floater, LLView* spawning_view, S32 x, S32 y)
 {
     if (!floater || !spawning_view || !LLMenuGL::sMenuContainer)
     {
@@ -1421,16 +1421,16 @@ bool LLWindowEdgeDock::showMenu(LLFloater* floater, LLView* spawning_view, S32 x
     if (!menu)
     {
         LLUICtrl::CommitCallbackRegistry::ScopedRegistrar commit_registrar;
-        commit_registrar.add("WindowEdgeDock.Dock", boost::bind(&LLWindowEdgeDock::onMenuDock, this, _2));
-        commit_registrar.add("WindowEdgeDock.Undock", boost::bind(&LLWindowEdgeDock::onMenuUndock, this));
-        commit_registrar.add("WindowEdgeDock.Exclude", boost::bind(&LLWindowEdgeDock::onMenuExclude, this));
+        commit_registrar.add("WindowEdgeDock.Dock", boost::bind(&CVWindowEdgeDock::onMenuDock, this, _2));
+        commit_registrar.add("WindowEdgeDock.Undock", boost::bind(&CVWindowEdgeDock::onMenuUndock, this));
+        commit_registrar.add("WindowEdgeDock.Exclude", boost::bind(&CVWindowEdgeDock::onMenuExclude, this));
 
         LLUICtrl::EnableCallbackRegistry::ScopedRegistrar enable_registrar;
-        enable_registrar.add("WindowEdgeDock.CanDock", boost::bind(&LLWindowEdgeDock::onMenuCanDock, this, _2));
-        enable_registrar.add("WindowEdgeDock.IsDocked", boost::bind(&LLWindowEdgeDock::onMenuIsDocked, this));
+        enable_registrar.add("WindowEdgeDock.CanDock", boost::bind(&CVWindowEdgeDock::onMenuCanDock, this, _2));
+        enable_registrar.add("WindowEdgeDock.IsDocked", boost::bind(&CVWindowEdgeDock::onMenuIsDocked, this));
 
         menu = LLUICtrlFactory::getInstance()->createFromFile<LLContextMenu>(
-            "menu_window_edge_dock.xml", LLMenuGL::sMenuContainer, LLMenuHolderGL::child_registry_t::instance());
+            "menu_cv_window_edge_dock.xml", LLMenuGL::sMenuContainer, LLMenuHolderGL::child_registry_t::instance());
         if (!menu)
         {
             LL_WARNS() << "Unable to load the window edge dock menu" << LL_ENDL;
@@ -1445,7 +1445,7 @@ bool LLWindowEdgeDock::showMenu(LLFloater* floater, LLView* spawning_view, S32 x
     return true;
 }
 
-void LLWindowEdgeDock::onMenuDock(const LLSD& param)
+void CVWindowEdgeDock::onMenuDock(const LLSD& param)
 {
     LLFloater* floater = mMenuFloater.get();
     EEdge edge = edgeFromName(param.asString());
@@ -1455,7 +1455,7 @@ void LLWindowEdgeDock::onMenuDock(const LLSD& param)
     }
 }
 
-void LLWindowEdgeDock::onMenuUndock()
+void CVWindowEdgeDock::onMenuUndock()
 {
     if (LLFloater* floater = mMenuFloater.get())
     {
@@ -1463,18 +1463,18 @@ void LLWindowEdgeDock::onMenuUndock()
     }
 }
 
-void LLWindowEdgeDock::onMenuExclude()
+void CVWindowEdgeDock::onMenuExclude()
 {
-    // Adds the window to FSWindowEdgeDockExcluded, by the name it is registered under, and frees it if docked
+    // Adds the window to CVWindowEdgeDockExcluded, by the name it is registered under, and frees it if docked
     LLFloater* floater = mMenuFloater.get();
     LLControlGroup* group = settings();
-    if (!floater || floater->getInstanceName().empty() || !group || !group->controlExists("FSWindowEdgeDockExcluded"))
+    if (!floater || floater->getInstanceName().empty() || !group || !group->controlExists("CVWindowEdgeDockExcluded"))
     {
         return;
     }
 
     const std::string& name = floater->getInstanceName();
-    LLSD excluded = group->getLLSD("FSWindowEdgeDockExcluded");
+    LLSD excluded = group->getLLSD("CVWindowEdgeDockExcluded");
     if (!excluded.isArray())
     {
         excluded = LLSD::emptyArray();
@@ -1487,7 +1487,7 @@ void LLWindowEdgeDock::onMenuExclude()
     if (!listed)
     {
         excluded.append(name);
-        group->setLLSD("FSWindowEdgeDockExcluded", excluded);
+        group->setLLSD("CVWindowEdgeDockExcluded", excluded);
         if (diagnosticsEnabled())
         {
             LL_INFOS("WindowEdgeDock") << "Excluded floater " << name << " (" << floater->getName() << ") from docking" << LL_ENDL;
@@ -1500,14 +1500,14 @@ void LLWindowEdgeDock::onMenuExclude()
     }
 }
 
-bool LLWindowEdgeDock::onMenuCanDock(const LLSD& param)
+bool CVWindowEdgeDock::onMenuCanDock(const LLSD& param)
 {
     LLFloater* floater = mMenuFloater.get();
     EEdge edge = edgeFromName(param.asString());
     return floater && edge != EDGE_NONE && getEdge(floater) != edge && canDock(floater, edge);
 }
 
-bool LLWindowEdgeDock::onMenuIsDocked()
+bool CVWindowEdgeDock::onMenuIsDocked()
 {
     LLFloater* floater = mMenuFloater.get();
     return floater && floater->isEdgeDocked();
@@ -1516,13 +1516,13 @@ bool LLWindowEdgeDock::onMenuIsDocked()
 //-----------------------------------------------------------------------------
 // Diagnostics
 //-----------------------------------------------------------------------------
-bool LLWindowEdgeDock::diagnosticsEnabled() const
+bool CVWindowEdgeDock::diagnosticsEnabled() const
 {
     LLControlGroup* group = settings();
-    return group && group->controlExists("FSWindowEdgeDockDiagnostics") && group->getBOOL("FSWindowEdgeDockDiagnostics");
+    return group && group->controlExists("CVWindowEdgeDockDiagnostics") && group->getBOOL("CVWindowEdgeDockDiagnostics");
 }
 
-std::string LLWindowEdgeDock::describeState() const
+std::string CVWindowEdgeDock::describeState() const
 {
     std::ostringstream out;
     const LLRect frame = getFrame();
@@ -1563,7 +1563,7 @@ std::string LLWindowEdgeDock::describeState() const
     return out.str();
 }
 
-void LLWindowEdgeDock::logEvent(const char* event, LLFloater* floater) const
+void CVWindowEdgeDock::logEvent(const char* event, LLFloater* floater) const
 {
     if (floater && diagnosticsEnabled())
     {
@@ -1572,7 +1572,7 @@ void LLWindowEdgeDock::logEvent(const char* event, LLFloater* floater) const
     }
 }
 
-void LLWindowEdgeDock::logStateIfChanged(const char* reason)
+void CVWindowEdgeDock::logStateIfChanged(const char* reason)
 {
     if (!diagnosticsEnabled())
     {
@@ -1586,7 +1586,7 @@ void LLWindowEdgeDock::logStateIfChanged(const char* reason)
     }
 }
 
-void LLWindowEdgeDock::checkAreas()
+void CVWindowEdgeDock::checkAreas()
 {
     if (!gFloaterView || resizeInProgress())
     {

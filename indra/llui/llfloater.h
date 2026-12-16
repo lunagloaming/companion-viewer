@@ -363,9 +363,9 @@ public:
     bool            isDocked() const { return mDocked; }
     virtual void    setDocked(bool docked, bool pop_on_undock = true);
 
-    // Docked to an edge of the viewer window (LLWindowEdgeDock), which is not the same as isDocked()
+    // Docked to an edge of the viewer window (CVWindowEdgeDock), which is not the same as isDocked()
     bool            isEdgeDocked() const { return mEdgeDocked; }
-    // Only LLWindowEdgeDock calls this. edge is an LLWindowEdgeDock::EEdge.
+    // Only CVWindowEdgeDock calls this. edge is an CVWindowEdgeDock::EEdge.
     void            setEdgeDocked(bool docked, S32 edge);
 
     virtual void    setTornOff(bool torn_off) { mTornOff = torn_off; }

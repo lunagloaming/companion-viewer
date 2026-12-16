@@ -639,10 +639,10 @@
      name="FloaterUnfocusBorderColor"
      reference="Black_50" />
     <color
-     name="WindowEdgeDockBackgroundColor"
+     name="CVWindowEdgeDockBackgroundColor"
      reference="DkGray" />
     <color
-     name="WindowEdgeDockPreviewColor"
+     name="CVWindowEdgeDockPreviewColor"
      reference="EmphasisColor" />
     <color
      name="FocusColor"

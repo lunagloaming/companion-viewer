@@ -117,7 +117,7 @@ set(llui_SOURCE_FILES
     llviewquery.cpp
     llviewereventrecorder.cpp
     llvirtualtrackball.cpp
-    llwindowedgedock.cpp
+    cvwindowedgedock.cpp # <FS:Luna Witch/>
     llwindowshade.cpp
     llxuiparser.cpp
     llxyvector.cpp
@@ -244,7 +244,7 @@ set(llui_HEADER_FILES
     llviewereventrecorder.h
     llviewquery.h
     llvirtualtrackball.h
-    llwindowedgedock.h
+    cvwindowedgedock.h # <FS:Luna Witch/>
     llwindowshade.h
     llxuiparser.h
     llxyvector.h

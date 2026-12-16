@@ -3482,10 +3482,10 @@ bool idle_startup()
         // </FS:PP>
 
         // <FS:Luna Witch> A new install opens People and Conversations at its first login; the default
-        // FSWindowEdgeDockLayout docks them to the left
-        if (gSavedSettings.getBOOL("FSWindowEdgeDockOpenAtFirstLogin"))
+        // CVWindowEdgeDockLayout docks them to the left
+        if (gSavedSettings.getBOOL("CVWindowEdgeDockOpenAtFirstLogin"))
         {
-            gSavedSettings.setBOOL("FSWindowEdgeDockOpenAtFirstLogin", false);
+            gSavedSettings.setBOOL("CVWindowEdgeDockOpenAtFirstLogin", false);
             LLFloaterReg::showInstance("people", LLSD(), false);
             LLFloaterReg::showInstance("fs_im_container", LLSD(), false);
         }

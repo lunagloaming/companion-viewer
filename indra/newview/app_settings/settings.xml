@@ -24669,7 +24669,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <integer>0</integer>
     </map>
-    <key>FSWindowEdgeDockLayout</key>
+    <key>CVWindowEdgeDockLayout</key>
     <map>
       <key>Comment</key>
       <string>Which floaters are docked to the edges of the viewer window, in what order, and how big each docked area is. Kept up to date by the viewer. By default People and Conversations are docked to the left, People taking the top third.</string>
@@ -24713,10 +24713,10 @@ Change of this parameter will affect the layout of buttons in notification toast
         </array>
       </map>
     </map>
-    <key>FSWindowEdgeDockOpenAtFirstLogin</key>
+    <key>CVWindowEdgeDockOpenAtFirstLogin</key>
     <map>
       <key>Comment</key>
-      <string>Open People and Conversations at the next login (docked to the left by the default FSWindowEdgeDockLayout). On for a new install; turned off once done.</string>
+      <string>Open People and Conversations at the next login (docked to the left by the default CVWindowEdgeDockLayout). On for a new install; turned off once done.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -24724,10 +24724,10 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <integer>1</integer>
     </map>
-    <key>FSKeepFloatersInside</key>
+    <key>CVKeepFloatersInside</key>
     <map>
       <key>Comment</key>
-      <string>Keep floating windows entirely inside the space the docked windows and toolbars leave, also while one is dragged (it can still be docked: docking follows the mouse), instead of letting them cover docked windows or slide mostly off screen. Windows on FSKeepFloatersInsideExcluded are left alone.</string>
+      <string>Keep floating windows entirely inside the space the docked windows and toolbars leave, also while one is dragged (it can still be docked: docking follows the mouse), instead of letting them cover docked windows or slide mostly off screen. Windows on CVKeepFloatersInsideExcluded are left alone.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -24735,10 +24735,10 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <integer>1</integer>
     </map>
-    <key>FSKeepFloatersInsideExcluded</key>
+    <key>CVKeepFloatersInsideExcluded</key>
     <map>
       <key>Comment</key>
-      <string>Floaters FSKeepFloatersInside leaves alone, by name: their registered name or their XUI name (as in FSWindowEdgeDockExcluded).</string>
+      <string>Floaters CVKeepFloatersInside leaves alone, by name: their registered name or their XUI name (as in CVWindowEdgeDockExcluded).</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -24747,7 +24747,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <array>
       </array>
     </map>
-    <key>FSWindowEdgeDockExcluded</key>
+    <key>CVWindowEdgeDockExcluded</key>
     <map>
       <key>Comment</key>
       <string>Floaters that may not dock to the edges of the viewer window, by name: either name in the log's "Docked floater" lines (its registered name or its XUI name).</string>
@@ -24764,7 +24764,7 @@ Change of this parameter will affect the layout of buttons in notification toast
         <string>preview_anim</string>
       </array>
     </map>
-    <key>FSWindowEdgeDockDiagnostics</key>
+    <key>CVWindowEdgeDockDiagnostics</key>
     <map>
       <key>Comment</key>
       <string>Debug: log floaters docking, undocking and being excluded, and the window edge docking layout whenever it changes, and warn when a docked area takes space without showing any floater (to diagnose empty docked areas).</string>
@@ -24775,7 +24775,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <integer>0</integer>
     </map>
-    <key>FSWindowEdgeDockByDragging</key>
+    <key>CVWindowEdgeDockByDragging</key>
     <map>
       <key>Comment</key>
       <string>Dragging a floater's title bar until the mouse reaches an edge of the viewer window docks the floater there.</string>

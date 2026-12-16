@@ -26,7 +26,7 @@
 
 #include "llviewerprecompiledheaders.h"
 #include "llviewerwindow.h"
-#include "llwindowedgedock.h"
+#include "cvwindowedgedock.h"
 
 
 // system library includes
@@ -2449,12 +2449,12 @@ void LLViewerWindow::initBase()
     gToolBarView->setShape(panel_holder->getLocalRect());
 
     // Floaters docked to the window edges take their space from the world view and the toolbars
-    LLWindowEdgeDock::instance().addInsetView(mWorldViewPlaceholder.get());
-    LLWindowEdgeDock::instance().addInsetView(panel_holder);
+    CVWindowEdgeDock::instance().addInsetView(mWorldViewPlaceholder.get());
+    CVWindowEdgeDock::instance().addInsetView(panel_holder);
     // Docked areas start below the navigation bar's location row; its favorites row narrows between them
     if (LLView* navigation_bar = main_view->findChild<LLView>("navigation_bar"))
     {
-        LLWindowEdgeDock::instance().setNavigationBar(navigation_bar->findChild<LLView>("navigation_bar_visibility_panel"),
+        CVWindowEdgeDock::instance().setNavigationBar(navigation_bar->findChild<LLView>("navigation_bar_visibility_panel"),
                                                       navigation_bar->findChild<LLView>("favorites_bar_visibility_panel"),
                                                       navigation_bar->findChild<LLView>("favorite"));
     }
@@ -4075,7 +4075,7 @@ void LLViewerWindow::updateUI()
     }
 
     // place floaters docked to the window edges and shrink the world view to leave them out
-    LLWindowEdgeDock::instance().update();
+    CVWindowEdgeDock::instance().update();
 
     // use full window for world view when not rendering UI
     bool world_view_uses_full_window = gAgentCamera.cameraMouselook() || !gPipeline.hasRenderDebugFeatureMask(LLPipeline::RENDER_DEBUG_FEATURE_UI);
