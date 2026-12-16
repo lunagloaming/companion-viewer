@@ -2855,7 +2855,9 @@ S32 LLFace::fsAlphaClass(F32 alpha, F32 glow)
 
 bool LLFace::fsKeepHiddenInBatch(const LLTextureEntry* te) const
 {
-    constexpr F32 KEEP_HIDDEN_SECS = 10.f; // longer, and it is probably hidden for good (e.g. a body alpha cut)
+    // longer, and it is probably hidden for good (e.g. a body alpha cut)
+    static LLCachedControl<F32> keep_hidden_secs(gSavedSettings, "CVDebugFaceKeepHiddenSecs", 10.f);
+    const F32 KEEP_HIDDEN_SECS = keep_hidden_secs;
     return te && !te->getGLTFRenderMaterial() && mFSHiddenFromAlphaClass > 0
         && fsAlphaClass(te->getColor().mV[3], te->getGlow()) == 0
         && gFrameTimeSeconds - mFSHiddenTime < KEEP_HIDDEN_SECS && fsCanHideInPlace();

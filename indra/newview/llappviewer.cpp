@@ -6299,19 +6299,28 @@ void LLAppViewer::idle()
     LLUIImage::updateClass();
 
     // <FS:Luna Witch> free the CPU copy of vertex buffers that stay unchanged
-    static LLCachedControl<F32> vbo_release_staging_secs(gSavedSettings, "FSVBOReleaseStagingSecs");
+    static LLCachedControl<F32> vbo_release_staging_secs(gSavedSettings, "CVDebugVBOReleaseStagingSecs");
     LLVertexBuffer::sStagingReleaseSecs = vbo_release_staging_secs;
-    static LLCachedControl<bool> memory_diagnostics(gSavedSettings, "FSMemoryDiagnostics");
+    static LLCachedControl<U32> vbo_release_per_frame(gSavedSettings, "CVDebugVBOReleasePerFrame", 4096);
+    LLVertexBuffer::sStagingReleasePerFrame = vbo_release_per_frame;
+    static LLCachedControl<S32> bc7_swaps_per_frame(gSavedSettings, "CVDebugBC7SwapsPerFrame", 8);
+    LLImageGL::sBC7SwapsPerFrame = bc7_swaps_per_frame;
+    static LLCachedControl<S32> bc7_max_channel_error(gSavedSettings, "CVDebugBC7MaxChannelError", 32);
+    static LLCachedControl<F32> bc7_max_bad_block_share(gSavedSettings, "CVDebugBC7MaxBadBlockShare", 0.01f);
+    static LLCachedControl<U32> bc7_max_queued_mb(gSavedSettings, "CVDebugBC7MaxQueuedMB", 256);
+    static LLCachedControl<U32> bc7_threads(gSavedSettings, "CVDebugBC7Threads", 0);
+    FSBC7Compressor::setLimits(bc7_max_channel_error, bc7_max_bad_block_share, (S64)bc7_max_queued_mb(), bc7_threads);
+    static LLCachedControl<bool> memory_diagnostics(gSavedSettings, "CVDebugMemory");
     LLVertexBuffer::sStagingLog = memory_diagnostics;
     LLVertexBuffer::releaseIdleStaging();
-    static LLCachedControl<bool> vbo_gpu_copy_upload(gSavedSettings, "FSVBOGPUCopyUpload");
+    static LLCachedControl<bool> vbo_gpu_copy_upload(gSavedSettings, "CVDebugVBOGPUCopyUpload");
     LLVertexBuffer::sGPUCopyUpload = vbo_gpu_copy_upload;
-    static LLCachedControl<bool> vbo_alloc_trace(gSavedSettings, "FSVBOAllocTrace");
+    static LLCachedControl<bool> vbo_alloc_trace(gSavedSettings, "CVDebugVBOAllocTrace");
     LLVertexBuffer::sAllocTrace = vbo_alloc_trace;
     FSRebuildTrace::idle();
-    static LLCachedControl<F32> octree_bridge_move_slack(gSavedSettings, "FSOctreeBridgeMoveSlack");
+    static LLCachedControl<F32> octree_bridge_move_slack(gSavedSettings, "CVDebugOctreeBridgeMoveSlack");
     LLSpatialGroup::sBridgeMoveSlack = octree_bridge_move_slack;
-    static LLCachedControl<S32> heap_decay_ms(gSavedSettings, "FSHeapDecayMs");
+    static LLCachedControl<S32> heap_decay_ms(gSavedSettings, "CVDebugHeapDecayMs");
     static S32 applied_heap_decay_ms = -1;
     if (heap_decay_ms != applied_heap_decay_ms)
     {

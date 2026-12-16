@@ -1,6 +1,6 @@
 /**
  * @file fsrebuildtrace.cpp
- * @brief FSVBOAllocTrace: which spatial groups rebuild their geometry, and why.
+ * @brief CVDebugVBOAllocTrace: which spatial groups rebuild their geometry, and why.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
  * Phoenix Firestorm Viewer Source Code

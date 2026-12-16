@@ -264,6 +264,7 @@ public:
     // Swaps finished BC7 copies (FSBC7Compressor) into the textures they were made for, if those still hold the
     // image they were made from. Once a frame, on the main thread.
     static void applyCompressedBC7();
+    static S32 sBC7SwapsPerFrame; // <FS:Luna Witch/> at most this many swapped in a frame (CVDebugBC7SwapsPerFrame)
 private:
     void queueBC7(const LLPointer<LLImageRaw>& source, LLGLuint tex_name);
     void cancelBC7();   // the texture is changing: a BC7 copy on its way would be stale

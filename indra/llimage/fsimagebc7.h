@@ -92,6 +92,10 @@ private:
 // priority, so compressing never holds up decoding.
 namespace FSBC7Compressor
 {
+    // Debug settings for testers (CVDebugBC7*), from the viewer at startup and when they change: the quality
+    // check's limits, the copies' memory limit in MB, and the thread count (0: automatic; read when the
+    // threads start). Any thread.
+    void setLimits(S32 max_channel_error, F32 max_bad_block_share, S64 max_queued_mb, U32 threads);
     // Queues a copy of a decoded image; the returned id names the job (never 0).
     U64 queue(const LLPointer<LLImageRaw>& source);
     // A copy of a decoded image to queue once its texture is uploaded, counted against the copies' memory

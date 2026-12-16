@@ -2776,9 +2776,10 @@ namespace
     std::mutex& sBC7JobMutex = *new std::mutex;
     std::unordered_map<U64, BC7Job>& sBC7Jobs = *new std::unordered_map<U64, BC7Job>;
 
-    // Swapped in per frame at most: each is a few glCompressedTexImage2D calls
-    constexpr S32 MAX_BC7_SWAPS_PER_FRAME = 8;
 }
+
+// Swapped in per frame at most: each is a few glCompressedTexImage2D calls (CVDebugBC7SwapsPerFrame)
+S32 LLImageGL::sBC7SwapsPerFrame = 8;
 
 void LLImageGL::queueBC7(const LLPointer<LLImageRaw>& source, LLGLuint tex_name)
 {
@@ -2868,7 +2869,7 @@ void LLImageGL::applyCompressedBC7()
     retry.swap(waiting);
     for (const Waiting& w : retry)
     {
-        if (swapped >= MAX_BC7_SWAPS_PER_FRAME)
+        if (swapped >= llmax(sBC7SwapsPerFrame, 1))
         {
             waiting.push_back(w); // next frame, without counting this one
             continue;
@@ -2881,7 +2882,7 @@ void LLImageGL::applyCompressedBC7()
 
     U64 id = 0;
     LLPointer<FSImageBC7> bc7;
-    while (swapped < MAX_BC7_SWAPS_PER_FRAME && FSBC7Compressor::takeResult(id, bc7))
+    while (swapped < llmax(sBC7SwapsPerFrame, 1) && FSBC7Compressor::takeResult(id, bc7))
     {
         if (apply(id, bc7, 0))
         {

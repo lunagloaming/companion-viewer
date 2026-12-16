@@ -2584,7 +2584,7 @@ S32 LLVOVolume::setTEColor(const U8 te, const LLColor4& color)
         // - it is hidden: it keeps its batch and LLFace::getGeometryVolume gives it degenerate triangles;
         // - it is shown again while still in the batch it was put in with the same class.
         // GLTF faces take their colour from the material: unchanged.
-        static LLCachedControl<bool> in_place_colour(gSavedSettings, "FSInPlaceColorUpdates", true);
+        static LLCachedControl<bool> in_place_colour(gSavedSettings, "CVDebugInPlaceColorUpdates", true);
         const S32 old_class = LLFace::fsAlphaClass(old_alpha, tep->getGlow());
         const S32 new_class = LLFace::fsAlphaClass(color.mV[3], tep->getGlow());
         LLFace* face = mDrawable.notNull() && te < mDrawable->getNumFaces() ? mDrawable->getFace(te) : nullptr;

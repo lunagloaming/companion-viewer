@@ -69,6 +69,10 @@ namespace FSTextureBudget
     // Over the budget at the last check: textures one level finer than wanted are shrunk too.
     bool isOverBudget();
 
+    // How many levels finer than wanted a texture may stay before it is shrunk: CVDebugTextureShrinkSlack
+    // (2), one less (at least 1) while over the budget.
+    S32 shrinkSlack();
+
     // A texture with a face on screen was shrunk (counted for the log).
     void noteShrunkInView();
 }
