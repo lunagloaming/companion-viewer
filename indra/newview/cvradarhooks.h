@@ -57,14 +57,14 @@ public:
     static void onAvatarSeen(std::function<void(const LLUUID& id, F32 range, F32 chat_range, time_t now, time_t& first_seen)> callback);
     static void onUpdateEnded(std::function<void(time_t now)> callback);
 
-    // The name's colour on the list: callbacks are asked in priority order (lowest first); the first that
-    // returns true sets it.
-    static void addNameColour(S32 priority, std::function<bool(const LLUUID& id, LLColor4& colour)> callback);
-
-    // Where someone goes in the list, whatever column it is sorted by: the lowest group any callback gives
-    // (groups below LIST_GROUP_NORMAL come first, in order); within a group the column decides.
+    // A highlight: a colour for the name and a place in the list, so the two always agree. For each person
+    // the highlights are asked in precedence order (lowest first); the first that applies (returns true,
+    // having set the colour) decides both. Its list group puts the person in the list whatever column it is
+    // sorted by: groups below LIST_GROUP_NORMAL come first, lowest first; within a group the column decides.
+    // Precedence and group can differ: a tipper waiting for thanks wins over a newcomer waiting for a
+    // greeting (green, not cyan) but is listed below the newcomers.
     static constexpr S32 LIST_GROUP_NORMAL = 1000;
-    static void addListGroup(std::function<S32(const LLUUID& id)> callback);
+    static void addHighlight(S32 precedence, S32 list_group, std::function<bool(const LLUUID& id, LLColor4& colour)> applies);
 
     // A column of our own: its bit in FSRadarColumnConfig, and the cells it adds to each row
     // (columns, Firestorm's array of cells; append to it).

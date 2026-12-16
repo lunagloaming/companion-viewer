@@ -38,6 +38,12 @@
 
 namespace
 {
+    struct Highlight
+    {
+        S32 mListGroup;
+        std::function<bool(const LLUUID&, LLColor4&)> mApplies;
+    };
+
     struct Column
     {
         std::string mName;
@@ -51,8 +57,7 @@ namespace
         std::vector<std::function<void(time_t)>> mUpdateStarted;
         std::vector<std::function<void(const LLUUID&, F32, F32, time_t, time_t&)>> mAvatarSeen;
         std::vector<std::function<void(time_t)>> mUpdateEnded;
-        std::multimap<S32, std::function<bool(const LLUUID&, LLColor4&)>> mNameColours;
-        std::vector<std::function<S32(const LLUUID&)>> mListGroups;
+        std::multimap<S32, Highlight> mHighlights;      // by precedence
         std::vector<Column> mColumns;
         std::vector<std::function<void(const LLUUID&, LLScrollListItem*, LLScrollListCtrl*)>> mRowAdded;
         std::vector<CVRadarHooks::MenuCallback> mMenus;
@@ -67,14 +72,24 @@ namespace
         return sRegistry;
     }
 
+    // The highlight that applies to someone, or null; the colour it gives goes to colour
+    const Highlight* highlightOf(const LLUUID& id, LLColor4& colour)
+    {
+        for (const auto& [precedence, highlight] : registry().mHighlights)
+        {
+            if (highlight.mApplies(id, colour))
+            {
+                return &highlight;
+            }
+        }
+        return nullptr;
+    }
+
     S32 listGroup(const LLUUID& id)
     {
-        S32 group = CVRadarHooks::LIST_GROUP_NORMAL;
-        for (const auto& callback : registry().mListGroups)
-        {
-            group = llmin(group, callback(id));
-        }
-        return group;
+        LLColor4 colour;
+        const Highlight* highlight = highlightOf(id, colour);
+        return highlight ? highlight->mListGroup : CVRadarHooks::LIST_GROUP_NORMAL;
     }
 }
 
@@ -94,8 +109,7 @@ public:
 void CVRadarHooks::onUpdateStarted(std::function<void(time_t)> callback) { registry().mUpdateStarted.push_back(std::move(callback)); }
 void CVRadarHooks::onAvatarSeen(std::function<void(const LLUUID&, F32, F32, time_t, time_t&)> callback) { registry().mAvatarSeen.push_back(std::move(callback)); }
 void CVRadarHooks::onUpdateEnded(std::function<void(time_t)> callback) { registry().mUpdateEnded.push_back(std::move(callback)); }
-void CVRadarHooks::addNameColour(S32 priority, std::function<bool(const LLUUID&, LLColor4&)> callback) { registry().mNameColours.emplace(priority, std::move(callback)); }
-void CVRadarHooks::addListGroup(std::function<S32(const LLUUID&)> callback) { registry().mListGroups.push_back(std::move(callback)); }
+void CVRadarHooks::addHighlight(S32 precedence, S32 list_group, std::function<bool(const LLUUID&, LLColor4&)> applies) { registry().mHighlights.emplace(precedence, Highlight{ list_group, std::move(applies) }); }
 void CVRadarHooks::addColumn(const std::string& name, U32 bit, std::function<void(const LLUUID&, LLSD&)> cells) { registry().mColumns.push_back({ name, bit, std::move(cells) }); }
 void CVRadarHooks::onRowAdded(std::function<void(const LLUUID&, LLScrollListItem*, LLScrollListCtrl*)> callback) { registry().mRowAdded.push_back(std::move(callback)); }
 void CVRadarHooks::onMenu(MenuCallback callback) { registry().mMenus.push_back(std::move(callback)); }
@@ -142,12 +156,11 @@ void CVRadarHooks::updateEnded(time_t now)
 
 void CVRadarHooks::nameColour(const LLUUID& id, LLColor4& colour)
 {
-    for (const auto& [priority, callback] : registry().mNameColours)
+    // A highlight that doesn't apply may not leave its colour behind
+    LLColor4 highlighted = colour;
+    if (highlightOf(id, highlighted))
     {
-        if (callback(id, colour))
-        {
-            return;
-        }
+        colour = highlighted;
     }
 }
 
@@ -161,7 +174,7 @@ void CVRadarHooks::addColumnBits(std::map<std::string, U32>& bits)
 
 void CVRadarHooks::setUpList(LLScrollListCtrl* list)
 {
-    if (registry().mListGroups.empty())
+    if (registry().mHighlights.empty())
     {
         return;
     }
