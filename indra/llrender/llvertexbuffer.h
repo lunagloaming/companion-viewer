@@ -312,7 +312,7 @@ protected:
     F64     mLastMapTime = 0.0;     // frame time of the last map (or of allocation)
     U32     mStagedIndex = U32_MAX; // index in the staged buffer list, U32_MAX if not listed
     bool    mKeepStaging = false;   // never release: someone holds pointers into the CPU copy
-    bool    mUploaded = false;      // data has been sent to GL before (FSVBOAllocTrace)
+    bool    mUploaded = false;      // data has been sent to GL before (CVDebugVBOAllocTrace)
     void touchStaging();
     void releaseStaging();
     void restoreStaging();
@@ -360,10 +360,11 @@ public:
 
     // <FS:Luna Witch>
     static F32 sStagingReleaseSecs; // release the CPU copy after this many seconds unmapped (0 keeps it)
+    static U32 sStagingReleasePerFrame; // buffers looked at per frame for that (CVDebugVBOReleasePerFrame)
     static void releaseIdleStaging(); // main thread, once per frame
     static bool sGPUCopyUpload; // upload through a staging buffer and a GPU copy (see flush_vbo)
-    static bool sAllocTrace;    // FSVBOAllocTrace: log driver heap use inside the pool's GL calls
-    static bool sStagingLog;    // FSMemoryDiagnostics: log the staging summary once a minute
+    static bool sAllocTrace;    // CVDebugVBOAllocTrace: log driver heap use inside the pool's GL calls
+    static bool sStagingLog;    // CVDebugMemory: log the staging summary once a minute
     // </FS:Luna Witch>
 };
 

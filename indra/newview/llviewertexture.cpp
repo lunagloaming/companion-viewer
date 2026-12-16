@@ -733,8 +733,15 @@ void LLViewerTexture::updateClass()
     }
 
 #endif
-    static LLCachedControl<bool> budget_from_card(gSavedSettings, "FSTextureBudgetFromCard", true);
-    static LLCachedControl<U32> vram_reserve(gSavedSettings, "FSTextureVRAMReserve", 1024);
+    static LLCachedControl<bool> budget_from_card(gSavedSettings, "CVDebugTextureBudgetFromCard", true);
+    static LLCachedControl<U32> vram_reserve(gSavedSettings, "CVDebugTextureVRAMReserveMB", 1024);
+    // Debug settings for testers, with the values found in crowd tests
+    static LLCachedControl<F32> headroom_mb(gSavedSettings, "CVDebugTextureHeadroomMB", 512.f);
+    static LLCachedControl<F32> headroom_share(gSavedSettings, "CVDebugTextureHeadroomShare", 0.8f);
+    static LLCachedControl<F32> vram_short_hold_secs(gSavedSettings, "CVDebugVRAMShortHoldSecs", 30.f);
+    static LLCachedControl<F32> system_cap_share(gSavedSettings, "CVDebugSystemCapShare", 0.8f);
+    static LLCachedControl<F32> system_cap_tighten_secs(gSavedSettings, "CVDebugSystemCapTightenSecs", 10.f);
+    static LLCachedControl<F32> system_cap_lift_secs(gSavedSettings, "CVDebugSystemCapLiftSecs", 30.f);
 
     constexpr F64 BYTES_TO_MB = 1024.0 * 1024.0;
     const F64 texture_mb = LLImageGL::getTextureBytesAllocated() / BYTES_TO_MB;
@@ -742,7 +749,8 @@ void LLViewerTexture::updateClass()
     const F32 used = (F32)(texture_mb + vertex_mb);
 
     // Leave room for overshoot when the scene changes: 20%, or 512 MB of larger budgets
-    auto target_for = [](F32 budget) { return llmax(llmin(budget - 512.f, budget * 0.8f), MIN_VRAM_BUDGET); };
+    // (CVDebugTextureHeadroomShare, CVDebugTextureHeadroomMB)
+    auto target_for = [&](F32 budget) { return llmax(llmin(budget - headroom_mb(), budget * headroom_share()), MIN_VRAM_BUDGET); };
 
     // A budget set by hand, or the whole card shared by the divisor
     const F32 ceiling = !max_vram_budget_enabled ? llmax(1024.f, (F32)gGLManager.mVRAM / (tex_vram_divisor() > 0.f ? tex_vram_divisor() : 1.f))
@@ -783,7 +791,9 @@ void LLViewerTexture::updateClass()
     // thrashed). Idle memory in swap counts as held (own_swap_mb).
     F32 system_limit = 0.f;
 #if LL_LINUX
-    static LLCachedControl<U32> ram_reserve(gSavedSettings, "FSTextureSystemMemoryReserve", 0);
+    static LLCachedControl<U32> ram_reserve(gSavedSettings, "CVDebugTextureSystemReserveMB", 0);
+    static LLCachedControl<F32> ram_reserve_share(gSavedSettings, "CVDebugTextureSystemReserveShare", 0.125f);
+    static LLCachedControl<F32> ram_reserve_floor_mb(gSavedSettings, "CVDebugTextureSystemReserveFloorMB", 2048.f);
     if (!max_vram_budget_enabled)
     {
         const F32 available_mb = (F32)getFreeSystemMemory().value(); // refreshes the total too
@@ -791,7 +801,7 @@ void LLViewerTexture::updateClass()
         if (total_mb > 0.f && available_mb < total_mb)
         {
             // Left for the system and other programs: an eighth of the memory, at least 2 GB, unless set
-            const F32 reserve = ram_reserve() > 0 ? (F32)ram_reserve() : llmax(2048.f, total_mb / 8.f);
+            const F32 reserve = ram_reserve() > 0 ? (F32)ram_reserve() : llmax((F32)ram_reserve_floor_mb, total_mb * ram_reserve_share());
             system_limit = llmax(llmax(used - own_swap_mb(), 0.f) + available_mb - reserve, MIN_VRAM_BUDGET);
             target = llmin(target, system_limit);
         }
@@ -800,7 +810,6 @@ void LLViewerTexture::updateClass()
 
     // The card is overcommitted when the NVIDIA driver moves video memory out to system memory, or when an
     // allocation fails outright. Either holds textures below what they use for a while.
-    constexpr F32 VRAM_SHORT_HOLD_SECS = 30.f;
     static F32 vram_short_cap = 0.f;
     static LLFrameTimer vram_short_timer;
     auto hold_textures = [&](const char* why)
@@ -808,7 +817,7 @@ void LLViewerTexture::updateClass()
         vram_short_cap = llmax(used * 0.9f, MIN_VRAM_BUDGET);
         vram_short_timer.reset();
         LL_WARNS("TextureMemory") << why << ": textures held to " << (S32)vram_short_cap << " MB for "
-                                  << (S32)VRAM_SHORT_HOLD_SECS << " s" << LL_ENDL;
+                                  << (S32)vram_short_hold_secs() << " s" << LL_ENDL;
     };
 
     // The NVIDIA counter counts evictions system-wide ("seen by system"), so one caused by another program or
@@ -843,7 +852,7 @@ void LLViewerTexture::updateClass()
     }
     if (vram_short_cap > 0.f)
     {
-        if (vram_short_timer.getElapsedTimeF32() < VRAM_SHORT_HOLD_SECS)
+        if (vram_short_timer.getElapsedTimeF32() < vram_short_hold_secs())
         {
             target = llmin(target, vram_short_cap);
         }
@@ -861,11 +870,11 @@ void LLViewerTexture::updateClass()
     // in view, say) would leave it there while memory stays low, so after a minute low it is tightened
     // anyway. The cap is lifted once memory has recovered for a while; the 90% rule then decides when
     // textures sharpen again.
-    constexpr F32 SYSTEM_CAP_SHARE = 0.8f;
+    const F32 SYSTEM_CAP_SHARE = system_cap_share;
     constexpr F32 SYSTEM_CAP_REACHED = 1.05f; // within 5% of the cap counts as having reached it
-    constexpr F32 SYSTEM_CAP_TIGHTEN_SECS = 10.f;
+    const F32 SYSTEM_CAP_TIGHTEN_SECS = system_cap_tighten_secs;
     constexpr F32 SYSTEM_CAP_FORCE_SECS = 60.f; // tightened anyway when the cap isn't reached in this time
-    constexpr F32 SYSTEM_CAP_LIFT_SECS = 30.f;
+    const F32 SYSTEM_CAP_LIFT_SECS = system_cap_lift_secs;
     static F32 system_cap = 0.f;
     static bool system_cap_reached = false; // textures have come down to the cap since it was last set
     static LLFrameTimer system_cap_timer;   // since the cap was reached
@@ -1089,22 +1098,29 @@ F32 get_linux_memory_pressure()
 
 F32 get_linux_memory_pressure_threshold()
 {
-    static LLCachedControl<F32> pressure_threshold(gSavedSettings, "FSLinuxMemPressureThreshold", 2.f);
+    static LLCachedControl<F32> pressure_threshold(gSavedSettings, "CVDebugMemoryPressureThreshold", 2.f);
     return pressure_threshold;
+}
+
+// Pressure counts as back down below this share of the threshold (CVDebugMemoryPressureRelease)
+F32 get_linux_memory_pressure_release()
+{
+    static LLCachedControl<F32> release(gSavedSettings, "CVDebugMemoryPressureRelease", 0.5f);
+    return release;
 }
 
 bool is_linux_memory_pressure_high()
 {
-    // High above the threshold, and stays high until it falls below half of it
+    // High above the threshold, and stays high until it falls below half of it (CVDebugMemoryPressureRelease)
     static bool was_high = false;
     const F32 threshold = get_linux_memory_pressure_threshold();
     const F32 pressure = get_linux_memory_pressure();
-    const bool is_high = threshold > 0.f && (was_high ? pressure >= threshold * 0.5f : pressure > threshold);
+    const bool is_high = threshold > 0.f && (was_high ? pressure >= threshold * get_linux_memory_pressure_release() : pressure > threshold);
     if (is_high != was_high)
     {
         LL_INFOS("TextureMemory") << "Linux memory pressure " << (is_high ? "high" : "back down") << ": some avg60="
                                   << pressure << "% (high above " << threshold << "%, back down below "
-                                  << threshold * 0.5f << "%)" << LL_ENDL;
+                                  << threshold * get_linux_memory_pressure_release() << "%)" << LL_ENDL;
         was_high = is_high;
     }
     return is_high;
@@ -1114,7 +1130,7 @@ bool is_linux_memory_pressure_recovered()
 {
     // Require pressure to fall well below the trigger level before restoring texture quality.
     const F32 threshold = get_linux_memory_pressure_threshold();
-    return threshold <= 0.f || get_linux_memory_pressure() < threshold * 0.5f;
+    return threshold <= 0.f || get_linux_memory_pressure() < threshold * get_linux_memory_pressure_release();
 }
 #endif
 // </FS:Luna Witch>
@@ -1748,7 +1764,7 @@ LLViewerFetchedTexture::~LLViewerFetchedTexture()
 // aux channel.
 bool LLViewerFetchedTexture::wantsBC7() const
 {
-    static LLCachedControl<bool> compress_bc7(gSavedSettings, "FSTextureCompressBC7", true);
+    static LLCachedControl<bool> compress_bc7(gSavedSettings, "CVTextureCompressBC7", true);
     return compress_bc7 && LLImageGL::bc7Supported() && getType() == LLViewerTexture::LOD_TEXTURE && mUseMipMaps
         && !mDontDiscard && mBoostLevel < LLGLTexture::BOOST_TERRAIN && !mForceToSaveRawImage && !mSaveRawImage
         && !mNeedsAux;
@@ -3737,7 +3753,7 @@ void LLViewerLODTexture::processTextureStats()
             // <FS:Luna Witch> Shrink only when two levels finer than wanted (one when over the budget), so that
             // small changes in size on screen don't shrink a texture and load it again, over and over
             //if (current_discard < mDesiredDiscardLevel && !mForceToSaveRawImage)
-            const S32 shrink_slack = FSTextureBudget::isOverBudget() ? 1 : 2;
+            const S32 shrink_slack = FSTextureBudget::shrinkSlack();
             if (current_discard >= 0 && mDesiredDiscardLevel >= current_discard + shrink_slack && !mForceToSaveRawImage)
             // </FS:Luna Witch>
             { // should scale down

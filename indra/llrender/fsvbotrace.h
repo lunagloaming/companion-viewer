@@ -1,6 +1,6 @@
 /**
  * @file fsvbotrace.h
- * @brief FSVBOAllocTrace: debug instrumentation of the vertex buffer pool.
+ * @brief CVDebugVBOAllocTrace: debug instrumentation of the vertex buffer pool.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
  * Phoenix Firestorm Viewer Source Code
@@ -32,7 +32,7 @@
 
 #include <string>
 
-// Debug instrumentation behind the FSVBOAllocTrace setting (LLVertexBuffer::sAllocTrace), logged once a minute
+// Debug instrumentation behind the CVDebugVBOAllocTrace setting (LLVertexBuffer::sAllocTrace), logged once a minute
 // under "VBOAllocTrace". Linux with jemalloc only; everything is a no-op elsewhere or while the setting is off.
 // - Heap bytes the GL driver allocates and frees on the calling thread inside the pool's GL calls, from jemalloc's
 //   per-thread counters. Only meaningful with __GL_THREADED_OPTIMIZATIONS=0, or the driver allocates on its own threads.

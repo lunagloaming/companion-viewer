@@ -1,6 +1,6 @@
 /**
  * @file fsvbotrace.cpp
- * @brief FSVBOAllocTrace: debug instrumentation of the vertex buffer pool.
+ * @brief CVDebugVBOAllocTrace: debug instrumentation of the vertex buffer pool.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
  * Phoenix Firestorm Viewer Source Code

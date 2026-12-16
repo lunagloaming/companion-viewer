@@ -59,14 +59,15 @@
 
 namespace
 {
-    // A block is off when a channel of a texel is more than this far from its source...
-    constexpr S32 MAX_CHANNEL_ERROR = 32;
+    // A block is off when a channel of a texel is more than this far from its source (CVDebugBC7MaxChannelError)...
+    std::atomic<S32> sMaxChannelError{ 32 };
     // ...or when the block's squared error is above that of 8 levels on every channel of every texel...
     constexpr U32 MAX_BLOCK_SQUARED_ERROR = 8 * 8 * 16 * 4;
     // ...or when a texel with alpha 0 or 255 moves further than this from it.
     constexpr S32 MAX_ALPHA_END_ERROR = 4;
-    // A texture stays uncompressed when more than this share of its blocks (all levels) are off...
-    constexpr F32 MAX_BAD_BLOCK_SHARE = 0.01f;
+    // A texture stays uncompressed when more than this share of its blocks (all levels) are off
+    // (CVDebugBC7MaxBadBlockShare)...
+    std::atomic<F32> sMaxBadBlockShare{ 0.01f };
     // ...or when any texel with alpha 0 or 255 moves further than this: past an alpha mask's cutoff it
     // would be a hole or a speck, and in blending a visible haze where the texture is clear.
     constexpr S32 MAX_ALPHA_END_SPECK = 32;
@@ -118,7 +119,7 @@ namespace
 
     struct BlockCheck
     {
-        bool off = false;   // counts against MAX_BAD_BLOCK_SHARE
+        bool off = false;   // counts against sMaxBadBlockShare
         bool speck = false; // rejects the texture
     };
 
@@ -155,7 +156,7 @@ namespace
                 }
             }
         }
-        check.off |= max_error > MAX_CHANNEL_ERROR || squared_error > MAX_BLOCK_SQUARED_ERROR;
+        check.off |= max_error > sMaxChannelError.load() || squared_error > MAX_BLOCK_SQUARED_ERROR;
         return check;
     }
 }
@@ -244,7 +245,7 @@ LLPointer<FSImageBC7> FSImageBC7::compress(const LLImageRaw* raw)
             break;
         }
     }
-    const U64 allowed_bad_blocks = (U64)(total_blocks * MAX_BAD_BLOCK_SHARE);
+    const U64 allowed_bad_blocks = (U64)(total_blocks * sMaxBadBlockShare.load());
 
     LLPointer<FSImageBC7> image = new FSImageBC7;
     image->mSourceComponents = components;
@@ -347,7 +348,10 @@ namespace
     // Each copy is a full uncompressed image, alive from decoding until it is compressed or dropped: queued,
     // and before that waiting for its texture's upload. Past this much in all, decoding stops making copies
     // (makeSource) and the oldest queued jobs are dropped, so a backlog after a teleport can't fill memory.
-    constexpr S64 MAX_SOURCE_BYTES = 256LL * 1024 * 1024;
+    // (CVDebugBC7MaxQueuedMB)
+    std::atomic<S64> sMaxSourceBytes{ 256LL * 1024 * 1024 };
+    // Compression threads, 0 for a quarter of the cores, 1 to 4 (CVDebugBC7Threads, read when they start)
+    std::atomic<U32> sThreadCount{ 0 };
 
     // Every copy alive, counted from creation to destruction; read without a lock
     std::atomic<S64> sSourceBytes{ 0 };
@@ -447,6 +451,14 @@ namespace
     }
 }
 
+void FSBC7Compressor::setLimits(S32 max_channel_error, F32 max_bad_block_share, S64 max_queued_mb, U32 threads)
+{
+    sMaxChannelError = llmax(max_channel_error, 0);
+    sMaxBadBlockShare = llclamp(max_bad_block_share, 0.f, 1.f);
+    sMaxSourceBytes = llmax(max_queued_mb, (S64)16) * 1024 * 1024;
+    sThreadCount = llmin(threads, 16U);
+}
+
 U64 FSBC7Compressor::queue(const LLPointer<LLImageRaw>& source)
 {
     std::lock_guard<std::mutex> lock(sCompressMutex);
@@ -456,14 +468,14 @@ U64 FSBC7Compressor::queue(const LLPointer<LLImageRaw>& source)
     }
     if (sCompressThreads.empty())
     {
-        const U32 count = llclamp(std::thread::hardware_concurrency() / 4, 1U, 4U);
+        const U32 count = sThreadCount.load() > 0 ? sThreadCount.load() : llclamp(std::thread::hardware_concurrency() / 4, 1U, 4U);
         for (U32 i = 0; i < count; ++i)
         {
             sCompressThreads.emplace_back(compressThread);
         }
     }
     // The new copy is already counted (since its decoding); dropping a job frees its copy at once
-    while (!sCompressJobs.empty() && (sCompressJobs.size() >= MAX_QUEUED_JOBS || sSourceBytes > MAX_SOURCE_BYTES))
+    while (!sCompressJobs.empty() && (sCompressJobs.size() >= MAX_QUEUED_JOBS || sSourceBytes > sMaxSourceBytes.load()))
     {
         sCompressResults.push_back({ sCompressJobs.front().id, nullptr });
         sCompressJobs.pop_front();
@@ -507,7 +519,7 @@ LLPointer<LLImageRaw> FSBC7Compressor::makeSource(const LLImageRaw* decoded)
         return nullptr;
     }
     const S64 bytes = (S64)decoded->getWidth() * decoded->getHeight() * decoded->getComponents();
-    if (sSourceBytes + bytes > MAX_SOURCE_BYTES)
+    if (sSourceBytes + bytes > sMaxSourceBytes.load())
     {
         ++sSkippedBacklog;
         return nullptr;

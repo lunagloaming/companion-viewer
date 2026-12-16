@@ -465,7 +465,7 @@ public:
 
             mMisses++;
             name = gen_buffer();
-            // <FS:Luna Witch> FSVBOAllocTrace
+            // <FS:Luna Witch> CVDebugVBOAllocTrace
             //glBindBuffer(type, name);
             //glBufferData(type, size, nullptr, GL_DYNAMIC_DRAW);
             {
@@ -1127,6 +1127,7 @@ void LLVertexBuffer::flushBuffers()
 // buffer has stayed unmapped for sStagingReleaseSecs, and read the contents back from GL if it is ever
 // mapped again, so callers still see the old data in the parts they don't overwrite.
 F32 LLVertexBuffer::sStagingReleaseSecs = 0.f;
+U32 LLVertexBuffer::sStagingReleasePerFrame = 4096;
 bool LLVertexBuffer::sStagingLog = false;
 
 // Buffers that may hold a releasable CPU copy (main thread only). Never destroyed, so buffers freed
@@ -1230,7 +1231,7 @@ void LLVertexBuffer::releaseIdleStaging()
     auto& buffers = staged_buffers();
     F64 cutoff = now - sStagingReleaseSecs;
     // visit a slice per frame; a full pass over ~100k buffers takes about a second at 30 fps
-    size_t count = llmin(buffers.size(), (size_t)4096);
+    size_t count = llmin(buffers.size(), (size_t)llmax(sStagingReleasePerFrame, 1U));
     for (size_t i = 0; i < count; ++i)
     {
         if (sStagingSweepPos >= buffers.size())
@@ -1567,7 +1568,7 @@ U8* LLVertexBuffer::mapVertexBuffer(LLVertexBuffer::AttributeType type, U32 inde
     {
         U32 start = mOffsets[type] + sTypeSize[type] * index;
         U32 end = start + sTypeSize[type] * count-1;
-        // <FS:Luna Witch> FSVBOAllocTrace: who writes upload data
+        // <FS:Luna Witch> CVDebugVBOAllocTrace: who writes upload data
         if (sAllocTrace)
         {
             FSVBOTrace::traceMapSite(end - start + 1, mUploaded);
@@ -1612,7 +1613,7 @@ U8* LLVertexBuffer::mapIndexBuffer(U32 index, S32 count)
     {
         U32 start = sizeof(U16) * index;
         U32 end = start + sizeof(U16) * count-1;
-        // <FS:Luna Witch> FSVBOAllocTrace: who writes upload data
+        // <FS:Luna Witch> CVDebugVBOAllocTrace: who writes upload data
         if (sAllocTrace)
         {
             FSVBOTrace::traceMapSite(end - start + 1, mUploaded);

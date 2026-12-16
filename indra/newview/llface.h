@@ -288,7 +288,7 @@ public:
     // value of gFrameCount the last time the face was touched by LLViewerTextureList::updateImageDecodePriority
     U32 mLastTextureUpdate = 0;
 
-    // <FS:Luna Witch> Colour changes in place (FSInPlaceColorUpdates, see LLVOVolume::setTEColor)
+    // <FS:Luna Witch> Colour changes in place (CVDebugInPlaceColorUpdates, see LLVOVolume::setTEColor)
     // Alpha class of a colour: 0 invisible (alpha 0 and no glow), 1 blended, 2 nearly opaque, 3 opaque.
     // A face whose colour stays in one class stays in the same render batch.
     static S32 fsAlphaClass(F32 alpha, F32 glow);

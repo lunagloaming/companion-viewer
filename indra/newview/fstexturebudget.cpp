@@ -36,17 +36,34 @@
 
 namespace
 {
+    // Debug settings for testers, with the values found in crowd tests.
     // The bias falls only when the textures then fit in this share of the target.
-    constexpr F32 BIAS_FALL_SHARE = 0.9f;
+    F32 biasFallShare()
+    {
+        static LLCachedControl<F32> share(gSavedSettings, "CVDebugTextureBiasFallShare", 0.9f);
+        return share;
+    }
     // Predictions miss textures not visited yet and decodes in flight. If measured use stays this far
     // over the target for this long, the bias steps up anyway.
-    constexpr F32 MEASURED_OVER_SHARE = 1.05f;
-    constexpr F32 MEASURED_OVER_SECS = 5.f;
+    F32 measuredOverShare()
+    {
+        static LLCachedControl<F32> share(gSavedSettings, "CVDebugTextureOverShare", 1.05f);
+        return share;
+    }
+    F32 measuredOverSecs()
+    {
+        static LLCachedControl<F32> secs(gSavedSettings, "CVDebugTextureOverSecs", 5.f);
+        return secs;
+    }
     constexpr F32 SUMMARY_SECS = 60.f;
     // No fall this soon after a rise. Right after textures shrink, what they would need at a lower bias reads
     // low (sizes they asked for before the rise are forgotten), and the bias swung 1, 2.5, 1, 2, 2.5 within
     // seconds.
-    constexpr F32 FALL_HOLD_SECS = 10.f;
+    F32 fallHoldSecs()
+    {
+        static LLCachedControl<F32> secs(gSavedSettings, "CVDebugTextureFallHoldSecs", 10.f);
+        return secs;
+    }
 
     U64 sPredictedKB[FSTextureBudget::BIAS_COUNT] = {};
     U64 sCurrentKB = 0;
@@ -134,7 +151,7 @@ F32 FSTextureBudget::chooseBias(F32 current_bias, const Inputs& in)
     S32 chosen = needed;
     if (needed < current)
     {
-        chosen = llmin(fits(in.target_mb * BIAS_FALL_SHARE), current);
+        chosen = llmin(fits(in.target_mb * biasFallShare()), current);
     }
 
     // What is measured wins over what is predicted: never fall while over the target, and step up
@@ -143,14 +160,14 @@ F32 FSTextureBudget::chooseBias(F32 current_bias, const Inputs& in)
     static LLFrameTimer rise_timer;
     static bool risen = false;
     const bool over = in.used_mb > in.target_mb;
-    if (over || (risen && rise_timer.getElapsedTimeF32() < FALL_HOLD_SECS))
+    if (over || (risen && rise_timer.getElapsedTimeF32() < fallHoldSecs()))
     {
         chosen = llmax(chosen, current);
     }
     const char* cause = "the textures wanted";
-    if (in.used_mb > in.target_mb * MEASURED_OVER_SHARE)
+    if (in.used_mb > in.target_mb * measuredOverShare())
     {
-        if (over_timer.getElapsedTimeF32() > MEASURED_OVER_SECS && chosen == current && current < BIAS_COUNT - 1)
+        if (over_timer.getElapsedTimeF32() > measuredOverSecs() && chosen == current && current < BIAS_COUNT - 1)
         {
             chosen = current + 1;
             cause = "measured use staying over";
@@ -169,8 +186,8 @@ F32 FSTextureBudget::chooseBias(F32 current_bias, const Inputs& in)
         rise_timer.reset();
     }
 
-    // Logged only with the debug setting FSMemoryDiagnostics
-    static LLCachedControl<bool> diagnostics(gSavedSettings, "FSMemoryDiagnostics");
+    // Logged only with the debug setting CVDebugMemory
+    static LLCachedControl<bool> diagnostics(gSavedSettings, "CVDebugMemory");
     if (chosen != current)
     {
         ++sBiasChanges;
@@ -223,6 +240,13 @@ F32 FSTextureBudget::chooseBias(F32 current_bias, const Inputs& in)
 bool FSTextureBudget::isOverBudget()
 {
     return sOverBudget;
+}
+
+S32 FSTextureBudget::shrinkSlack()
+{
+    static LLCachedControl<S32> slack(gSavedSettings, "CVDebugTextureShrinkSlack", 2);
+    const S32 levels = llmax((S32)slack, 1);
+    return sOverBudget ? llmax(levels - 1, 1) : levels;
 }
 
 void FSTextureBudget::noteShrunkInView()

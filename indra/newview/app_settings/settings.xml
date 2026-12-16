@@ -3016,10 +3016,10 @@
       <key>Value</key>
       <real>70.0</real>
     </map>
-    <key>FSVBOAllocTrace</key>
+    <key>CVDebugVBOAllocTrace</key>
     <map>
       <key>Comment</key>
-      <string>Debug: log, once a minute, how much heap memory the GL driver allocates and frees inside the vertex buffer pool's GL calls (create, upload, delete), with a size histogram. Needs jemalloc (Linux) and __GL_THREADED_OPTIMIZATIONS=0 to attribute the driver's allocations. Also logs which object groups rebuild their geometry, what they hold and who queued the rebuilds (RebuildTrace).</string>
+      <string>Debug (for testing): log, once a minute, how much heap memory the GL driver allocates and frees inside the vertex buffer pool's GL calls (create, upload, delete), with a size histogram. Needs jemalloc (Linux) and __GL_THREADED_OPTIMIZATIONS=0 to attribute the driver's allocations. Also logs which object groups rebuild their geometry, what they hold and who queued the rebuilds (RebuildTrace).</string>
       <key>Persist</key>
       <integer>0</integer>
       <key>Type</key>
@@ -3049,10 +3049,10 @@
       <key>Value</key>
       <real>3.0</real>
     </map>
-    <key>FSMemoryDiagnostics</key>
+    <key>CVDebugMemory</key>
     <map>
       <key>Comment</key>
-      <string>Debug: log memory summaries once a minute: the vertex buffer staging copies (VBOStaging) and, where built in, the texture memory budget (TextureMemory, with its discard bias changes and BC7 compression figures).</string>
+      <string>Debug (for testing): log memory summaries once a minute: the vertex buffer staging copies (VBOStaging) and, where built in, the texture memory budget (TextureMemory, with its discard bias changes and BC7 compression figures).</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -3060,10 +3060,10 @@
       <key>Value</key>
       <integer>0</integer>
     </map>
-    <key>FSVBOGPUCopyUpload</key>
+    <key>CVDebugVBOGPUCopyUpload</key>
     <map>
       <key>Comment</key>
-      <string>Upload vertex/index data through a small staging buffer and a GPU-side copy instead of directly. Uploads are 2-4x faster, so scenes load faster, and the NVIDIA driver keeps less system memory (a few hundred MB in a crowd). Not used on Apple GPUs.</string>
+      <string>Debug (for testing): Upload vertex/index data through a small staging buffer and a GPU-side copy instead of directly. Uploads are 2-4x faster, so scenes load faster, and the NVIDIA driver keeps less system memory (a few hundred MB in a crowd). Not used on Apple GPUs.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -3071,10 +3071,10 @@
       <key>Value</key>
       <integer>1</integer>
     </map>
-    <key>FSHeapDecayMs</key>
+    <key>CVDebugHeapDecayMs</key>
     <map>
       <key>Comment</key>
-      <string>Linux with jemalloc: milliseconds freed memory pages stay with the allocator before they are returned to the system (jemalloc dirty_decay_ms and muzzy_decay_ms). 0 returns them at once: the GL driver reserves heap memory the size of every vertex buffer without writing most of it, and recycled pages would make those reservations resident. That saves about 0.8 GB per viewer in a crowd with no measurable frame rate cost. Negative leaves the allocator's own setting (10000, or MALLOC_CONF).</string>
+      <string>Debug (for testing): Linux with jemalloc: milliseconds freed memory pages stay with the allocator before they are returned to the system (jemalloc dirty_decay_ms and muzzy_decay_ms). 0 returns them at once: the GL driver reserves heap memory the size of every vertex buffer without writing most of it, and recycled pages would make those reservations resident. That saves about 0.8 GB per viewer in a crowd with no measurable frame rate cost. Negative leaves the allocator's own setting (10000, or MALLOC_CONF).</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -3082,10 +3082,10 @@
       <key>Value</key>
       <integer>0</integer>
     </map>
-    <key>FSInPlaceColorUpdates</key>
+    <key>CVDebugInPlaceColorUpdates</key>
     <map>
       <key>Comment</key>
-      <string>Update a face's colour or alpha in its existing vertex buffer when the change can't move it to another render batch (it stays invisible, blended, nearly opaque or opaque). Otherwise every colour change rebuilds the object's whole group, for an attachment the whole attachment, and scripted fades and blinks on attachments did that thousands of times a minute in a crowd. Off restores the original behaviour.</string>
+      <string>Debug (for testing): Update a face's colour or alpha in its existing vertex buffer when the change can't move it to another render batch (it stays invisible, blended, nearly opaque or opaque). Otherwise every colour change rebuilds the object's whole group, for an attachment the whole attachment, and scripted fades and blinks on attachments did that thousands of times a minute in a crowd. Off restores the original behaviour.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -3093,21 +3093,10 @@
       <key>Value</key>
       <integer>1</integer>
     </map>
-    <key>FSOctreeBridgeMoveSlack</key>
+    <key>CVDebugFaceKeepHiddenSecs</key>
     <map>
       <key>Comment</key>
-      <string>How far, in multiples of its node's half size, the centre of an object in an attachment, moving linkset or animesh may wander outside its octree node before the object is moved to another node. Each move rebuilds the geometry of both nodes into new vertex buffers, and a swaying flexi prim near a node boundary used to cross it back and forth many times a second. 1 keeps objects in place until they are a whole half size outside; 0 moves them as soon as they leave (the original behaviour).</string>
-      <key>Persist</key>
-      <integer>1</integer>
-      <key>Type</key>
-      <string>F32</string>
-      <key>Value</key>
-      <real>1.0</real>
-    </map>
-    <key>FSVBOReleaseStagingSecs</key>
-    <map>
-      <key>Comment</key>
-      <string>Free the viewer's system-memory copy of a vertex/index buffer once it has not been changed for this many seconds; it is read back from the GPU if the buffer changes again. Saves gigabytes of RAM in crowded regions. Not used on Apple GPUs. 0 keeps every copy.</string>
+      <string>Debug (for testing): seconds a face made fully transparent stays in its render batch, so it can come back in place; after that it is moved out as before.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -3115,16 +3104,60 @@
       <key>Value</key>
       <real>10.0</real>
     </map>
-    <key>FSLinuxMemPressureThreshold</key>
+    <key>CVDebugOctreeBridgeMoveSlack</key>
     <map>
       <key>Comment</key>
-      <string>Linux only: treat system memory as low when /proc/pressure/memory "some avg60" (the one-minute average) exceeds this percentage, even if free memory looks sufficient (e.g. with zram swap); it counts as low until it falls below half of it. Fast zram swap keeps this figure low even under heavy swapping, so the default is small. 0 disables.</string>
+      <string>Debug (for testing): How far, in multiples of its node's half size, the centre of an object in an attachment, moving linkset or animesh may wander outside its octree node before the object is moved to another node. Each move rebuilds the geometry of both nodes into new vertex buffers, and a swaying flexi prim near a node boundary used to cross it back and forth many times a second. 1 keeps objects in place until they are a whole half size outside; 0 moves them as soon as they leave (the original behaviour).</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>1.0</real>
+    </map>
+    <key>CVDebugVBOReleaseStagingSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): Free the viewer's system-memory copy of a vertex/index buffer once it has not been changed for this many seconds; it is read back from the GPU if the buffer changes again. Saves gigabytes of RAM in crowded regions. Not used on Apple GPUs. 0 keeps every copy.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>10.0</real>
+    </map>
+    <key>CVDebugVBOReleasePerFrame</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): how many vertex buffers are looked at each frame for a CPU copy to free (CVDebugVBOReleaseStagingSecs); more frees memory sooner at a higher cost per frame.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>U32</string>
+      <key>Value</key>
+      <integer>4096</integer>
+    </map>
+    <key>CVDebugMemoryPressureThreshold</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): Linux only: treat system memory as low when /proc/pressure/memory "some avg60" (the one-minute average) exceeds this percentage, even if free memory looks sufficient (e.g. with zram swap); it counts as low until it falls below half of it. Fast zram swap keeps this figure low even under heavy swapping, so the default is small. 0 disables.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
       <string>F32</string>
       <key>Value</key>
       <real>2.0</real>
+    </map>
+    <key>CVDebugMemoryPressureRelease</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): Linux only: once memory pressure is high, it counts as back down only below this share of CVDebugMemoryPressureThreshold.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>0.5</real>
     </map>
     <key>CacheLocation</key>
     <map>
@@ -11297,7 +11330,7 @@ Change of this parameter will affect the layout of buttons in notification toast
   <key>RenderCompressTextures</key>
   <map>
     <key>Comment</key>
-    <string>Firestorm's lossy texture compression: the graphics driver compresses every texture it uploads (usually to DXT), with no check of what is lost. Where BC7 is available, Preferences switches BC7 compression (FSTextureCompressBC7) instead and this one is in Debug Settings only. With both on, the driver also compresses the textures BC7 leaves uncompressed to keep their quality. Requires restart.</string>
+    <string>Firestorm's lossy texture compression: the graphics driver compresses every texture it uploads (usually to DXT), with no check of what is lost. Where BC7 is available, Preferences switches BC7 compression (CVTextureCompressBC7) instead and this one is in Debug Settings only. With both on, the driver also compresses the textures BC7 leaves uncompressed to keep their quality. Requires restart.</string>
     <key>Persist</key>
     <integer>1</integer>
     <key>Type</key>
@@ -27608,10 +27641,10 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <integer>0</integer>
     </map>
-    <key>FSTextureBudgetFromCard</key>
+    <key>CVDebugTextureBudgetFromCard</key>
     <map>
       <key>Comment</key>
-      <string>Size the automatic texture memory budget from what the graphics card reports free (NVIDIA, or Mesa with GL_ATI_meminfo), so a viewer can use what other viewers and programs leave. When off, or when the card can't say, the budget is the card's memory divided by RenderTextureVRAMDivisor, kept 1.5 times lower to leave room for what isn't counted (Firestorm's margin), and a viewer without focus frees its textures after TextureDiscardBackgroundedTime, as in Firestorm.</string>
+      <string>Debug (for testing): Size the automatic texture memory budget from what the graphics card reports free (NVIDIA, or Mesa with GL_ATI_meminfo), so a viewer can use what other viewers and programs leave. When off, or when the card can't say, the budget is the card's memory divided by RenderTextureVRAMDivisor, kept 1.5 times lower to leave room for what isn't counted (Firestorm's margin), and a viewer without focus frees its textures after TextureDiscardBackgroundedTime, as in Firestorm.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -27619,7 +27652,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <integer>1</integer>
     </map>
-    <key>FSTextureCompressBC7</key>
+    <key>CVTextureCompressBC7</key>
     <map>
       <key>Comment</key>
       <string>Compress world textures to BC7 after they are first shown (on threads of their own, at a little below normal priority), for about a quarter of the video memory. Each texture is checked block by block after compressing, and one BC7 would visibly harm stays uncompressed. Needs OpenGL 4.3. Applies to textures loaded after the change.</string>
@@ -27630,10 +27663,65 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <integer>1</integer>
     </map>
-    <key>FSTextureVRAMReserve</key>
+    <key>CVDebugBC7MaxChannelError</key>
     <map>
       <key>Comment</key>
-      <string>Video memory in MB the automatic texture budget leaves free on the card, for the desktop, other programs and memory the viewer doesn't count (with FSTextureBudgetFromCard).</string>
+      <string>Debug (for testing): a BC7 block counts as off when a channel of a texel moves further than this (0-255) from its source. Takes effect at once for new compressions.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>32</integer>
+    </map>
+    <key>CVDebugBC7MaxBadBlockShare</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): a texture stays uncompressed when more than this share of its BC7 blocks are off. Takes effect at once for new compressions.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>0.01</real>
+    </map>
+    <key>CVDebugBC7MaxQueuedMB</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): memory in MB the uncompressed copies waiting for BC7 compression may hold (at least 16); past it, the oldest are dropped and no new copies are made.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>U32</string>
+      <key>Value</key>
+      <integer>256</integer>
+    </map>
+    <key>CVDebugBC7Threads</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): BC7 compression threads; 0 for a quarter of the processor cores, 1 to 4. Requires restart.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>U32</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
+    <key>CVDebugBC7SwapsPerFrame</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): at most this many finished BC7 textures are swapped in per frame (each is a few uploads), to keep frames even.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>8</integer>
+    </map>
+    <key>CVDebugTextureVRAMReserveMB</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): Video memory in MB the automatic texture budget leaves free on the card, for the desktop, other programs and memory the viewer doesn't count (with CVDebugTextureBudgetFromCard).</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>
@@ -27641,10 +27729,153 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <integer>1024</integer>
     </map>
-    <key>FSTextureSystemMemoryReserve</key>
+    <key>CVDebugTextureHeadroomMB</key>
     <map>
       <key>Comment</key>
-      <string>System memory in MB the automatic texture budget leaves available for the system and other programs (Linux). 0: an eighth of the memory, at least 2048.</string>
+      <string>Debug (for testing): the automatic texture budget aims this many MB below its limit (or CVDebugTextureHeadroomShare of it, whichever is lower), as room for overshoot when the scene changes.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>512.0</real>
+    </map>
+    <key>CVDebugTextureHeadroomShare</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): the automatic texture budget aims at most at this share of its limit (or CVDebugTextureHeadroomMB below it, whichever is lower).</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>0.8</real>
+    </map>
+    <key>CVDebugTextureSystemReserveShare</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): Linux: with CVDebugTextureSystemReserveMB at 0, the share of system memory the texture budget leaves for the system and other programs (at least CVDebugTextureSystemReserveFloorMB).</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>0.125</real>
+    </map>
+    <key>CVDebugTextureSystemReserveFloorMB</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): Linux: with CVDebugTextureSystemReserveMB at 0, the least system memory in MB the texture budget leaves for the system and other programs.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>2048.0</real>
+    </map>
+    <key>CVDebugVRAMShortHoldSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): after the driver moves video memory out to system memory, or a video memory allocation fails, textures are held below what they use for this many seconds.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>30.0</real>
+    </map>
+    <key>CVDebugSystemCapShare</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): when system memory is low, each step caps textures at this share of what they use.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>0.8</real>
+    </map>
+    <key>CVDebugSystemCapTightenSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): seconds after textures have come down to the low-memory cap, with memory still low, before the cap is tightened again.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>10.0</real>
+    </map>
+    <key>CVDebugSystemCapLiftSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): seconds system memory must stay recovered before the low-memory texture cap is lifted.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>30.0</real>
+    </map>
+    <key>CVDebugTextureBiasFallShare</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): the texture discard bias falls only when the textures would then fit in this share of the budget's target.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>0.9</real>
+    </map>
+    <key>CVDebugTextureFallHoldSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): seconds after the texture discard bias rises during which it may not fall.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>10.0</real>
+    </map>
+    <key>CVDebugTextureOverShare</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): if measured texture memory stays above this share of the target for CVDebugTextureOverSecs, the discard bias steps up even when predictions say it fits.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>1.05</real>
+    </map>
+    <key>CVDebugTextureOverSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): seconds measured texture memory must stay above CVDebugTextureOverShare of the target before the discard bias steps up.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>5.0</real>
+    </map>
+    <key>CVDebugTextureShrinkSlack</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): a texture is shrunk once it is this many levels finer than wanted (one less, at least 1, while over the budget); a margin stops textures flapping between sizes.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>2</integer>
+    </map>
+    <key>CVDebugTextureSystemReserveMB</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): System memory in MB the automatic texture budget leaves available for the system and other programs (Linux). 0: an eighth of the memory, at least 2048.</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>

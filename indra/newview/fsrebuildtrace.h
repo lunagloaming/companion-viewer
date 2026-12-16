@@ -1,6 +1,6 @@
 /**
  * @file fsrebuildtrace.h
- * @brief FSVBOAllocTrace: which spatial groups rebuild their geometry, and why.
+ * @brief CVDebugVBOAllocTrace: which spatial groups rebuild their geometry, and why.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
  * Phoenix Firestorm Viewer Source Code
@@ -33,7 +33,7 @@
 class LLDrawable;
 class LLSpatialGroup;
 
-// Debug instrumentation behind the FSVBOAllocTrace setting, logged once a minute under "RebuildTrace". Every volume
+// Debug instrumentation behind the CVDebugVBOAllocTrace setting, logged once a minute under "RebuildTrace". Every volume
 // group rebuild writes the whole group's geometry into new vertex buffers; this records which groups rebuild, what
 // they hold (attachments, animesh, static objects, flexi prims...), and the call stacks that queued the rebuilds.
 // Call stacks are Linux only; everything is a no-op while the setting is off.

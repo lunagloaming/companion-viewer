@@ -1204,7 +1204,7 @@ F32 LLViewerTextureList::updateImagesCreateTextures(F32 max_time)
         // <FS:Luna Witch> Keep a texture one level finer than wanted, unless over the budget (see processTextureStats)
         //if (imagep->hasGLTexture() && imagep->getDiscardLevel() < imagep->getDesiredDiscardLevel() &&
         if (imagep->hasGLTexture() &&
-            imagep->getDesiredDiscardLevel() >= imagep->getDiscardLevel() + (FSTextureBudget::isOverBudget() ? 1 : 2) &&
+            imagep->getDesiredDiscardLevel() >= imagep->getDiscardLevel() + FSTextureBudget::shrinkSlack() &&
         // </FS:Luna Witch>
            (imagep->getDesiredDiscardLevel() <= MAX_DISCARD_LEVEL))
         {
