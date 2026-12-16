@@ -33,10 +33,12 @@
 #include "llcontrol.h"
 #include "lldraghandle.h"
 #include "llfloater.h"
+#include "llfloaterreg.h"
 #include "llfocusmgr.h"
 #include "llmenugl.h"
 #include "llrender2dutils.h"
 #include "llresizebar.h"
+#include "llresizehandle.h"
 #include "llui.h"
 #include "lluicolortable.h"
 #include "lluictrlfactory.h"
@@ -114,6 +116,30 @@ CVWindowEdgeDock::EEdge CVWindowEdgeDock::edgeFromName(const std::string& name)
 std::string CVWindowEdgeDock::edgeName(EEdge edge)
 {
     return (edge > EDGE_NONE && edge < EDGE_COUNT) ? EDGE_NAMES[edge] : "";
+}
+
+void CVWindowEdgeDock::setUp(LLView* main_view, LLView* world_view, LLView* toolbar_holder)
+{
+    addInsetView(world_view);
+    addInsetView(toolbar_holder);
+    if (LLView* navigation_bar = main_view ? main_view->findChild<LLView>("navigation_bar") : nullptr)
+    {
+        setNavigationBar(navigation_bar->findChild<LLView>("navigation_bar_visibility_panel"),
+                         navigation_bar->findChild<LLView>("favorites_bar_visibility_panel"),
+                         navigation_bar->findChild<LLView>("favorite"));
+    }
+}
+
+// static
+void CVWindowEdgeDock::firstLogin()
+{
+    LLControlGroup* group = settings();
+    if (group && group->controlExists("CVWindowEdgeDockOpenAtFirstLogin") && group->getBOOL("CVWindowEdgeDockOpenAtFirstLogin"))
+    {
+        group->setBOOL("CVWindowEdgeDockOpenAtFirstLogin", false);
+        LLFloaterReg::showInstance("people", LLSD(), false);
+        LLFloaterReg::showInstance("fs_im_container", LLSD(), false);
+    }
 }
 
 void CVWindowEdgeDock::addInsetView(LLView* view)
@@ -425,7 +451,60 @@ void CVWindowEdgeDock::setDockedState(LLFloater* floater, bool docked)
     {
         findEntry(floater, &edge);
     }
-    floater->setEdgeDocked(docked, edge);
+    setResizeControls(floater, docked, edge);
+}
+
+void CVWindowEdgeDock::setResizeControls(LLFloater* floater, bool docked, EEdge edge)
+{
+    auto controls = std::find_if(mResizeControls.begin(), mResizeControls.end(),
+                                 [floater](const ResizeControls& c) { return c.mFloater.get() == floater; });
+    if (docked && !floater->mEdgeDocked)
+    {
+        std::erase_if(mResizeControls, [](const ResizeControls& c) { return c.mFloater.isDead(); });
+        ResizeControls shown;
+        shown.mFloater = floater->getHandle();
+        for (S32 i = 0; i < 4; ++i)
+        {
+            shown.mBarVisible[i] = floater->mResizeBar[i] && floater->mResizeBar[i]->getVisible();
+            shown.mHandleVisible[i] = floater->mResizeHandle[i] && floater->mResizeHandle[i]->getVisible();
+        }
+        mResizeControls.push_back(shown);
+        controls = std::prev(mResizeControls.end());
+    }
+    if (!docked && !floater->mEdgeDocked)
+    {
+        return;
+    }
+    floater->mEdgeDocked = docked;
+    if (controls == mResizeControls.end())
+    {
+        return;
+    }
+
+    S32 outer_side = -1;
+    switch (edge)
+    {
+    case EDGE_TOP:    outer_side = LLResizeBar::TOP; break;
+    case EDGE_LEFT:   outer_side = LLResizeBar::LEFT; break;
+    case EDGE_RIGHT:  outer_side = LLResizeBar::RIGHT; break;
+    case EDGE_BOTTOM: outer_side = LLResizeBar::BOTTOM; break;
+    default: break;
+    }
+    for (S32 i = 0; i < 4; ++i)
+    {
+        if (floater->mResizeBar[i])
+        {
+            floater->mResizeBar[i]->setVisible(controls->mBarVisible[i] && !(docked && i == outer_side));
+        }
+        if (floater->mResizeHandle[i])
+        {
+            floater->mResizeHandle[i]->setVisible(controls->mHandleVisible[i] && !docked);
+        }
+    }
+    if (!docked)
+    {
+        mResizeControls.erase(controls);
+    }
 }
 
 void CVWindowEdgeDock::restoreFloater(LLFloater* floater, const LLRect& free_rect)
@@ -621,6 +700,221 @@ void CVWindowEdgeDock::undock(LLFloater* floater)
 //-----------------------------------------------------------------------------
 // Hooks
 //-----------------------------------------------------------------------------
+
+// static
+void CVWindowEdgeDock::visibilityChanged(LLFloater* floater, bool visible)
+{
+    // Showing a floater that was docked to a window edge docks it again; hiding one frees its space
+    if (visible || (floater->isEdgeDocked() && instanceExists()))
+    {
+        instance().onFloaterVisibilityChanged(floater, visible);
+    }
+}
+
+// static
+void CVWindowEdgeDock::closing(LLFloater* floater, bool app_quitting)
+{
+    if (floater->isEdgeDocked())
+    {
+        instance().onFloaterClosed(floater, app_quitting);
+    }
+}
+
+// static
+void CVWindowEdgeDock::minimizedChanged(LLFloater* floater)
+{
+    if (floater->isEdgeDocked())
+    {
+        instance().onFloaterMinimized(floater);
+    }
+}
+
+// static
+void CVWindowEdgeDock::reshaped(LLFloater* floater, const LLRect& old_rect, bool by_user)
+{
+    // Resizing a floater docked to a window edge resizes its area or moves the divider beside it
+    if (by_user && placesFloater(floater))
+    {
+        instance().onFloaterReshapedByUser(floater, old_rect);
+    }
+}
+
+// static
+void CVWindowEdgeDock::attachedElsewhere(LLFloater* floater)
+{
+    if (floater->isEdgeDocked())
+    {
+        instance().onFloaterAttachedElsewhere(floater);
+    }
+}
+
+// static
+void CVWindowEdgeDock::undockIfDocked(LLFloater* floater)
+{
+    if (floater->isEdgeDocked())
+    {
+        instance().undock(floater);
+    }
+}
+
+// static
+bool CVWindowEdgeDock::placesFloater(const LLFloater* floater)
+{
+    return floater->isEdgeDocked() && !floater->isMinimized();
+}
+
+// static
+bool CVWindowEdgeDock::fitInside(LLFloaterView* floater_view, LLFloater* floater)
+{
+    // Keep free floaters entirely inside the space the docked areas and toolbars leave (the snap rect).
+    // Linden Lab's rule keeps only 16 pixels of a floater on the whole window, so one can sit over a docked
+    // area or mostly off screen. Its relative position (LL_COORD_FLOATER) is measured from the snap rect and
+    // then falls outside -1..1, and each time the window or the docked areas change size it lands further
+    // out (the Appearance floater ended up 709 pixels left of the window). Not while its title bar or edges
+    // are being dragged: stopInsideWhileDragged() stops a dragged one at the edge of this area, and a resize
+    // is fitted when it ends. Minimized floaters keep Linden Lab's rule.
+    if (floater->isMinimized() || !instance().keepsInside(floater))
+    {
+        return false;
+    }
+    LLView* mouse_captor = dynamic_cast<LLView*>(gFocusMgr.getMouseCapture());
+    if (mouse_captor && mouse_captor->getParent() == floater)
+    {
+        return false;
+    }
+
+    const LLRect free_area = floater_view->getSnapRect();
+    const LLRect old_rect = floater->getRect();
+    if (old_rect.getWidth() <= free_area.getWidth() && old_rect.getHeight() <= free_area.getHeight())
+    {
+        floater->fitWithDependentsOnScreen(floater_view->mToolbarLeftRect, floater_view->mToolbarBottomRect,
+                                           floater_view->mToolbarRightRect, floater_view->mMainChatbarRect,
+                                           floater_view->mUtilityBarRect, free_area, S32_MAX);
+    }
+    else
+    {
+        // Too big even after shrinking: inside where it fits, else aligned with the top and left, where the title bar is
+        S32 delta_x = 0;
+        if (old_rect.getWidth() > free_area.getWidth() || old_rect.mLeft < free_area.mLeft)
+        {
+            delta_x = free_area.mLeft - old_rect.mLeft;
+        }
+        else if (old_rect.mRight > free_area.mRight)
+        {
+            delta_x = free_area.mRight - old_rect.mRight;
+        }
+        S32 delta_y = 0;
+        if (old_rect.getHeight() > free_area.getHeight() || old_rect.mTop > free_area.mTop)
+        {
+            delta_y = free_area.mTop - old_rect.mTop;
+        }
+        else if (old_rect.mBottom < free_area.mBottom)
+        {
+            delta_y = free_area.mBottom - old_rect.mBottom;
+        }
+        if (delta_x != 0 || delta_y != 0)
+        {
+            floater->translate(delta_x, delta_y);
+        }
+    }
+
+    // Moved: remember where it is now, so the next reshape doesn't put it back out
+    if (floater->getRect() != old_rect && floater->mPositioning == LLFloaterEnums::POSITIONING_RELATIVE)
+    {
+        LLRect screen_rect = floater->calcScreenRect();
+        floater->mPosition = LLCoordGL(screen_rect.getCenterX(), screen_rect.getCenterY()).convert();
+        floater->storeRectControl();
+    }
+    return true;
+}
+
+// static
+void CVWindowEdgeDock::leaveOutDockedAreas(LLRect& snap_rect)
+{
+    if (instanceExists())
+    {
+        const CVWindowEdgeDock& dock = instance();
+        snap_rect.mTop -= dock.getInset(EDGE_TOP);
+        snap_rect.mBottom += dock.getInset(EDGE_BOTTOM);
+        snap_rect.mLeft += dock.getInset(EDGE_LEFT);
+        snap_rect.mRight -= dock.getInset(EDGE_RIGHT);
+    }
+}
+
+// static
+bool CVWindowEdgeDock::dragFromEdge(LLFloater* floater, S32 screen_x, S32 screen_y, S32& drag_last_x, S32& drag_last_y,
+                                    S32& mouse_last_x, S32& mouse_last_y)
+{
+    if (!floater || !placesFloater(floater))
+    {
+        return false;
+    }
+    if (llabs(screen_x - drag_last_x) < UNDOCK_SLOP && llabs(screen_y - drag_last_y) < UNDOCK_SLOP)
+    {
+        return true;
+    }
+    instance().undockForDrag(floater, screen_x, screen_y);
+    drag_last_x = mouse_last_x = screen_x;
+    drag_last_y = mouse_last_y = screen_y;
+    return true;
+}
+
+// static
+void CVWindowEdgeDock::stopInsideWhileDragged(LLFloater* floater, LLRect& translated_rect, S32& delta_x, S32& delta_y)
+{
+    // Docking by dragging goes by the mouse, which can still go on to a window edge. The stop is added to the
+    // move like a snap, so the floater only comes back once the mouse is back where it holds the title bar.
+    if (!floater || !gFloaterView || floater->isMinimized() || floater->getParent() != gFloaterView
+        || !instance().keepsInside(floater))
+    {
+        return;
+    }
+    const LLRect free_area = gFloaterView->getSnapRect();
+    if (translated_rect.getWidth() > free_area.getWidth() || translated_rect.getHeight() > free_area.getHeight())
+    {
+        return;
+    }
+    S32 stop_x = 0;
+    if (translated_rect.mLeft < free_area.mLeft)
+    {
+        stop_x = free_area.mLeft - translated_rect.mLeft;
+    }
+    else if (translated_rect.mRight > free_area.mRight)
+    {
+        stop_x = free_area.mRight - translated_rect.mRight;
+    }
+    S32 stop_y = 0;
+    if (translated_rect.mBottom < free_area.mBottom)
+    {
+        stop_y = free_area.mBottom - translated_rect.mBottom;
+    }
+    else if (translated_rect.mTop > free_area.mTop)
+    {
+        stop_y = free_area.mTop - translated_rect.mTop;
+    }
+    translated_rect.translate(stop_x, stop_y);
+    delta_x += stop_x;
+    delta_y += stop_y;
+}
+
+// static
+void CVWindowEdgeDock::dragEnded(LLView* drag_handle_parent)
+{
+    if (LLFloater* floater = dynamic_cast<LLFloater*>(drag_handle_parent))
+    {
+        instance().endDrag(floater);
+    }
+}
+
+// static
+bool CVWindowEdgeDock::titleBarRightClick(LLDragHandle* drag_handle, S32 x, S32 y)
+{
+    LLFloater* floater = dynamic_cast<LLFloater*>(drag_handle->getParent());
+    return floater
+        && dynamic_cast<LLDragHandleTop*>(drag_handle)
+        && y >= drag_handle->getRect().getHeight() - floater->getHeaderHeight()
+        && instance().showMenu(floater, drag_handle, x, y);
+}
 
 void CVWindowEdgeDock::onFloaterVisibilityChanged(LLFloater* floater, bool visible)
 {

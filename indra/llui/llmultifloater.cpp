@@ -32,7 +32,7 @@
 #include "llmultifloater.h"
 #include "llresizehandle.h"
 #include "lldraghandle.h"
-#include "cvwindowedgedock.h"
+#include "cvwindowedgedock.h" // <FS:Luna Witch/>
 
 //
 // LLMultiFloater
@@ -168,15 +168,7 @@ void LLMultiFloater::addFloater(LLFloater* floaterp, bool select_added_floater, 
         return;
     }
 
-    // <FS:Luna Witch> Docked to a window edge: undock it first, back at its free size and place. The
-    // original configuration stored below must be that, not the docked rect, and its resize bars must
-    // be back before setCanResize() hides them, or undocking later shows them again inside the tab.
-    if (floaterp->isEdgeDocked())
-    {
-        CVWindowEdgeDock::instance().undock(floaterp);
-    }
-    // </FS:Luna Witch>
-
+    CVWindowEdgeDock::undockIfDocked(floaterp); // <FS:Luna Witch/>
     if (floaterp->getHost() == this)
     {
         // already hosted by me, remove

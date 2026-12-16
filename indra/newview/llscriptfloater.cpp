@@ -1140,37 +1140,56 @@ LLScriptFloater* LLScriptFloater::show(const LLUUID& notification_id)
         floater->dockToChiclet(dialog_position == POS_DOCKED, dialog_position == POS_DOCKED);
     }
 
-    // The corners of the world view, which floaters docked to the window edges can move in
-    const LLRect world_rect = gViewerWindow->getWorldViewRectScaled();
+    const LLRect world_rect = gViewerWindow->getWorldViewRectScaled(); // <FS:Luna Witch/> the world view may not start at the window's corner
 
     switch (dialog_position)
     {
         case POS_TOP_LEFT:
         {
+            // <FS:Luna Witch>
+            //pos.setOriginAndSize(leftPad,
+            //                    gViewerWindow->getWorldViewHeightScaled() - height - topPad,
+            //                    width, height);
             pos.setOriginAndSize(world_rect.mLeft + leftPad,
                                 world_rect.mTop - height - topPad,
                                 width, height);
+            // </FS:Luna Witch>
             break;
         }
         case POS_TOP_RIGHT:
         {
+            // <FS:Luna Witch>
+            //pos.setOriginAndSize(gViewerWindow->getWorldViewWidthScaled() - width - rightPad,
+            //                    gViewerWindow->getWorldViewHeightScaled() - height - topPad,
+            //                    width, height);
             pos.setOriginAndSize(world_rect.mRight - width - rightPad,
                                 world_rect.mTop - height - topPad,
                                 width, height);
+            // </FS:Luna Witch>
             break;
         }
         case POS_BOTTOM_LEFT:
         {
+            // <FS:Luna Witch>
+            //pos.setOriginAndSize(leftPad,
+            //                    bottomPad,
+            //                    width, height);
             pos.setOriginAndSize(world_rect.mLeft + leftPad,
                                 world_rect.mBottom + bottomPad,
                                 width, height);
+            // </FS:Luna Witch>
             break;
         }
         case POS_BOTTOM_RIGHT:
         {
+            // <FS:Luna Witch>
+            //pos.setOriginAndSize(gViewerWindow->getWorldViewWidthScaled() - width - rightPad,
+            //                    bottomPad,
+            //                    width, height);
             pos.setOriginAndSize(world_rect.mRight - width - rightPad,
                                 world_rect.mBottom + bottomPad,
                                 width, height);
+            // </FS:Luna Witch>
             break;
         }
         default:

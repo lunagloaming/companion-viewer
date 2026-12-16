@@ -363,10 +363,7 @@ public:
     bool            isDocked() const { return mDocked; }
     virtual void    setDocked(bool docked, bool pop_on_undock = true);
 
-    // Docked to an edge of the viewer window (CVWindowEdgeDock), which is not the same as isDocked()
-    bool            isEdgeDocked() const { return mEdgeDocked; }
-    // Only CVWindowEdgeDock calls this. edge is an CVWindowEdgeDock::EEdge.
-    void            setEdgeDocked(bool docked, S32 edge);
+    bool            isEdgeDocked() const { return mEdgeDocked; } // <FS:Luna Witch/> docked to a window edge (CVWindowEdgeDock), not isDocked()
 
     virtual void    setTornOff(bool torn_off) { mTornOff = torn_off; }
     bool isTornOff() const { return mTornOff; }
@@ -563,9 +560,8 @@ private:
     bool            mDocked;
     bool            mTornOff;
 
-    bool            mEdgeDocked = false;
-    bool            mEdgeDockResizeBarVisible[4] = {};      // the resize controls shown before docking to an edge
-    bool            mEdgeDockResizeHandleVisible[4] = {};
+    bool            mEdgeDocked = false; // <FS:Luna Witch/>
+    friend class CVWindowEdgeDock; // <FS:Luna Witch/> sets mEdgeDocked and the resize controls
 
     static LLMultiFloater* sHostp;
     static bool     sQuitting;
@@ -669,6 +665,7 @@ public:
     const LLRect& getToolbarRect(LLToolBarEnums::EToolBarLocation tb) const;
 
 private:
+    friend class CVWindowEdgeDock; // <FS:Luna Witch/> fits floaters inside the free area with the toolbar rects
     void hiddenFloaterClosed(LLFloater* floater);
 
     LLRect              mLastSnapRect;

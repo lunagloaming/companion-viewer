@@ -30,7 +30,7 @@
 #include "linden_common.h"
 #include "llviewereventrecorder.h"
 #include "llfloater.h"
-#include "cvwindowedgedock.h"
+#include "cvwindowedgedock.h" // <FS:Luna Witch/>
 
 #include "llfocusmgr.h"
 
@@ -588,11 +588,7 @@ LLFloater::~LLFloater()
 
 void LLFloater::storeRectControl()
 {
-    // Docked to a window edge: the saved rect stays where it was free
-    if (mEdgeDocked)
-    {
-        return;
-    }
+    if (mEdgeDocked) return; // <FS:Luna Witch/> docked to a window edge: the saved rect stays where it was free
 
     // <FS:Zi> Do not store rect when attached to another floater
     //if (!mRectControl.empty())
@@ -690,12 +686,7 @@ void LLFloater::setVisible( bool visible )
     }
 
     storeVisibilityControl();
-
-    // Showing a floater that was docked to a window edge docks it again; hiding one frees its space
-    if (visible || (mEdgeDocked && CVWindowEdgeDock::instanceExists()))
-    {
-        CVWindowEdgeDock::instance().onFloaterVisibilityChanged(this, visible);
-    }
+    CVWindowEdgeDock::visibilityChanged(this, visible); // <FS:Luna Witch/>
 }
 
 
@@ -804,11 +795,7 @@ void LLFloater::closeFloater(bool app_quitting)
 
     if (canClose())
     {
-        if (mEdgeDocked)
-        {
-            CVWindowEdgeDock::instance().onFloaterClosed(this, app_quitting);
-        }
-
+        CVWindowEdgeDock::closing(this, app_quitting); // <FS:Luna Witch/>
         if (getHost())
         {
             ((LLMultiFloater*)getHost())->removeFloater(this);
@@ -1293,7 +1280,8 @@ void LLFloater::handleReshape(const LLRect& new_rect, bool by_user)
     const LLRect old_rect = getRect();
     LLView::handleReshape(new_rect, by_user);
 
-    if (by_user && !getHost() && !(mEdgeDocked && !isMinimized()))
+    //if (by_user && !getHost())
+    if (by_user && !getHost() && !CVWindowEdgeDock::placesFloater(this)) // <FS:Luna Witch/> the dock places a docked floater
     {
         LLFloaterView * floaterVp = dynamic_cast<LLFloaterView*>(getParent());
         if (floaterVp)
@@ -1401,12 +1389,7 @@ void LLFloater::handleReshape(const LLRect& new_rect, bool by_user)
             mHasBeenDraggedWhileMinimized = true;
         }
     }
-
-    // Resizing a floater docked to a window edge resizes its area or moves the divider beside it
-    if (by_user && mEdgeDocked && !isMinimized())
-    {
-        CVWindowEdgeDock::instance().onFloaterReshapedByUser(this, old_rect);
-    }
+    CVWindowEdgeDock::reshaped(this, old_rect, by_user); // <FS:Luna Witch/>
 }
 
 void LLFloater::setMinimized(bool minimize)
@@ -1538,11 +1521,7 @@ void LLFloater::setMinimized(bool minimize)
     make_ui_sound("UISndWindowClose");
     updateTitleButtons();
     applyTitle ();
-
-    if (mEdgeDocked)
-    {
-        CVWindowEdgeDock::instance().onFloaterMinimized(this);
-    }
+    CVWindowEdgeDock::minimizedChanged(this); // <FS:Luna Witch/>
 }
 
 void LLFloater::setFocus( bool b )
@@ -1664,11 +1643,7 @@ void LLFloater::setHost(LLMultiFloater* host)
     {
         mHostHandle = host->getHandle();
         mLastHostHandle = host->getHandle();
-
-        if (mEdgeDocked)
-        {
-            CVWindowEdgeDock::instance().onFloaterAttachedElsewhere(this);
-        }
+        CVWindowEdgeDock::attachedElsewhere(this); // <FS:Luna Witch/>
     }
     else
     {
@@ -2011,11 +1986,7 @@ void LLFloater::setDocked(bool docked, bool pop_on_undock)
         {
             setMinimized(false);
             mPositioning = LLFloaterEnums::POSITIONING_RELATIVE;
-
-            if (mEdgeDocked)
-            {
-                CVWindowEdgeDock::instance().onFloaterAttachedElsewhere(this);
-            }
+            CVWindowEdgeDock::attachedElsewhere(this); // <FS:Luna Witch/>
         }
 
         updateTitleButtons();
@@ -2023,45 +1994,6 @@ void LLFloater::setDocked(bool docked, bool pop_on_undock)
         storeDockStateControl();
     }
 
-}
-
-void LLFloater::setEdgeDocked(bool docked, S32 edge)
-{
-    if (docked && !mEdgeDocked)
-    {
-        for (S32 i = 0; i < 4; ++i)
-        {
-            mEdgeDockResizeBarVisible[i] = mResizeBar[i] && mResizeBar[i]->getVisible();
-            mEdgeDockResizeHandleVisible[i] = mResizeHandle[i] && mResizeHandle[i]->getVisible();
-        }
-    }
-    if (!docked && !mEdgeDocked)
-    {
-        return;
-    }
-    mEdgeDocked = docked;
-
-    // Docked, only the inner edge (the area's depth) and the edges between floaters resize
-    S32 outer_side = -1;
-    switch (edge)
-    {
-    case CVWindowEdgeDock::EDGE_TOP:    outer_side = LLResizeBar::TOP; break;
-    case CVWindowEdgeDock::EDGE_LEFT:   outer_side = LLResizeBar::LEFT; break;
-    case CVWindowEdgeDock::EDGE_RIGHT:  outer_side = LLResizeBar::RIGHT; break;
-    case CVWindowEdgeDock::EDGE_BOTTOM: outer_side = LLResizeBar::BOTTOM; break;
-    default: break;
-    }
-    for (S32 i = 0; i < 4; ++i)
-    {
-        if (mResizeBar[i])
-        {
-            mResizeBar[i]->setVisible(mEdgeDockResizeBarVisible[i] && !(docked && i == outer_side));
-        }
-        if (mResizeHandle[i])
-        {
-            mResizeHandle[i]->setVisible(mEdgeDockResizeHandleVisible[i] && !docked);
-        }
-    }
 }
 
 // static
@@ -2105,12 +2037,7 @@ void LLFloater::onClickTearOff(LLFloater* self)
         LLMultiFloater* new_host = (LLMultiFloater*)self->mLastHostHandle.get();
         if (new_host)
         {
-            // <FS:Luna Witch> Docked to a window edge: undock it first, so the position saved below is its free one
-            if (self->mEdgeDocked)
-            {
-                CVWindowEdgeDock::instance().undock(self);
-            }
-            // </FS:Luna Witch>
+            CVWindowEdgeDock::undockIfDocked(self); // <FS:Luna Witch/>
             if (self->mSaveRect)
             {
                 LLRect screen_rect = self->calcScreenRect();
@@ -2755,11 +2682,7 @@ void LLFloaterView::reshape(S32 width, S32 height, bool called_from_parent)
             continue;
         }
 
-        if (floaterp->isEdgeDocked() && !floaterp->isMinimized())
-        {
-            // placed by CVWindowEdgeDock, below
-            continue;
-        }
+        if (CVWindowEdgeDock::placesFloater(floaterp)) continue; // <FS:Luna Witch/>
 
         if (!floaterp->isMinimized() && floaterp->getCanDrag())
         {
@@ -2803,8 +2726,7 @@ void LLFloaterView::reshape(S32 width, S32 height, bool called_from_parent)
             }
         }
     }
-
-    CVWindowEdgeDock::instance().onFloaterViewReshaped();
+    CVWindowEdgeDock::instance().onFloaterViewReshaped(); // <FS:Luna Witch/>
 }
 
 
@@ -3344,11 +3266,7 @@ void LLFloaterView::adjustToFitScreen(LLFloater* floater, bool allow_partial_out
         return;
     }
 
-    if (floater->isEdgeDocked() && !floater->isMinimized())
-    {
-        // CVWindowEdgeDock places it
-        return;
-    }
+    if (CVWindowEdgeDock::placesFloater(floater)) return; // <FS:Luna Witch/>
 
     if (floater->getDependee() &&
         floater->getDependee() == floater->getSnapTarget().get())
@@ -3401,63 +3319,7 @@ void LLFloaterView::adjustToFitScreen(LLFloater* floater, bool allow_partial_out
         }
     }
 
-    // <FS:Luna Witch> Keep free floaters entirely inside the space the docked areas and toolbars leave
-    // (the snap rect). Linden Lab's rule keeps only 16 pixels of a floater on the whole window, so one
-    // can sit over a docked area or mostly off screen. Its relative position (LL_COORD_FLOATER) is
-    // measured from the snap rect and then falls outside -1..1, and each time the window or the docked
-    // areas change size it lands further out (the Appearance floater ended up 709 pixels left of the
-    // window). Not while its title bar or edges are being dragged: LLDragHandle stops a dragged one at
-    // the edge of this area itself, and a resize is fitted when it ends. Minimized floaters keep Linden
-    // Lab's rule.
-    if (!floater->isMinimized() && CVWindowEdgeDock::instance().keepsInside(floater))
-    {
-        LLView* mouse_captor = dynamic_cast<LLView*>(gFocusMgr.getMouseCapture());
-        if (!mouse_captor || mouse_captor->getParent() != floater)
-        {
-            const LLRect free_area = getSnapRect();
-            const LLRect old_rect = floater->getRect();
-            if (old_rect.getWidth() <= free_area.getWidth() && old_rect.getHeight() <= free_area.getHeight())
-            {
-                floater->fitWithDependentsOnScreen(mToolbarLeftRect, mToolbarBottomRect, mToolbarRightRect, mMainChatbarRect, mUtilityBarRect, free_area, S32_MAX);
-            }
-            else
-            {
-                // Too big even after shrinking: inside where it fits, else aligned with the top and left, where the title bar is
-                S32 delta_x = 0;
-                if (old_rect.getWidth() > free_area.getWidth() || old_rect.mLeft < free_area.mLeft)
-                {
-                    delta_x = free_area.mLeft - old_rect.mLeft;
-                }
-                else if (old_rect.mRight > free_area.mRight)
-                {
-                    delta_x = free_area.mRight - old_rect.mRight;
-                }
-                S32 delta_y = 0;
-                if (old_rect.getHeight() > free_area.getHeight() || old_rect.mTop > free_area.mTop)
-                {
-                    delta_y = free_area.mTop - old_rect.mTop;
-                }
-                else if (old_rect.mBottom < free_area.mBottom)
-                {
-                    delta_y = free_area.mBottom - old_rect.mBottom;
-                }
-                if (delta_x != 0 || delta_y != 0)
-                {
-                    floater->translate(delta_x, delta_y);
-                }
-            }
-
-            // Moved: remember where it is now, so the next reshape doesn't put it back out
-            if (floater->getRect() != old_rect && floater->mPositioning == LLFloaterEnums::POSITIONING_RELATIVE)
-            {
-                LLRect screen_rect = floater->calcScreenRect();
-                floater->mPosition = LLCoordGL(screen_rect.getCenterX(), screen_rect.getCenterY()).convert();
-                floater->storeRectControl();
-            }
-            return;
-        }
-    }
-    // </FS:Luna Witch>
+    if (CVWindowEdgeDock::fitInside(this, floater)) return; // <FS:Luna Witch/> CVKeepFloatersInside
 
     const LLRect& constraint = snap_in_toolbars ? getSnapRect() : gFloaterView->getRect();
     S32 min_overlap_pixels = allow_partial_outside ? FLOATER_MIN_VISIBLE_PIXELS : S32_MAX;
@@ -3470,9 +3332,7 @@ void LLFloaterView::adjustToFitScreen(LLFloater* floater, bool allow_partial_out
 void LLFloaterView::draw()
 {
     refresh();
-
-    // Behind the floaters docked to the window edges
-    CVWindowEdgeDock::instance().drawBackgrounds();
+    CVWindowEdgeDock::instance().drawBackgrounds(); // <FS:Luna Witch/>
 
     // hide focused floater if in cycle mode, so that it can be drawn on top
     LLFloater* focused_floater = getFocusedFloater();
@@ -3494,8 +3354,7 @@ void LLFloaterView::draw()
     {
         LLView::draw();
     }
-
-    CVWindowEdgeDock::instance().drawDropPreview();
+    CVWindowEdgeDock::instance().drawDropPreview(); // <FS:Luna Witch/>
 }
 
 LLRect LLFloaterView::getSnapRect() const
@@ -3509,16 +3368,7 @@ LLRect LLFloaterView::getSnapRect() const
         snap_rect.mBottom += (mSnapOffsetBottom + mSnapOffsetChatBar);
         snap_rect.mLeft += mSnapOffsetLeft;
         snap_rect.mRight -= mSnapOffsetRight;
-
-        // Leave out the areas floaters are docked to (otherwise the toolbar view, which they shrink, does)
-        if (CVWindowEdgeDock::instanceExists())
-        {
-            const CVWindowEdgeDock& dock = CVWindowEdgeDock::instance();
-            snap_rect.mTop -= dock.getInset(CVWindowEdgeDock::EDGE_TOP);
-            snap_rect.mBottom += dock.getInset(CVWindowEdgeDock::EDGE_BOTTOM);
-            snap_rect.mLeft += dock.getInset(CVWindowEdgeDock::EDGE_LEFT);
-            snap_rect.mRight -= dock.getInset(CVWindowEdgeDock::EDGE_RIGHT);
-        }
+        CVWindowEdgeDock::leaveOutDockedAreas(snap_rect); // <FS:Luna Witch/>
     }
     else
     {

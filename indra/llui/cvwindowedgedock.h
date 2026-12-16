@@ -38,7 +38,9 @@
 #include <vector>
 
 class LLContextMenu;
+class LLDragHandle;
 class LLFloater;
+class LLFloaterView;
 class LLView;
 
 // Floaters docked to an edge of the viewer window stay ordinary children of
@@ -76,19 +78,50 @@ public:
     static EEdge edgeFromName(const std::string& name);
     static std::string edgeName(EEdge edge);
 
-    // The views that leave the docked areas out. They must share gFloaterView's parent.
-    void addInsetView(LLView* view);
-    // The navigation bar along the top of the window: docked areas start below its location row, which keeps the
-    // full width, and its favorites row narrows to the space between the side areas (an area docked to the top
-    // sits below it). Any of them may be null; rows that are hidden take no space.
-    void setNavigationBar(LLView* location_row, LLView* favorites_row, LLView* favorites);
+    // Hook in LLViewerWindow::initBase: the docked areas take their space from the world view and the toolbars
+    // (world_view, toolbar_holder: they must share gFloaterView's parent), and start below the navigation bar's
+    // location row in main_view, whose favorites row narrows between them
+    void setUp(LLView* main_view, LLView* world_view, LLView* toolbar_holder);
+    // Hook in idle_startup: a new install opens People and Conversations at its first login
+    // (CVWindowEdgeDockOpenAtFirstLogin); the default CVWindowEdgeDockLayout docks them to the left
+    static void firstLogin();
 
     bool canDock(LLFloater* floater, EEdge edge);
     void dock(LLFloater* floater, EEdge edge, S32 position = -1);
     void undock(LLFloater* floater);
     EEdge getEdge(const LLFloater* floater) const;
 
-    // Hooks from LLFloater and LLFloaterView
+    // Hooks in Linden Lab's floater code (llfloater.cpp, lldraghandle.cpp, llmultifloater.cpp), one line each.
+    // Static, and they reach the dock only for a docked floater (or one being shown), so a floater hidden or
+    // closed while the viewer shuts down doesn't bring the dock back.
+    static void visibilityChanged(LLFloater* floater, bool visible);
+    static void closing(LLFloater* floater, bool app_quitting);
+    static void minimizedChanged(LLFloater* floater);
+    static void reshaped(LLFloater* floater, const LLRect& old_rect, bool by_user);
+    static void attachedElsewhere(LLFloater* floater);
+    // Before a docked floater is torn off or added to a multi-floater: back at its free size and place first,
+    // so the position or configuration saved next is that one (and its resize bars are back before a
+    // multi-floater hides them, or undocking later shows them again inside the tab)
+    static void undockIfDocked(LLFloater* floater);
+    // Docked and not minimized: the dock places it, not the floater view
+    static bool placesFloater(const LLFloater* floater);
+    // LLFloaterView::adjustToFitScreen: true if the floater was kept inside the free area (CVKeepFloatersInside)
+    static bool fitInside(LLFloaterView* floater_view, LLFloater* floater);
+    // LLFloaterView::getSnapRect: leaves out the docked areas (otherwise the toolbar view, which they shrink, does)
+    static void leaveOutDockedAreas(LLRect& snap_rect);
+    // LLDragHandle::handleHover, the title bar of a docked floater dragged: held until it has moved UNDOCK_SLOP,
+    // then loose at its free size under the mouse (the drag start is moved there). True if this handled the move.
+    static bool dragFromEdge(LLFloater* floater, S32 screen_x, S32 screen_y, S32& drag_last_x, S32& drag_last_y,
+                             S32& mouse_last_x, S32& mouse_last_y);
+    // LLDragHandle::handleHover: a floater kept inside the free area stops at its edge while dragged too,
+    // instead of sliding under the toolbars and docked areas until it is dropped
+    static void stopInsideWhileDragged(LLFloater* floater, LLRect& translated_rect, S32& delta_x, S32& delta_y);
+    // LLDragHandle::handleMouseUp: dropped at a window edge, it docks there
+    static void dragEnded(LLView* drag_handle_parent);
+    // LLDragHandle::handleRightMouseDown on a title bar: the docking menu. False if it wasn't shown.
+    static bool titleBarRightClick(LLDragHandle* drag_handle, S32 x, S32 y);
+
+    // Called by the hooks above, and by LLFloaterView
     void onFloaterVisibilityChanged(LLFloater* floater, bool visible);
     void onFloaterMinimized(LLFloater* floater);
     void onFloaterClosed(LLFloater* floater, bool app_quitting);
@@ -118,6 +151,13 @@ public:
     S32 getInset(EEdge edge) const { return mAppliedInsets[edge]; }
 
 private:
+    // The views that leave the docked areas out
+    void addInsetView(LLView* view);
+    // The navigation bar along the top of the window: docked areas start below its location row, which keeps the
+    // full width, and its favorites row narrows to the space between the side areas (an area docked to the top
+    // sits below it). Any of them may be null; rows that are hidden take no space.
+    void setNavigationBar(LLView* location_row, LLView* favorites_row, LLView* favorites);
+
     struct Entry
     {
         std::string         mName;
@@ -158,6 +198,8 @@ private:
     void applyInsets();
     bool resizeInProgress() const;
     void setDockedState(LLFloater* floater, bool docked);
+    // Docked, only the inner edge (the area's depth) and the edges between floaters resize
+    void setResizeControls(LLFloater* floater, bool docked, EEdge edge);
     void restoreFloater(LLFloater* floater, const LLRect& free_rect);
 
     // An area that takes space without showing any of its floaters: its floaters are placed again, and if
@@ -208,6 +250,14 @@ private:
     bool                    mReportedEmpty[EDGE_COUNT] = { false, false, false, false };
     S32                     mEmptyChecks[EDGE_COUNT] = { 0, 0, 0, 0 };  // checks in a row that found the area empty
     bool                    mForcePlacement = false;    // the next arrange sets every docked floater's shape
+
+    struct ResizeControls
+    {
+        LLHandle<LLFloater> mFloater;
+        bool mBarVisible[4] = {};       // as they were shown before docking
+        bool mHandleVisible[4] = {};
+    };
+    std::vector<ResizeControls> mResizeControls;    // floaters docked now (dead ones are dropped at the next dock)
 
     LLHandle<LLContextMenu> mMenuHandle;
     LLHandle<LLFloater>     mMenuFloater;

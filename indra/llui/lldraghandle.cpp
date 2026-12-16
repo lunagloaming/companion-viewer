@@ -41,7 +41,7 @@
 #include "llwindow.h"
 #include "llfocusmgr.h"
 #include "lluictrlfactory.h"
-#include "cvwindowedgedock.h"
+#include "cvwindowedgedock.h" // <FS:Luna Witch/>
 
 const S32 LEADING_PAD = 5;
 const S32 TITLE_HPAD = 8;
@@ -298,12 +298,7 @@ bool LLDragHandle::handleMouseUp(S32 x, S32 y, MASK mask)
     {
         // Release the mouse
         gFocusMgr.setMouseCapture( NULL );
-
-        // Dropped at a window edge: dock it there
-        if (LLFloater* floater = dynamic_cast<LLFloater*>(getParent()))
-        {
-            CVWindowEdgeDock::instance().endDrag(floater);
-        }
+        CVWindowEdgeDock::dragEnded(getParent()); // <FS:Luna Witch/>
     }
 
     // Note: don't pass on to children
@@ -328,21 +323,7 @@ bool LLDragHandle::handleHover(S32 x, S32 y, MASK mask)
 
         // if dragging a docked floater we want to undock
         LLFloater * parent = dynamic_cast<LLFloater *>(getParent());
-
-        // Docked to a window edge: once dragged far enough, it comes loose at its old size under the mouse
-        if (parent && parent->isEdgeDocked() && !parent->isMinimized())
-        {
-            if (llabs(delta_x) < CVWindowEdgeDock::UNDOCK_SLOP && llabs(delta_y) < CVWindowEdgeDock::UNDOCK_SLOP)
-            {
-                return true;
-            }
-            CVWindowEdgeDock::instance().undockForDrag(parent, screen_x, screen_y);
-            mDragLastScreenX = screen_x;
-            mDragLastScreenY = screen_y;
-            mLastMouseScreenX = screen_x;
-            mLastMouseScreenY = screen_y;
-            return true;
-        }
+        if (CVWindowEdgeDock::dragFromEdge(parent, screen_x, screen_y, mDragLastScreenX, mDragLastScreenY, mLastMouseScreenX, mLastMouseScreenY)) return true; // <FS:Luna Witch/>
         if (parent && parent->isDocked())
         {
             const S32 SLOP = 12;
@@ -385,41 +366,7 @@ bool LLDragHandle::handleHover(S32 x, S32 y, MASK mask)
         delta_y = new_rect.mBottom - pre_snap_y;
         translated_rect.translate(delta_x, delta_y);
 
-        // <FS:Luna Witch> [CVBUG] A floater kept inside the free area (CVKeepFloatersInside) stops at its edge
-        // while dragged too, instead of sliding under the toolbars and docked areas until it is dropped. Docking by
-        // dragging goes by the mouse, which can still go on to a window edge. The stop is added to the last mouse
-        // position like a snap, so the floater only comes back once the mouse is back where it holds the title bar.
-        if (parent && gFloaterView && !parent->isMinimized() && parent->getParent() == gFloaterView
-            && CVWindowEdgeDock::instance().keepsInside(parent))
-        {
-            const LLRect free_area = gFloaterView->getSnapRect();
-            if (translated_rect.getWidth() <= free_area.getWidth() && translated_rect.getHeight() <= free_area.getHeight())
-            {
-                S32 stop_x = 0;
-                if (translated_rect.mLeft < free_area.mLeft)
-                {
-                    stop_x = free_area.mLeft - translated_rect.mLeft;
-                }
-                else if (translated_rect.mRight > free_area.mRight)
-                {
-                    stop_x = free_area.mRight - translated_rect.mRight;
-                }
-                S32 stop_y = 0;
-                if (translated_rect.mBottom < free_area.mBottom)
-                {
-                    stop_y = free_area.mBottom - translated_rect.mBottom;
-                }
-                else if (translated_rect.mTop > free_area.mTop)
-                {
-                    stop_y = free_area.mTop - translated_rect.mTop;
-                }
-                translated_rect.translate(stop_x, stop_y);
-                delta_x += stop_x;
-                delta_y += stop_y;
-            }
-        }
-        // </FS:Luna Witch>
-
+        CVWindowEdgeDock::stopInsideWhileDragged(parent, translated_rect, delta_x, delta_y); // <FS:Luna Witch/> [CVBUG]
         // restore original rect so delta are detected, then call user reshape method to handle snapped floaters, etc
         getParent()->setRect(original_rect);
         getParent()->setShape(translated_rect, true);
@@ -427,12 +374,7 @@ bool LLDragHandle::handleHover(S32 x, S32 y, MASK mask)
         mDragLastScreenX += delta_x;
         mDragLastScreenY += delta_y;
 
-        // Near a window edge: show where it would dock
-        if (parent)
-        {
-            CVWindowEdgeDock::instance().updateDrag(parent, screen_x, screen_y);
-        }
-
+        CVWindowEdgeDock::instance().updateDrag(parent, screen_x, screen_y); // <FS:Luna Witch/> near a window edge: show where it would dock
         getWindow()->setCursor(UI_CURSOR_ARROW);
         LL_DEBUGS("UserInput") << "hover handled by " << getName() << " (active)" <<LL_ENDL;
         handled = true;
@@ -449,19 +391,12 @@ bool LLDragHandle::handleHover(S32 x, S32 y, MASK mask)
     return handled;
 }
 
+// <FS:Luna Witch> The title bar's menu: dock to a window edge, or undock
 bool LLDragHandle::handleRightMouseDown(S32 x, S32 y, MASK mask)
 {
-    // The title bar's menu: dock to a window edge, or undock
-    LLFloater* floater = dynamic_cast<LLFloater*>(getParent());
-    if (floater
-        && dynamic_cast<LLDragHandleTop*>(this)
-        && y >= getRect().getHeight() - floater->getHeaderHeight()
-        && CVWindowEdgeDock::instance().showMenu(floater, this, x, y))
-    {
-        return true;
-    }
-    return LLView::handleRightMouseDown(x, y, mask);
+    return CVWindowEdgeDock::titleBarRightClick(this, x, y) || LLView::handleRightMouseDown(x, y, mask);
 }
+// </FS:Luna Witch>
 
 void LLDragHandle::setValue(const LLSD& value)
 {

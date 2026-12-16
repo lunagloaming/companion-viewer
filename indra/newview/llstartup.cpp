@@ -94,6 +94,7 @@
 
 #include "llappviewer.h"
 #include "llstartup.h"
+#include "cvwindowedgedock.h" // <FS:Luna Witch/>
 
 #if LL_VELOPACK && LL_WINDOWS
 #include "llvelopack.h"
@@ -3481,15 +3482,7 @@ bool idle_startup()
         FSFavoriteGroups::getInstance()->loadFavorites();
         // </FS:PP>
 
-        // <FS:Luna Witch> A new install opens People and Conversations at its first login; the default
-        // CVWindowEdgeDockLayout docks them to the left
-        if (gSavedSettings.getBOOL("CVWindowEdgeDockOpenAtFirstLogin"))
-        {
-            gSavedSettings.setBOOL("CVWindowEdgeDockOpenAtFirstLogin", false);
-            LLFloaterReg::showInstance("people", LLSD(), false);
-            LLFloaterReg::showInstance("fs_im_container", LLSD(), false);
-        }
-        // </FS:Luna Witch>
+        CVWindowEdgeDock::firstLogin(); // <FS:Luna Witch/>
 
         LLStartUp::setStartupState( STATE_STARTED );
         do_startup_frame();

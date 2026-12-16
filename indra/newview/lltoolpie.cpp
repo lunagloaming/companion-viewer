@@ -666,8 +666,12 @@ bool LLToolPie::walkToClickedLocation()
     {
         // We do not handle hover in mouselook as we do in other modes, so
         // use croshair's position to do a pick
+        // <FS:Luna Witch> the world view may not start at the window's corner
+        //mPick = gViewerWindow->pickImmediate(gViewerWindow->getWorldViewRectScaled().getWidth() / 2,
+        //    gViewerWindow->getWorldViewRectScaled().getHeight() / 2,
         mPick = gViewerWindow->pickImmediate(gViewerWindow->getWorldViewRectScaled().getCenterX(),
             gViewerWindow->getWorldViewRectScaled().getCenterY(),
+        // </FS:Luna Witch>
             false /* ignore transparent */,
             false /* ignore rigged */,
             false /* ignore particles */);
@@ -753,8 +757,12 @@ bool LLToolPie::teleportToClickedLocation()
         // We do not handle hover in mouselook as we do in other modes, so
         // use croshair's position to do a pick
         bool pick_rigged = false;
+        // <FS:Luna Witch> the world view may not start at the window's corner
+        //mHoverPick = gViewerWindow->pickImmediate(gViewerWindow->getWorldViewRectScaled().getWidth() / 2,
+        //                                          gViewerWindow->getWorldViewRectScaled().getHeight() / 2,
         mHoverPick = gViewerWindow->pickImmediate(gViewerWindow->getWorldViewRectScaled().getCenterX(),
                                                   gViewerWindow->getWorldViewRectScaled().getCenterY(),
+        // </FS:Luna Witch>
                                                   false,
                                                   pick_rigged);
     }

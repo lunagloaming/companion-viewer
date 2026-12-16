@@ -26,7 +26,7 @@
 
 #include "llviewerprecompiledheaders.h"
 #include "llviewerwindow.h"
-#include "cvwindowedgedock.h"
+#include "cvwindowedgedock.h" // <FS:Luna Witch/>
 
 
 // system library includes
@@ -2447,17 +2447,7 @@ void LLViewerWindow::initBase()
                 << "if this problem happens again, please validate your installation." << LL_ENDL;
     }
     gToolBarView->setShape(panel_holder->getLocalRect());
-
-    // Floaters docked to the window edges take their space from the world view and the toolbars
-    CVWindowEdgeDock::instance().addInsetView(mWorldViewPlaceholder.get());
-    CVWindowEdgeDock::instance().addInsetView(panel_holder);
-    // Docked areas start below the navigation bar's location row; its favorites row narrows between them
-    if (LLView* navigation_bar = main_view->findChild<LLView>("navigation_bar"))
-    {
-        CVWindowEdgeDock::instance().setNavigationBar(navigation_bar->findChild<LLView>("navigation_bar_visibility_panel"),
-                                                      navigation_bar->findChild<LLView>("favorites_bar_visibility_panel"),
-                                                      navigation_bar->findChild<LLView>("favorite"));
-    }
+    CVWindowEdgeDock::instance().setUp(main_view, mWorldViewPlaceholder.get(), panel_holder); // <FS:Luna Witch/>
     // Hide the toolbars for the moment: we'll make them visible after logging in world (see LLViewerWindow::initWorldUI())
     gToolBarView->setVisible(false);
 
@@ -4074,8 +4064,7 @@ void LLViewerWindow::updateUI()
         LLLayoutStack::updateClass();
     }
 
-    // place floaters docked to the window edges and shrink the world view to leave them out
-    CVWindowEdgeDock::instance().update();
+    CVWindowEdgeDock::instance().update(); // <FS:Luna Witch/> place docked floaters; the world view leaves them out
 
     // use full window for world view when not rendering UI
     bool world_view_uses_full_window = gAgentCamera.cameraMouselook() || !gPipeline.hasRenderDebugFeatureMask(LLPipeline::RENDER_DEBUG_FEATURE_UI);

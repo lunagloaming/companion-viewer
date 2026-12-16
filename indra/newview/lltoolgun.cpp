@@ -170,9 +170,14 @@ void LLToolGun::draw()
         //crosshair->draw(
         //  ( gViewerWindow->getWorldViewRectScaled().getWidth() - crosshair->getWidth() ) / 2,
         //  ( gViewerWindow->getWorldViewRectScaled().getHeight() - crosshair->getHeight() ) / 2);
+        // <FS:Luna Witch> the world view may not start at the window's corner
+        //mCrosshairp->draw(
+        //    ( gViewerWindow->getWorldViewRectScaled().getWidth() - mCrosshairp->getWidth() ) / 2,
+        //    ( gViewerWindow->getWorldViewRectScaled().getHeight() - mCrosshairp->getHeight() ) / 2);
         mCrosshairp->draw(
             gViewerWindow->getWorldViewRectScaled().getCenterX() - mCrosshairp->getWidth() / 2,
             gViewerWindow->getWorldViewRectScaled().getCenterY() - mCrosshairp->getHeight() / 2);
+        // </FS:Luna Witch>
         // </FS:Ansariel> Performance tweak
     }
 }

@@ -872,8 +872,12 @@ std::string FSManipRotateJoint::getManipPartString(EManipPart part)
 void FSManipRotateJoint::renderNameXYZ(const LLQuaternion& rot)
 {
     constexpr S32 PAD = 10;
+    // <FS:Luna Witch> the world view may not start at the window's corner
+    //S32 window_center_x = gViewerWindow->getWorldViewRectScaled().getWidth() / 2;
+    //S32 window_center_y = gViewerWindow->getWorldViewRectScaled().getHeight() / 2;
     S32 window_center_x = gViewerWindow->getWorldViewRectScaled().getCenterX();
     S32 window_center_y = gViewerWindow->getWorldViewRectScaled().getCenterY();
+    // </FS:Luna Witch>
     S32 vertical_offset = window_center_y - VERTICAL_OFFSET;
 
     LLVector3 euler_angles;

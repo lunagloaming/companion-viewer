@@ -81,7 +81,7 @@ public:
     virtual bool    handleHover(S32 x, S32 y, MASK mask);
     virtual bool    handleMouseDown(S32 x, S32 y, MASK mask);
     virtual bool    handleMouseUp(S32 x, S32 y, MASK mask);
-    virtual bool    handleRightMouseDown(S32 x, S32 y, MASK mask);
+    virtual bool    handleRightMouseDown(S32 x, S32 y, MASK mask); // <FS:Luna Witch/> window edge docking menu
 
 protected:
     LLDragHandle(const Params&);

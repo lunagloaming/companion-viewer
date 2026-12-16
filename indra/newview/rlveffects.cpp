@@ -95,9 +95,11 @@ bool RlvOverlayEffect::hitTest(const LLCoordGL& ptMouse) const
     if (!m_pImage)
         return false;
 
-    // The mouse is in window coordinates; the overlay covers the world view
+    // <FS:Luna Witch> the world view may not start at the window's corner
+    //return (m_fBlockTouch) && (m_pImage->getMask(LLVector2((float)ptMouse.mX / gViewerWindow->getWorldViewWidthScaled(), (float)ptMouse.mY / gViewerWindow->getWorldViewHeightScaled())));
     const LLRect world_rect = gViewerWindow->getWorldViewRectScaled();
     return (m_fBlockTouch) && (m_pImage->getMask(LLVector2((float)(ptMouse.mX - world_rect.mLeft) / world_rect.getWidth(), (float)(ptMouse.mY - world_rect.mBottom) / world_rect.getHeight())));
+    // </FS:Luna Witch>
 }
 
 void RlvOverlayEffect::setImage(const LLUUID& idTexture)
