@@ -36,6 +36,7 @@
 #include "lleventtimer.h"
 
 // newview
+#include "cvradarhooks.h" // <FS:Luna Witch/>
 #include "fsassetblacklist.h"
 #include "fscommon.h"
 #include "fskeywords.h"
@@ -230,6 +231,7 @@ void FSRadar::updateRadarList()
     }
     bool alertScripts = mRadarAlertRequest; // save the current value, so it doesn't get changed out from under us by another thread
     time_t now = time(nullptr);
+    CVRadarHooks::updateStarted(now); // <FS:Luna Witch/>
 
     //STEP 0: Clear model data
     mRadarEnterAlerts.clear();
@@ -393,6 +395,7 @@ void FSRadar::updateRadarList()
             continue;
         }
 
+        CVRadarHooks::avatarSeen(avId, avRange, chat_range_say, now, ent->mFirstSeen); // <FS:Luna Witch/>
         //
         //2b. Process newly detected avatars
         //
@@ -619,6 +622,7 @@ void FSRadar::updateRadarList()
         name_color = contactsets->colorize(avId, (sFSRadarColorNamesByDistance ? range_color.get() : name_color), ContactSetType::RADAR);
 
         contactsets->hasFriendColorThatShouldShow(avId, ContactSetType::RADAR, name_color);
+        CVRadarHooks::nameColour(avId, name_color); // <FS:Luna Witch/>
 
         entry_options["name_color"] = name_color.getValue();
 
@@ -800,6 +804,7 @@ void FSRadar::updateRadarList()
     //STEP 4: Cache our current model data, so we can compare it with the next fresh group of model data for fast change detection.
     //
 
+    CVRadarHooks::updateEnded(now); // <FS:Luna Witch/>
     mLastRadarSweep.clear();
     for (const auto& [avid, entry] : mEntryList)
     {

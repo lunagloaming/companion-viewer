@@ -27,6 +27,7 @@
 #include "llviewerprecompiledheaders.h"
 
 #include "fspanelradar.h"
+#include "cvradarhooks.h" // <FS:Luna Witch/>
 
 // libs
 #include "llfiltereditor.h"
@@ -102,6 +103,7 @@ FSPanelRadar::FSPanelRadar()
     mColumnBits["seen"] = 128;
     mColumnBits["range"] = 256;
     mColumnBits["has_notes"] = 512;
+    CVRadarHooks::addColumnBits(mColumnBits); // <FS:Luna Witch/> our columns
 }
 
 FSPanelRadar::~FSPanelRadar()
@@ -123,7 +125,9 @@ FSPanelRadar::~FSPanelRadar()
 bool FSPanelRadar::postBuild()
 {
     mRadarList = getChild<FSRadarListCtrl>("radar_list");
-    mRadarList->setFilterColumn(0);
+    //mRadarList->setFilterColumn(0);
+    mRadarList->setFilterColumn(mRadarList->getColumn("name")->mIndex); // <FS:Luna Witch/> our columns may come before the name
+    CVRadarHooks::setUpList(mRadarList); // <FS:Luna Witch/> our features may keep some people at the top
     mRadarList->setContextMenu(&FSFloaterRadarMenu::gFSRadarMenu);
     mRadarList->setDoubleClickCallback(boost::bind(&FSPanelRadar::onRadarListDoubleClicked, this));
     mRadarList->setCommitCallback(boost::bind(&FSPanelRadar::onRadarListCommitted, this));
@@ -395,8 +399,10 @@ void FSPanelRadar::updateList(const std::vector<LLSD>& entries, const LLSD& stat
 
         row_data["columns"][10]["column"] = "seen_sort";
         row_data["columns"][10]["value"] = entry["seen"].asString() + "_" + entry["name"].asString();
+        CVRadarHooks::addCells(entry["id"].asUUID(), row_data["columns"]); // <FS:Luna Witch/> our columns
 
         LLScrollListItem* row = mRadarList->addElement(row_data);
+        CVRadarHooks::rowAdded(entry["id"].asUUID(), row, mRadarList); // <FS:Luna Witch/>
 
         static S32 rangeColumnIndex = mRadarList->getColumn("range")->mIndex;
         static S32 nameColumnIndex = mRadarList->getColumn("name")->mIndex;
@@ -540,7 +546,8 @@ void FSPanelRadar::onColumnDisplayModeChanged()
         current_sort_asc = true;
     }
     mRadarList->sortByColumn(current_sort_col, current_sort_asc);
-    mRadarList->setFilterColumn(0);
+    //mRadarList->setFilterColumn(0);
+    mRadarList->setFilterColumn(mRadarList->getColumn("name")->mIndex); // <FS:Luna Witch/> our columns may come before the name
 
     mRadarList->dirtyColumns();
 }

@@ -25610,7 +25610,18 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>U32</string>
       <key>Value</key>
-      <integer>1023</integer>
+      <integer>2047</integer>
+    </map>
+    <key>CVRadarMemoryHours</key>
+    <map>
+      <key>Comment</key>
+      <string>Greeted ticks on the nearby people list (and what the welcome and tip features keep about people) are kept this many hours after the viewer closes: logging back in within that time picks up where you left off. 0 forgets them when the viewer closes.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>3.0</real>
     </map>
     <key>FSParcelMusicAutoPlay</key>
     <map>

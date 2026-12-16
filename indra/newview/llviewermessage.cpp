@@ -147,6 +147,7 @@
 #include "fsfloaterplacedetails.h"
 #include "fsradar.h"
 #include "fskeywords.h" // <FS:PP> FIRE-10178: Keyword Alerts in group IM do not work unless the group is in the foreground
+#include "cvradarhooks.h" // <FS:Luna Witch/>
 #include "fslslbridge.h"
 #include "fsmoneytracker.h"
 #include "llattachmentsmgr.h"
@@ -3411,6 +3412,7 @@ void process_chat_from_simulator(LLMessageSystem *msg, void **user_data)
             FSKeywords::notify(chat);
         }
         // </FS:PP>
+        CVRadarHooks::nearbyChat(chat, mesg); // <FS:Luna Witch/> our nearby people features read nearby chat (welcomes, tip jars)
 
         LLTranslate::instance().logCharsSeen(mesg.size());
         // <FS:PP> gSavedSettings to LLCachedControl

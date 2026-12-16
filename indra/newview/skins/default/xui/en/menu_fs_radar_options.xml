@@ -82,6 +82,16 @@
 	 label="Displayed Columns"
 	 name="visible_columns">
 		<menu_item_check
+		 label="Greeted"
+		 name="greeted">
+			<menu_item_check.on_check
+			 function="Radar.EnableColumn"
+			 parameter="greeted"/>
+			<menu_item_check.on_click
+			 function="Radar.ToggleColumn"
+			 parameter="greeted"/>
+		</menu_item_check>
+		<menu_item_check
 		 label="Voice"
 		 name="voice_level">
 			<menu_item_check.on_check

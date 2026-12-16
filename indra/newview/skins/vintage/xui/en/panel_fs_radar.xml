@@ -83,7 +83,7 @@
 				 layout="topleft"
 				 left="0"
 				 top_pad="0"
-				 sort_column="0"
+				 sort_column="1"
 				 sort_ascending="true"
 				 name="radar_list"
 				 draw_stripes="true"
@@ -92,6 +92,11 @@
 				 persist_sort_order="true"
 				 primary_sort_only="true"
 				 width="327">
+					<radar_list.columns
+					 label=""
+					 name="greeted"
+					 tool_tip="Greeted: your own checklist of who you have greeted. It is kept for 3 hours after you log out (CVRadarMemoryHours)."
+					 width="20"/>
 					<radar_list.columns
 					 label="Name"
 					 name="name"

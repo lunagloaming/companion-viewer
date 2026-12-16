@@ -31,6 +31,7 @@
 #include "llmenugl.h"
 
 #include "fsradarmenu.h"
+#include "cvradarhooks.h" // <FS:Luna Witch/>
 #include "fsavatarrenderpersistence.h"
 
 // newview
@@ -94,6 +95,7 @@ LLContextMenu* FSRadarMenu::createMenu()
         registrar.add("Nearby.People.SetAvatarMarkColor",       boost::bind(&LLNetMap::setAvatarMarkColor,                  id, _2));
         registrar.add("Nearby.People.ClearAvatarMarkColor",     boost::bind(&LLNetMap::clearAvatarMarkColor,                id));
         registrar.add("Nearby.People.ClearAllAvatarMarkColors", boost::bind(&LLNetMap::clearAvatarMarkColors                ));
+        CVRadarHooks::setUpMenu(id, registrar, enable_registrar); // <FS:Luna Witch/> our features' menu items
 
         enable_registrar.add("Avatar.EnableItem",               boost::bind(&FSRadarMenu::enableContextMenuItem,            this, _2));
         enable_registrar.add("Avatar.CheckItem",                boost::bind(&FSRadarMenu::checkContextMenuItem,             this, _2));

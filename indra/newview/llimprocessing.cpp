@@ -74,6 +74,7 @@
 #include "fscommon.h"
 #include "fsdata.h"
 #include "fskeywords.h"
+#include "cvradarhooks.h" // <FS:Luna Witch/>
 #include "lggcontactsets.h" // <FS:PP> FIRE-17006 Autoresponse based on Contact Set
 #include "llagentui.h"
 #include "llavataractions.h"
@@ -1768,6 +1769,7 @@ void LLIMProcessing::processNewMessage(LLUUID from_id,
 
         case IM_FROM_TASK:
         {
+            CVRadarHooks::objectIM(message, name); // <FS:Luna Witch/> a tip jar announcing a tip, even in Do Not Disturb
 
             if (is_do_not_disturb && !is_owned_by_me)
             {
