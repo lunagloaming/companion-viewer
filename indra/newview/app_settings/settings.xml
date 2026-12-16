@@ -3016,6 +3016,50 @@
       <key>Value</key>
       <integer>0</integer>
     </map>
+    <key>CVDebugAvatarCacheCheckSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): with CVCacheAvatars, seconds between looks at each avatar to see whether its appearance changed.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>2.0</real>
+    </map>
+    <key>CVDebugAvatarCacheSettleSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): with CVCacheAvatars, an avatar's record is written this many seconds after its appearance last changed.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>30.0</real>
+    </map>
+    <key>CVDebugAvatarCacheMaxDirtySecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): with CVCacheAvatars, an avatar's record is written after at most this many seconds even if its appearance keeps changing.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>120.0</real>
+    </map>
+    <key>CVDebugAvatarCacheSnapshotsPerFrame</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): with CVCacheAvatars, how many avatars may be snapshotted on the main thread in one frame (at least 1); the rest wait for later frames.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
     <key>FSDiskCacheSize</key>
     <map>
       <key>Comment</key>
