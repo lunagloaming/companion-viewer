@@ -25623,6 +25623,17 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <integer>1</integer>
     </map>
+    <key>CVDebugRadarArrivalSettleSecs</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug (for testing): with CVRadarHighlightArrivals, people already within chat range this many seconds after you arrive in a region count as already there and are not highlighted as needing a greeting.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>30.0</real>
+    </map>
     <key>CVRadarTickWelcomed</key>
     <map>
       <key>Comment</key>
