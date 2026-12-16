@@ -97,7 +97,7 @@ set(viewer_SOURCE_FILES
     aoengine.cpp
     aoset.cpp
     chatbar_as_cmdline.cpp
-    cvsoundcache.cpp
+    cvsoundcache.cpp # <FS:Luna Witch/>
     daeexport.cpp
     dialogstack.cpp
     exoflickr.cpp
@@ -972,7 +972,7 @@ set(viewer_HEADER_FILES
     aoengine.h
     aoset.h
     chatbar_as_cmdline.h
-    cvsoundcache.h
+    cvsoundcache.h # <FS:Luna Witch/>
     daeexport.h
     dialogstack.h
     exoflickr.h
