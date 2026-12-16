@@ -233,6 +233,17 @@
     <integer>1</integer>
   </map>
 
+  <key>CVAvatarLoadingDiagnostics</key>
+  <map>
+    <key>Comment</key>
+    <string>Log, every 10 seconds, the state of each avatar that is still loading or missing attachments: position, orphan and seat state, name tag, loading cloud, particle budget and frame rate (tag Avatar). Takes effect at once.</string>
+    <key>Persist</key>
+    <integer>1</integer>
+    <key>Type</key>
+    <string>Boolean</string>
+    <key>Value</key>
+    <integer>0</integer>
+  </map>
   <key>FSAvatarTurnSpeed</key>
   <map>
     <key>Comment</key>
