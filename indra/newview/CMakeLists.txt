@@ -97,8 +97,8 @@ set(viewer_SOURCE_FILES
     aoengine.cpp
     aoset.cpp
     chatbar_as_cmdline.cpp
-    cvavatarcache.cpp
-    cvobjectsnapshot.cpp
+    cvavatarcache.cpp # <FS:Luna Witch/>
+    cvobjectsnapshot.cpp # <FS:Luna Witch/>
     daeexport.cpp
     dialogstack.cpp
     exoflickr.cpp
@@ -973,8 +973,8 @@ set(viewer_HEADER_FILES
     aoengine.h
     aoset.h
     chatbar_as_cmdline.h
-    cvavatarcache.h
-    cvobjectsnapshot.h
+    cvavatarcache.h # <FS:Luna Witch/>
+    cvobjectsnapshot.h # <FS:Luna Witch/>
     daeexport.h
     dialogstack.h
     exoflickr.h
