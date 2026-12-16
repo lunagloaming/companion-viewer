@@ -65,12 +65,23 @@
 #include "llwindow.h"
 #include "fstexturebudget.h" // <FS:Luna Witch/>
 #include "llrendertarget.h" // <FS:Luna Witch/>
+#if LL_LINUX
+#include <unistd.h> // <FS:Luna Witch/> sysconf
+#endif
 ///////////////////////////////////////////////////////////////////////////////
 
 // <FS:Luna Witch> This viewer's own memory in swap, for the system memory limit (LLViewerTexture::updateClass)
 namespace
 {
-    // VmSwap, read at most once a second; 0 where it isn't known
+    // Swap-in of at least this much, averaged over the last SWAP_IN_WINDOW_SECS, counts as thrashing
+    constexpr F32 SWAP_IN_THRASHING_MB_PER_SEC = 20.f;
+    constexpr S32 SWAP_IN_WINDOW_SECS = 10;
+
+    // VmSwap while the system is pulling memory back in from swap (thrashing), else 0; read at most once a
+    // second; 0 where it isn't known. Idle memory in swap costs nothing: zram (swappiness 150 here) moves idle
+    // memory out while gigabytes are free, and a viewer that has just started already had 6 GB in swap with
+    // 21 GB of 32 available (2026-12-15). Counting that against the textures held them at bias 4 with 12 GB
+    // free on the card. Memory being swapped back in is what made the viewers thrash on 2026-12-13.
     F32 own_swap_mb()
     {
         static F32 swap_mb = 0.f;
@@ -83,19 +94,78 @@ namespace
         }
         read_once = true;
         read_timer.reset();
-        if (FILE* f = fopen("/proc/self/status", "r"))
+
+        // Pages swapped in since boot, one sample a second, the oldest of the window first
+        static U64 swap_in_pages[SWAP_IN_WINDOW_SECS + 1] = {};
+        static F64 sample_time[SWAP_IN_WINDOW_SECS + 1] = {};
+        static S32 samples = 0;
+        static bool thrashing = false;
+        U64 pswpin = 0;
+        bool have_pswpin = false;
+        if (FILE* f = fopen("/proc/vmstat", "r"))
         {
-            char line[256];
-            unsigned long long swap_kb = 0;
+            char line[128];
+            unsigned long long value = 0;
             while (fgets(line, sizeof(line), f))
             {
-                if (sscanf(line, "VmSwap: %llu", &swap_kb) == 1)
+                if (sscanf(line, "pswpin %llu", &value) == 1)
                 {
+                    pswpin = value;
+                    have_pswpin = true;
                     break;
                 }
             }
             fclose(f);
-            swap_mb = (F32)swap_kb / 1024.f;
+        }
+        if (have_pswpin)
+        {
+            if (samples == SWAP_IN_WINDOW_SECS + 1)
+            {
+                std::move(swap_in_pages + 1, swap_in_pages + samples, swap_in_pages);
+                std::move(sample_time + 1, sample_time + samples, sample_time);
+                --samples;
+            }
+            swap_in_pages[samples] = pswpin;
+            sample_time[samples] = LLTimer::getTotalSeconds();
+            ++samples;
+            const F64 secs = sample_time[samples - 1] - sample_time[0];
+            if (samples > 1 && secs > 0.0)
+            {
+                static const F64 page_mb = (F64)sysconf(_SC_PAGESIZE) / (1024.0 * 1024.0);
+                const F64 rate = (F64)(swap_in_pages[samples - 1] - swap_in_pages[0]) * page_mb / secs;
+                const bool now_thrashing = rate >= SWAP_IN_THRASHING_MB_PER_SEC;
+                if (now_thrashing != thrashing)
+                {
+                    thrashing = now_thrashing;
+                    LL_INFOS("TextureMemory") << (thrashing ? "Swapping memory back in" : "No longer swapping memory back in")
+                                              << ": " << (S32)rate << " MB/s over " << (S32)secs
+                                              << " s; memory in swap " << (thrashing ? "now counts" : "no longer counts")
+                                              << " against the texture budget" << LL_ENDL;
+                }
+            }
+        }
+        else
+        {
+            thrashing = true; // no swap-in count: count swap as before
+        }
+
+        swap_mb = 0.f;
+        if (thrashing)
+        {
+            if (FILE* f = fopen("/proc/self/status", "r"))
+            {
+                char line[256];
+                unsigned long long swap_kb = 0;
+                while (fgets(line, sizeof(line), f))
+                {
+                    if (sscanf(line, "VmSwap: %llu", &swap_kb) == 1)
+                    {
+                        break;
+                    }
+                }
+                fclose(f);
+                swap_mb = (F32)swap_kb / 1024.f;
+            }
         }
 #endif
         return swap_mb;
@@ -704,9 +774,10 @@ void LLViewerTexture::updateClass()
     // below never fired. What this viewer uses plus what the system has available stays about the same while
     // its textures grow or shrink, so the limit holds steady, and several viewers share the memory as they
     // share the card. A budget set by hand is left alone.
-    // What is in swap counts as neither held nor available: swap here is usually zram, which keeps available
-    // memory high by moving the viewer's memory out, so counting its use in full counted that memory twice
-    // (2026-12-13: a viewer allowed 11.4 GB had 5.7 GB of it in swap and thrashed).
+    // While the system swaps memory back in, what is in swap counts as neither held nor available: swap here
+    // is usually zram, which keeps available memory high by moving the viewer's memory out, so counting its use
+    // in full counted that memory twice (2026-12-13: a viewer allowed 11.4 GB had 5.7 GB of it in swap and
+    // thrashed). Idle memory in swap counts as held (own_swap_mb).
     F32 system_limit = 0.f;
 #if LL_LINUX
     static LLCachedControl<U32> ram_reserve(gSavedSettings, "FSTextureSystemMemoryReserve", 0);
