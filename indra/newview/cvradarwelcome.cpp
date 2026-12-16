@@ -60,8 +60,12 @@
 
 namespace
 {
-    // People within chat range this soon after we arrive were already there and need no greeting.
-    constexpr F64 ARRIVAL_SETTLE_SECONDS = 30.0;
+    // People within chat range this soon (seconds) after we arrive were already there and need no greeting.
+    F64 arrivalSettleSeconds()
+    {
+        static LLCachedControl<F32> settle(gSavedSettings, "CVDebugRadarArrivalSettleSecs", 30.f);
+        return settle;
+    }
 
     // The saved state is written when it changes, and at least this often while it holds anything, so its
     // time says when the viewer closed.
@@ -241,7 +245,7 @@ namespace
             sAlreadyHere.clear();
             sArrivalLogged = false;
         }
-        else if (!sArrivalLogged && region && difftime(now, sArrivalTime) > ARRIVAL_SETTLE_SECONDS)
+        else if (!sArrivalLogged && region && difftime(now, sArrivalTime) > arrivalSettleSeconds())
         {
             sArrivalLogged = true;
             std::string place = region->getName();
@@ -276,7 +280,7 @@ namespace
         {
             return;
         }
-        if (difftime(now, sArrivalTime) <= ARRIVAL_SETTLE_SECONDS)
+        if (difftime(now, sArrivalTime) <= arrivalSettleSeconds())
         {
             // Back after logging out: whoever wasn't within chat range then came while we were away
             if (sReturning && !sSavedInChatRange.contains(id))
