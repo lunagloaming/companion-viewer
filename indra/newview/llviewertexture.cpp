@@ -73,8 +73,11 @@
 // <FS:Luna Witch> This viewer's own memory in swap, for the system memory limit (LLViewerTexture::updateClass)
 namespace
 {
-    // Swap-in of at least this much, averaged over the last SWAP_IN_WINDOW_SECS, counts as thrashing
-    constexpr F32 SWAP_IN_THRASHING_MB_PER_SEC = 20.f;
+    // Swap-in averaged over the last SWAP_IN_WINDOW_SECS: thrashing starts above the first and ends below the
+    // second. A crowd loading with one viewer swapped in 11-37 MB/s with 17 GB free (zram, 2026-12-15), so a
+    // single 20 MB/s mark flipped every 10-20 s and held the budget down for most of the load.
+    constexpr F32 SWAP_IN_THRASHING_MB_PER_SEC = 100.f;
+    constexpr F32 SWAP_IN_CALM_MB_PER_SEC = 30.f;
     constexpr S32 SWAP_IN_WINDOW_SECS = 10;
 
     // VmSwap while the system is pulling memory back in from swap (thrashing), else 0; read at most once a
@@ -133,7 +136,7 @@ namespace
             {
                 static const F64 page_mb = (F64)sysconf(_SC_PAGESIZE) / (1024.0 * 1024.0);
                 const F64 rate = (F64)(swap_in_pages[samples - 1] - swap_in_pages[0]) * page_mb / secs;
-                const bool now_thrashing = rate >= SWAP_IN_THRASHING_MB_PER_SEC;
+                const bool now_thrashing = rate >= (thrashing ? SWAP_IN_CALM_MB_PER_SEC : SWAP_IN_THRASHING_MB_PER_SEC);
                 if (now_thrashing != thrashing)
                 {
                     thrashing = now_thrashing;
