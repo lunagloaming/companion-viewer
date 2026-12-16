@@ -233,16 +233,60 @@
     <integer>1</integer>
   </map>
 
-  <key>CVAvatarLoadingDiagnostics</key>
+  <key>CVDebugAvatarLoading</key>
   <map>
     <key>Comment</key>
-    <string>Log, every 10 seconds, the state of each avatar that is still loading or missing attachments: position, orphan and seat state, name tag, loading cloud, particle budget and frame rate (tag Avatar). Takes effect at once.</string>
+    <string>Debug (for testing): log, every 10 seconds, the state of each avatar that is still loading or missing attachments: position, orphan and seat state, name tag, loading cloud, particle budget and frame rate; also every appearance message's attachment count and each request for missing attachments (tag Avatar). Takes effect at once.</string>
     <key>Persist</key>
     <integer>1</integer>
     <key>Type</key>
     <string>Boolean</string>
     <key>Value</key>
     <integer>0</integer>
+  </map>
+  <key>CVDebugAttachmentWaitSecs</key>
+  <map>
+    <key>Comment</key>
+    <string>Debug (for testing): how many seconds an avatar stays a cloud while attachments it wears have not arrived, before it is shown without them (Linden Lab's value: 60).</string>
+    <key>Persist</key>
+    <integer>1</integer>
+    <key>Type</key>
+    <string>F32</string>
+    <key>Value</key>
+    <real>180.0</real>
+  </map>
+  <key>CVDebugAttachmentRetryBaseSecs</key>
+  <map>
+    <key>Comment</key>
+    <string>Debug (for testing): seconds without progress before an avatar with missing attachments is asked for again; the wait doubles with each request, CVDebugAttachmentRetrySteps times.</string>
+    <key>Persist</key>
+    <integer>1</integer>
+    <key>Type</key>
+    <string>F32</string>
+    <key>Value</key>
+    <real>20.0</real>
+  </map>
+  <key>CVDebugAttachmentRetrySteps</key>
+  <map>
+    <key>Comment</key>
+    <string>Debug (for testing): how many doubling waits (from CVDebugAttachmentRetryBaseSecs) an avatar with missing attachments gets before the wait becomes CVDebugAttachmentRetryMaxSecs.</string>
+    <key>Persist</key>
+    <integer>1</integer>
+    <key>Type</key>
+    <string>S32</string>
+    <key>Value</key>
+    <integer>3</integer>
+  </map>
+  <key>CVDebugAttachmentRetryMaxSecs</key>
+  <map>
+    <key>Comment</key>
+    <string>Debug (for testing): seconds between requests for an avatar with missing attachments after the doubling waits.</string>
+    <key>Persist</key>
+    <integer>1</integer>
+    <key>Type</key>
+    <string>F32</string>
+    <key>Value</key>
+    <real>120.0</real>
   </map>
   <key>FSAvatarTurnSpeed</key>
   <map>
