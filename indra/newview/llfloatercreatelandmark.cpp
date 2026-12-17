@@ -41,6 +41,7 @@
 #include "lltextbox.h"
 #include "lltexteditor.h"
 #include "lluictrlfactory.h"
+#include "llviewercontrol.h" // <FS:Luna Witch/> CVCreateLandmarkInFavorites
 #include "llviewermessage.h"
 #include "llviewerparcelmgr.h"
 #include "llviewerregion.h"
@@ -148,6 +149,12 @@ void LLFloaterCreateLandmark::onOpen(const LLSD& key)
     {
         dest_folder = key["dest_folder"].asUUID();
     }
+    // <FS:Luna Witch> No folder given: the Favorites bar, unless CVCreateLandmarkInFavorites is off (Landmarks, as before)
+    else if (gSavedSettings.getBOOL("CVCreateLandmarkInFavorites"))
+    {
+        dest_folder = gInventory.findCategoryUUIDForType(LLFolderType::FT_FAVORITE);
+    }
+    // </FS:Luna Witch>
     mItem = NULL;
     gInventory.addObserver(mInventoryObserver);
     setLandmarkInfo(dest_folder);
