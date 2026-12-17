@@ -31,13 +31,9 @@
 
 #include "cvradarhooks.h"
 #include "cvradarlog.h"
-#include "llcheckboxctrl.h"
 #include "lldate.h"
 #include "lldir.h"
 #include "llfile.h"
-#include "llscrolllistcell.h"
-#include "llscrolllistctrl.h"
-#include "llscrolllistitem.h"
 #include "llsdserialize.h"
 #include "llsdutil.h"
 #include "llviewercontrol.h"
@@ -57,7 +53,12 @@ namespace
     constexpr F64 SAVE_SECONDS = 60.0;
 
     std::unordered_set<LLUUID> sTicked;
-    std::vector<std::function<void(const LLUUID&, bool)>> sByHand;
+    // A function-local static: other features register from static initialisers in their own files
+    std::vector<std::function<void(const LLUUID&, bool)>>& byHand()
+    {
+        static std::vector<std::function<void(const LLUUID&, bool)>> sByHand;
+        return sByHand;
+    }
     bool sLoaded = false;
     bool sDirty = false;
     time_t sSaved = 0;
@@ -149,36 +150,10 @@ namespace
         }
     }
 
-    void addCells(const LLUUID& id, LLSD& columns)
-    {
-        LLSD cell;
-        cell["column"] = COLUMN_NAME;
-        cell["type"] = "checkbox";
-        cell["value"] = CVRadarChecks::isTicked(id);
-        columns.append(cell);
-    }
-
-    // The list is rebuilt on every radar update, so each click goes straight here, which keeps the ticks.
-    void onRowAdded(const LLUUID& id, LLScrollListItem* row, LLScrollListCtrl* list)
-    {
-        const LLScrollListColumn* column = list->getColumn(COLUMN_NAME);
-        if (!column)
-        {
-            return;
-        }
-        if (auto cell = dynamic_cast<LLScrollListCheck*>(row->getColumn(column->mIndex)))
-        {
-            cell->getCheckBox()->setCommitCallback([id](LLUICtrl* ctrl, const LLSD&)
-            {
-                CVRadarChecks::setTicked(id, ctrl->getValue().asBoolean(), true);
-            });
-        }
-    }
-
     const bool sRegistered = []()
     {
-        CVRadarHooks::addColumn(COLUMN_NAME, COLUMN_BIT, addCells);
-        CVRadarHooks::onRowAdded(onRowAdded);
+        CVRadarHooks::addCheckboxColumn(COLUMN_NAME, COLUMN_BIT, CVRadarChecks::isTicked,
+                                        [](const LLUUID& id, bool ticked) { CVRadarChecks::setTicked(id, ticked, true); });
         CVRadarHooks::onUpdateStarted(onUpdateStarted);
         CVRadarHooks::onUpdateEnded(onUpdateEnded);
         return true;
@@ -201,7 +176,7 @@ void CVRadarChecks::setTicked(const LLUUID& avatar_id, bool ticked, bool by_hand
     if (by_hand)
     {
         CVRadarLog::writeAbout(ticked ? "ticked by hand" : "unticked by hand", avatar_id);
-        for (const auto& callback : sByHand)
+        for (const auto& callback : byHand())
         {
             callback(avatar_id, ticked);
         }
@@ -211,7 +186,7 @@ void CVRadarChecks::setTicked(const LLUUID& avatar_id, bool ticked, bool by_hand
 
 void CVRadarChecks::onTickedByHand(std::function<void(const LLUUID&, bool)> callback)
 {
-    sByHand.push_back(std::move(callback));
+    byHand().push_back(std::move(callback));
 }
 
 bool CVRadarChecks::remembers(F64 age_seconds)

@@ -99,6 +99,7 @@ set(viewer_SOURCE_FILES
     chatbar_as_cmdline.cpp
     cvradarchecks.cpp # <FS:Luna Witch/>
     cvradarhooks.cpp # <FS:Luna Witch/>
+    cvradarlist.cpp # <FS:Luna Witch/>
     cvradarlog.cpp # <FS:Luna Witch/>
     daeexport.cpp
     dialogstack.cpp
@@ -3115,6 +3116,9 @@ if (LL_TESTS)
   SET(viewer_TEST_SOURCE_FILES
     cvchatnames.cpp # <FS:Luna Witch/>
     cvchatpatterns.cpp # <FS:Luna Witch/>
+    cvradarchecks.cpp # <FS:Luna Witch/>
+    cvradarhooks.cpp # <FS:Luna Witch/>
+    cvradarlog.cpp # <FS:Luna Witch/>
     cvradarwelcomeline.cpp # <FS:Luna Witch/>
     llagentaccess.cpp
     llchatservicehistorycore.cpp
@@ -3202,6 +3206,11 @@ if (LL_TESTS)
   # <FS:Luna Witch> The welcome is read with the chat name and pattern code
   set_source_files_properties(cvradarwelcomeline.cpp PROPERTIES
     LL_TEST_ADDITIONAL_SOURCE_FILES "cvchatnames.cpp;cvchatpatterns.cpp")
+  # </FS:Luna Witch>
+
+  # <FS:Luna Witch> The ticks register with the radar hooks
+  set_source_files_properties(cvradarchecks.cpp PROPERTIES
+    LL_TEST_ADDITIONAL_SOURCE_FILES "cvradarhooks.cpp")
   # </FS:Luna Witch>
 
   set_source_files_properties(
