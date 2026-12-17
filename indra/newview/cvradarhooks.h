@@ -46,6 +46,8 @@ class LLScrollListItem;
 // Firestorm's radar (FSRadar, FSPanelRadar, FSRadarMenu) and the chat code call these from one marked line
 // each; our features (the Greeted checkbox, welcomes, tips) register what they do here from their own files,
 // so adding or removing a feature never touches Firestorm's or Linden Lab's code again.
+// The registry and its calls are in cvradarhooks.cpp, which links without the viewer so it can be tested;
+// what reaches into Firestorm's list (refreshSoon, setUpList, addCheckboxColumn) is in cvradarlist.cpp.
 class CVRadarHooks
 {
 public:
@@ -65,12 +67,18 @@ public:
     // greeting (green, not cyan) but is listed below the newcomers.
     static constexpr S32 LIST_GROUP_NORMAL = 1000;
     static void addHighlight(S32 precedence, S32 list_group, std::function<bool(const LLUUID& id, LLColor4& colour)> applies);
+    static bool hasHighlights();
+    // The list group of the highlight that applies to someone, or LIST_GROUP_NORMAL
+    static S32 listGroup(const LLUUID& id);
 
     // A column of our own: its bit in FSRadarColumnConfig, and the cells it adds to each row
     // (columns, Firestorm's array of cells; append to it).
     static void addColumn(const std::string& name, U32 bit, std::function<void(const LLUUID& id, LLSD& columns)> cells);
     // After a row is added to the list, for cells that do something (a checkbox)
     static void onRowAdded(std::function<void(const LLUUID& id, LLScrollListItem* row, LLScrollListCtrl* list)> callback);
+    // A column of checkboxes: ticked says whether one is ticked, clicked hears a click on one
+    static void addCheckboxColumn(const std::string& name, U32 bit, std::function<bool(const LLUUID& id)> ticked,
+                                  std::function<void(const LLUUID& id, bool ticked)> clicked);
 
     // The nearby people context menu, built for one person
     using MenuCallback = std::function<void(const LLUUID& id, LLUICtrl::CommitCallbackRegistry::ScopedRegistrar& commit,

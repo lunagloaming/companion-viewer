@@ -31,13 +31,9 @@
 
 #include "cvradarhooks.h"
 #include "cvradarlog.h"
-#include "llcheckboxctrl.h"
 #include "lldate.h"
 #include "lldir.h"
 #include "llfile.h"
-#include "llscrolllistcell.h"
-#include "llscrolllistctrl.h"
-#include "llscrolllistitem.h"
 #include "llsdserialize.h"
 #include "llsdutil.h"
 #include "llviewercontrol.h"
@@ -154,36 +150,10 @@ namespace
         }
     }
 
-    void addCells(const LLUUID& id, LLSD& columns)
-    {
-        LLSD cell;
-        cell["column"] = COLUMN_NAME;
-        cell["type"] = "checkbox";
-        cell["value"] = CVRadarChecks::isTicked(id);
-        columns.append(cell);
-    }
-
-    // The list is rebuilt on every radar update, so each click goes straight here, which keeps the ticks.
-    void onRowAdded(const LLUUID& id, LLScrollListItem* row, LLScrollListCtrl* list)
-    {
-        const LLScrollListColumn* column = list->getColumn(COLUMN_NAME);
-        if (!column)
-        {
-            return;
-        }
-        if (auto cell = dynamic_cast<LLScrollListCheck*>(row->getColumn(column->mIndex)))
-        {
-            cell->getCheckBox()->setCommitCallback([id](LLUICtrl* ctrl, const LLSD&)
-            {
-                CVRadarChecks::setTicked(id, ctrl->getValue().asBoolean(), true);
-            });
-        }
-    }
-
     const bool sRegistered = []()
     {
-        CVRadarHooks::addColumn(COLUMN_NAME, COLUMN_BIT, addCells);
-        CVRadarHooks::onRowAdded(onRowAdded);
+        CVRadarHooks::addCheckboxColumn(COLUMN_NAME, COLUMN_BIT, CVRadarChecks::isTicked,
+                                        [](const LLUUID& id, bool ticked) { CVRadarChecks::setTicked(id, ticked, true); });
         CVRadarHooks::onUpdateStarted(onUpdateStarted);
         CVRadarHooks::onUpdateEnded(onUpdateEnded);
         return true;

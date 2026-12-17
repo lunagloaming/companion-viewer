@@ -99,6 +99,7 @@ set(viewer_SOURCE_FILES
     chatbar_as_cmdline.cpp
     cvradarchecks.cpp # <FS:Luna Witch/>
     cvradarhooks.cpp # <FS:Luna Witch/>
+    cvradarlist.cpp # <FS:Luna Witch/>
     cvradarlog.cpp # <FS:Luna Witch/>
     cvradartipline.cpp # <FS:Luna Witch/>
     cvradartips.cpp # <FS:Luna Witch/>
@@ -3116,6 +3117,9 @@ if (LL_TESTS)
     cvradartipline.cpp # <FS:Luna Witch/>
     cvchatnames.cpp # <FS:Luna Witch/>
     cvchatpatterns.cpp # <FS:Luna Witch/>
+    cvradarchecks.cpp # <FS:Luna Witch/>
+    cvradarhooks.cpp # <FS:Luna Witch/>
+    cvradarlog.cpp # <FS:Luna Witch/>
     llagentaccess.cpp
     llchatservicehistorycore.cpp
     llconversationlog.cpp
@@ -3199,6 +3203,11 @@ if (LL_TESTS)
     LL_TEST_ADDITIONAL_SOURCE_FILES
     tests/llviewertexture_stub.cpp
   )
+
+  # <FS:Luna Witch> The ticks register with the radar hooks
+  set_source_files_properties(cvradarchecks.cpp PROPERTIES
+    LL_TEST_ADDITIONAL_SOURCE_FILES "cvradarhooks.cpp")
+  # </FS:Luna Witch>
 
   set_source_files_properties(
     lllogininstance.cpp
