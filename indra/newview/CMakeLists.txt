@@ -157,6 +157,7 @@ set(viewer_SOURCE_FILES
     cvchatnames.cpp # <FS:Luna Witch/>
     cvchatpatterns.cpp # <FS:Luna Witch/>
     cvfloatergreetings.cpp # <FS:Luna Witch/>
+    cvfloatergreetingstabs.cpp # <FS:Luna Witch/>
     fslslbridge.cpp
     fslslbridgerequest.cpp
     fslslpreproc.cpp
