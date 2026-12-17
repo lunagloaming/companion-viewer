@@ -3103,6 +3103,9 @@ if (LL_TESTS)
   # This creates a separate test project per file listed.
   include(LLAddBuildTest)
   SET(viewer_TEST_SOURCE_FILES
+    cvradarchecks.cpp # <FS:Luna Witch/>
+    cvradarhooks.cpp # <FS:Luna Witch/>
+    cvradarlog.cpp # <FS:Luna Witch/>
     llagentaccess.cpp
     llchatservicehistorycore.cpp
     llconversationlog.cpp
@@ -3186,6 +3189,11 @@ if (LL_TESTS)
     LL_TEST_ADDITIONAL_SOURCE_FILES
     tests/llviewertexture_stub.cpp
   )
+
+  # <FS:Luna Witch> The ticks register with the radar hooks
+  set_source_files_properties(cvradarchecks.cpp PROPERTIES
+    LL_TEST_ADDITIONAL_SOURCE_FILES "cvradarhooks.cpp")
+  # </FS:Luna Witch>
 
   set_source_files_properties(
     lllogininstance.cpp
