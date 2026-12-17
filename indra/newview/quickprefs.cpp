@@ -32,6 +32,8 @@
 
 #include "quickprefs.h"
 
+#include "cvquickprefshover.h" // <FS:Luna Witch/>
+
 #include "fscommon.h"
 #include "llagent.h"
 #include "llappviewer.h"
@@ -613,8 +615,11 @@ bool FloaterQuickPrefs::postBuild()
         mBtnResetDefaults = getChild<LLButton>("Restore_Btn");
 
         mAvatarZOffsetSlider = getChild<LLSliderCtrl>("HoverHeightSlider");
-        mAvatarZOffsetSlider->setMinValue(MIN_HOVER_Z);
-        mAvatarZOffsetSlider->setMaxValue(MAX_HOVER_Z);
+        // <FS:Luna Witch> A narrower range in even steps (cvquickprefshover.h)
+        //mAvatarZOffsetSlider->setMinValue(MIN_HOVER_Z);
+        //mAvatarZOffsetSlider->setMaxValue(MAX_HOVER_Z);
+        CVQuickPrefsHover::setUp(mAvatarZOffsetSlider, MIN_HOVER_Z, MAX_HOVER_Z);
+        // </FS:Luna Witch>
 
         mMaxComplexitySlider = getChild<LLSliderCtrl>("IndirectMaxComplexity");
         mMaxComplexityLabel = getChild<LLTextBox>("IndirectMaxComplexityText");
@@ -2128,7 +2133,7 @@ void FloaterQuickPrefs::dockToToolbarButton()
 
 void FloaterQuickPrefs::onAvatarZOffsetSliderMoved()
 {
-    F32 value = mAvatarZOffsetSlider->getValueF32();
+    F32 value = CVQuickPrefsHover::value(mAvatarZOffsetSlider); // <FS:Luna Witch/> whole steps; was mAvatarZOffsetSlider->getValueF32()
     LLVector3 offset(0.0f, 0.0f, llclamp(value, MIN_HOVER_Z, MAX_HOVER_Z));
     LL_INFOS("Avatar") << "setting hover from slider moved" << offset[VZ] << LL_ENDL;
     if (gAgent.getRegion() && gAgent.getRegion()->avatarHoverHeightEnabled())
@@ -2150,7 +2155,7 @@ void FloaterQuickPrefs::onAvatarZOffsetSliderMoved()
 
 void FloaterQuickPrefs::onAvatarZOffsetFinalCommit()
 {
-    F32 value = mAvatarZOffsetSlider->getValueF32();
+    F32 value = CVQuickPrefsHover::value(mAvatarZOffsetSlider); // <FS:Luna Witch/> whole steps; was mAvatarZOffsetSlider->getValueF32()
     LLVector3 offset(0.0f, 0.0f, llclamp(value,MIN_HOVER_Z,MAX_HOVER_Z));
     gSavedPerAccountSettings.setF32("AvatarHoverOffsetZ",value);
 

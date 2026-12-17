@@ -3807,6 +3807,17 @@
       <key>Value</key>
       <integer>1</integer>
     </map>
+    <key>CVQuickPrefsHoverStep</key>
+    <map>
+      <key>Comment</key>
+      <string>The step of the hover height slider in Quick Preferences, in metres (0.001 to 1). It covers -2 to +2; keep the step large enough that there are fewer steps than pixels of travel (about 90 at the floater's usual width), or dragging skips steps. Takes effect when the floater is next built.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>0.2</real>
+    </map>
     <key>CurrentlyUsingBakesOnMesh</key>
     <map>
       <key>Comment</key>
