@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<panel
+ name="cv_global_accountant_avatar"
+ follows="all"
+ layout="topleft"
+ left="0"
+ top="0"
+ width="752"
+ height="494">
+	<icon
+	 name="picture"
+	 follows="left|top"
+	 layout="topleft"
+	 left="4"
+	 top="4"
+	 width="48"
+	 height="48"
+	 image_name="Generic_Person_Large" />
+	<text
+	 name="title"
+	 follows="left|top|right"
+	 layout="topleft"
+	 font="SansSerifLarge"
+	 left_pad="8"
+	 top="18"
+	 right="-90"
+	 height="20"
+	 use_ellipses="true" />
+	<button
+	 name="close_tab"
+	 label="Close"
+	 follows="right|top"
+	 layout="topleft"
+	 right="-4"
+	 top="18"
+	 width="80"
+	 height="22" />
+	<layout_stack
+	 name="columns"
+	 orientation="horizontal"
+	 follows="all"
+	 layout="topleft"
+	 left="0"
+	 top="58"
+	 right="-1"
+	 bottom="-1">
+		<layout_panel name="income_panel" user_resize="true" auto_resize="true" width="374">
+			<text name="income_label" follows="left|top" layout="topleft" left="4" top="0" height="16" width="200" font="SansSerifBold">Income</text>
+			<layout_stack name="income_stack" orientation="vertical" follows="all" layout="topleft" left="0" top="18" right="-1" bottom="-1">
+				<layout_panel name="income_groups_panel" user_resize="true" auto_resize="true" height="240">
+					<scroll_list name="income_groups" draw_heading="true" follows="all" layout="topleft" left="0" top="0" right="-1" bottom="-1" multi_select="false" column_padding="4">
+						<scroll_list.columns name="name" label="From" relative_width="0.45" />
+						<scroll_list.columns name="count" label="Count" width="50" sort_column="count_sort" />
+						<scroll_list.columns name="total" label="Total" width="80" sort_column="total_sort" />
+						<scroll_list.columns name="last" label="Last" width="80" sort_column="last_sort" />
+						<scroll_list.columns name="count_sort" width="-1" />
+						<scroll_list.columns name="total_sort" width="-1" />
+						<scroll_list.columns name="last_sort" width="-1" />
+					</scroll_list>
+				</layout_panel>
+				<layout_panel name="income_entries_panel" user_resize="true" auto_resize="true" height="170">
+					<scroll_list name="income_entries" draw_heading="true" follows="all" layout="topleft" left="0" top="0" right="-1" bottom="-1" multi_select="true" column_padding="4">
+						<scroll_list.columns name="date" label="Date" width="80" sort_column="when_sort" />
+						<scroll_list.columns name="time" label="Time" width="45" sort_column="when_sort" />
+						<scroll_list.columns name="amount" label="Amount" width="70" sort_column="amount_sort" />
+						<scroll_list.columns name="for" label="For" relative_width="0.4" />
+						<scroll_list.columns name="when_sort" width="-1" />
+						<scroll_list.columns name="amount_sort" width="-1" />
+					</scroll_list>
+				</layout_panel>
+			</layout_stack>
+		</layout_panel>
+		<layout_panel name="expense_panel" user_resize="true" auto_resize="true" width="374">
+			<text name="expense_label" follows="left|top" layout="topleft" left="4" top="0" height="16" width="200" font="SansSerifBold">Expenses</text>
+			<layout_stack name="expense_stack" orientation="vertical" follows="all" layout="topleft" left="0" top="18" right="-1" bottom="-1">
+				<layout_panel name="expense_groups_panel" user_resize="true" auto_resize="true" height="240">
+					<scroll_list name="expense_groups" draw_heading="true" follows="all" layout="topleft" left="0" top="0" right="-1" bottom="-1" multi_select="false" column_padding="4">
+						<scroll_list.columns name="name" label="To" relative_width="0.45" />
+						<scroll_list.columns name="count" label="Count" width="50" sort_column="count_sort" />
+						<scroll_list.columns name="total" label="Total" width="80" sort_column="total_sort" />
+						<scroll_list.columns name="last" label="Last" width="80" sort_column="last_sort" />
+						<scroll_list.columns name="count_sort" width="-1" />
+						<scroll_list.columns name="total_sort" width="-1" />
+						<scroll_list.columns name="last_sort" width="-1" />
+					</scroll_list>
+				</layout_panel>
+				<layout_panel name="expense_entries_panel" user_resize="true" auto_resize="true" height="170">
+					<scroll_list name="expense_entries" draw_heading="true" follows="all" layout="topleft" left="0" top="0" right="-1" bottom="-1" multi_select="true" column_padding="4">
+						<scroll_list.columns name="date" label="Date" width="80" sort_column="when_sort" />
+						<scroll_list.columns name="time" label="Time" width="45" sort_column="when_sort" />
+						<scroll_list.columns name="amount" label="Amount" width="70" sort_column="amount_sort" />
+						<scroll_list.columns name="for" label="For" relative_width="0.4" />
+						<scroll_list.columns name="when_sort" width="-1" />
+						<scroll_list.columns name="amount_sort" width="-1" />
+					</scroll_list>
+				</layout_panel>
+			</layout_stack>
+		</layout_panel>
+	</layout_stack>
+</panel>

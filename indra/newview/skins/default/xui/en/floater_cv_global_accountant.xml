@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<floater
+ name="cv_global_accountant"
+ title="Global Accountant"
+ can_resize="true"
+ can_minimize="true"
+ can_close="true"
+ save_rect="true"
+ single_instance="true"
+ positioning="centered"
+ height="520"
+ width="760"
+ min_height="300"
+ min_width="520">
+	<floater.string name="no_accounts">No accounts found.</floater.string>
+	<floater.string name="no_income">No income logged.</floater.string>
+	<floater.string name="no_expenses">No expenses logged.</floater.string>
+	<floater.string name="pick_group">Select a row above to see its transactions.</floater.string>
+	<floater.string name="avatar_gone">This avatar's folder is gone.</floater.string>
+	<floater.string name="date_format">[year,datetime,local]-[mthnum,datetime,local]-[day,datetime,local]</floater.string>
+	<floater.string name="time_format">[hour24,datetime,local]:[min,datetime,local]</floater.string>
+	<tab_container
+	 name="tabs"
+	 follows="all"
+	 layout="topleft"
+	 left="4"
+	 right="-4"
+	 top="2"
+	 bottom="-4"
+	 tab_position="top"
+	 tab_height="20"
+	 tab_min_width="80"
+	 halign="center">
+		<panel
+		 name="accounts_panel"
+		 label="Avatars"
+		 follows="all"
+		 layout="topleft"
+		 left="0"
+		 top="0"
+		 width="752"
+		 height="494">
+			<scroll_list
+			 name="accounts"
+			 draw_heading="true"
+			 follows="all"
+			 layout="topleft"
+			 left="0"
+			 top="4"
+			 right="-1"
+			 bottom="-24"
+			 multi_select="false"
+			 column_padding="4">
+				<scroll_list.columns name="picture" label="" width="20" />
+				<scroll_list.columns name="name" label="Avatar" relative_width="0.5" />
+				<scroll_list.columns name="balance" label="Balance" width="110" sort_column="balance_sort" />
+				<scroll_list.columns name="changed" label="Last change" width="140" sort_column="changed_sort" />
+				<scroll_list.columns name="balance_sort" width="-1" />
+				<scroll_list.columns name="changed_sort" width="-1" />
+			</scroll_list>
+			<text
+			 name="hint"
+			 follows="left|right|bottom"
+			 layout="topleft"
+			 left="2"
+			 right="-1"
+			 bottom="-4"
+			 height="16"
+			 text_color="LtGray_50">
+Double-click an avatar to see its income and expenses.
+			</text>
+		</panel>
+	</tab_container>
+</floater>
