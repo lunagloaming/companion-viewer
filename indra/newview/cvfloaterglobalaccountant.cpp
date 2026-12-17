@@ -180,6 +180,8 @@ namespace
                 continue;
             }
             sTextures[image] = texture;
+            LL_INFOS("GlobalAccountant") << "Profile picture " << image << " downloaded: " << texture->getFullWidth() << "x"
+                                         << texture->getFullHeight() << ", texture " << texture->getID() << LL_ENDL;
             found = true;
         }
         sLookingUp = false;
@@ -201,6 +203,8 @@ namespace
             return;
         }
         sLookingUp = true;
+        LL_INFOS("GlobalAccountant") << "Looking up " << std::count_if(avatar_ids.begin(), avatar_ids.end(), needsLookUp) << " profile pictures, downloading "
+                                     << std::count_if(avatar_ids.begin(), avatar_ids.end(), needsDownload) << LL_ENDL;
         LLCoros::instance().launch("CVGlobalAccountant::lookUpPictures", [avatar_ids]() { lookUpPicturesCoro(avatar_ids); });
     }
 
@@ -512,6 +516,7 @@ void CVFloaterGlobalAccountant::drawLedger(Ledger& ledger)
         const Row r = row(ledger.folder);
         panel->getChild<LLTextBox>("title")->setText(r.name + ": " + amountText(r.currency, r.has_balance, r.balance));
         panel->getChild<LLIconCtrl>("picture")->setValue(pictureValue(r.avatar_id));
+        LL_DEBUGS("GlobalAccountant") << ledger.folder << ": avatar " << r.avatar_id << ", picture " << pictureValue(r.avatar_id) << LL_ENDL;
         std::vector<Entry> income;
         std::vector<Entry> expenses;
         splitLedger(account->second, income, expenses);
