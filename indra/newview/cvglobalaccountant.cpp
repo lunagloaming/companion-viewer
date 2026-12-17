@@ -305,23 +305,6 @@ std::string CVGlobalAccountant::fullName(const std::string& username, const std:
     return display_name + " (" + username + ")";
 }
 
-LLUUID CVGlobalAccountant::profileImageId(const std::string& html)
-{
-    const std::string marker = "<meta name=\"imageid\" content=\"";
-    const std::string::size_type at = html.find(marker);
-    if (at == std::string::npos)
-    {
-        return LLUUID::null;
-    }
-    const std::string text = html.substr(at + marker.size(), 36);
-    LLUUID id;
-    if (text.size() != 36 || html.compare(at + marker.size() + 36, 1, "\"") != 0 || !id.set(text, false))
-    {
-        return LLUUID::null;
-    }
-    return id;
-}
-
 std::string CVGlobalAccountant::amountText(const std::string& currency, bool has_amount, S64 amount)
 {
     if (!has_amount)

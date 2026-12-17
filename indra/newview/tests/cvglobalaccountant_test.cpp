@@ -184,7 +184,7 @@ namespace tut
         ensure_equals(names.at("tamsin.quillon").display_name, std::string());
     }
 
-    // Second Life user names, full names, profile picture IDs, amounts
+    // Second Life user names, full names, amounts
     template<> template<>
     void accountant_object::test<6>()
     {
@@ -194,10 +194,6 @@ namespace tut
         ensure_equals(fullName("tamsin.quillon", "Tamsin Quillon"), std::string("tamsin.quillon"));
         ensure_equals(fullName("tamsin.quillon", ""), std::string("tamsin.quillon"));
 
-        auto page = [](const std::string& id) { return "<head><meta name=\"imageid\" content=\"" + id + "\"></head>"; };
-        ensure_equals(profileImageId(page("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")), LLUUID("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"));
-        ensure("no picture", profileImageId(page("00000000-0000-0000-0000-000000000000")).isNull());
-        ensure("no meta", profileImageId("<html></html>").isNull());
 
         ensure_equals(amountText("L$", true, 1250), std::string("L$1,250"));
         ensure_equals(amountText("L$", true, -100), std::string("-L$100"));

@@ -49,7 +49,7 @@ public:
     void draw() override;
     bool handleKeyHere(KEY key, MASK mask) override;
 
-    // Redraws every tab (the pictures lookup calls it when it found new pictures)
+    // Redraws every tab
     void redraw();
 
 private:

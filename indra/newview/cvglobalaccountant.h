@@ -73,7 +73,6 @@ namespace CVGlobalAccountant
         bool has_balance = false;   // false: no money log ("L$-", below L$0)
         S64 balance = 0;
         F64 as_of = 0.0;
-        LLUUID avatar_id;           // a known Second Life account, for its picture
     };
 
     // Transactions with one sender or receiver
@@ -127,9 +126,6 @@ namespace CVGlobalAccountant
 
     // "Display Name (user.name)", or just the user name when the display name adds nothing
     std::string fullName(const std::string& username, const std::string& display_name);
-
-    // The profile picture's ID from a world.secondlife.com/resident/<key> page; null if none
-    LLUUID profileImageId(const std::string& html);
 
     // "L$1,250", "-L$100", "L$-" (no balance)
     std::string amountText(const std::string& currency, bool has_amount, S64 amount);

@@ -7,22 +7,13 @@
  top="0"
  width="752"
  height="494">
-	<icon
-	 name="picture"
-	 follows="left|top"
-	 layout="topleft"
-	 left="4"
-	 top="4"
-	 width="48"
-	 height="48"
-	 image_name="Generic_Person_Large" />
 	<text
 	 name="title"
 	 follows="left|top|right"
 	 layout="topleft"
 	 font="SansSerifLarge"
-	 left_pad="8"
-	 top="18"
+	 left="8"
+	 top="8"
 	 right="-90"
 	 height="20"
 	 use_ellipses="true" />
@@ -32,7 +23,7 @@
 	 follows="right|top"
 	 layout="topleft"
 	 right="-4"
-	 top="18"
+	 top="6"
 	 width="80"
 	 height="22" />
 	<layout_stack
@@ -41,7 +32,7 @@
 	 follows="all"
 	 layout="topleft"
 	 left="0"
-	 top="58"
+	 top="36"
 	 right="-1"
 	 bottom="-1">
 		<layout_panel name="income_panel" user_resize="true" auto_resize="true" width="374">
