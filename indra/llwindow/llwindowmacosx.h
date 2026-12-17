@@ -60,6 +60,10 @@ public:
     bool setSizeImpl(LLCoordWindow size) override;
     bool switchContext(bool fullscreen, const LLCoordScreen &size, bool enable_vsync, const LLCoordScreen * const posp = NULL) override;
     bool setCursorPosition(LLCoordWindow position) override;
+    // <FS:Luna Witch> [LLBUG] While the mouse is held: the cursor stays put and every event's motion counts
+    bool getCursorDelta(LLCoordCommon* delta) const override;
+    void setRelativeMouseMode(bool enabled) override;
+    // </FS:Luna Witch>
     bool getCursorPosition(LLCoordWindow *position) override;
     bool isWrapMouse() const override { return !mCursorDecoupled; };
     void showCursor() override;
@@ -226,6 +230,12 @@ protected:
     S32         mCursorLastEventDeltaX;
     S32         mCursorLastEventDeltaY;
     bool        mCursorIgnoreNextDelta;
+    // <FS:Luna Witch> [LLBUG] The held mouse's motion, summed from every event and handed out a frame at a time
+    bool        mRelativeMouseMode = false;
+    F32         mRelativeMouseX = 0.f;      // not handed out yet, in backing pixels (y up)
+    F32         mRelativeMouseY = 0.f;
+    LLCoordCommon mMouseFrameDelta;         // the last frame's
+    // </FS:Luna Witch>
     bool        mNeedsResize;       // Constructor figured out the window is too big, it needs a resize.
     LLCoordScreen   mNeedsResizeSize;
     F32         mOverrideAspectRatio;

@@ -763,6 +763,13 @@ bool windowCallbacksReady()
 
 void LLWindowMacOSX::updateMouseDeltas(float* deltas)
 {
+    // <FS:Luna Witch> [LLBUG] While the mouse is held, every event's motion counts, unrounded (see getCursorDelta)
+    if (mRelativeMouseMode && !mCursorIgnoreNextDelta)
+    {
+        mRelativeMouseX += deltas[0];
+        mRelativeMouseY -= deltas[1];
+    }
+    // </FS:Luna Witch>
     if (mCursorDecoupled)
     {
         mCursorLastEventDeltaX = ll_round(deltas[0]);
@@ -1013,6 +1020,16 @@ bool LLWindowMacOSX::maximize()
 
 void LLWindowMacOSX::gatherInput(bool app_has_focus)
 {
+    // <FS:Luna Witch> [LLBUG] This frame's share of the held mouse's motion; fractions carry over to the next frame
+    if (mRelativeMouseMode)
+    {
+        const S32 dx = lltrunc(mRelativeMouseX);
+        const S32 dy = lltrunc(mRelativeMouseY);
+        mRelativeMouseX -= (F32)dx;
+        mRelativeMouseY -= (F32)dy;
+        mMouseFrameDelta = LLCoordCommon(dx, dy);
+    }
+    // </FS:Luna Witch>
     updateCursor();
     LLGameControl::processEvents(app_has_focus);
     // Cocoa event handling can change the current context between frames.
@@ -1298,11 +1315,26 @@ bool LLWindowMacOSX::setCursorPosition(const LLCoordWindow position)
     newPosition.x = screen_pos.mX;
     newPosition.y = screen_pos.mY;
 
-    CGSetLocalEventsSuppressionInterval(0.0);
-    if(CGWarpMouseCursorPosition(newPosition) == kCGErrorSuccess)
+    // <FS:Luna Witch> [LLBUG] While the mouse is held the cursor is hidden and stays where it is: warping it to the
+    // centre every frame only put the warp's distance into the next event's delta
+    if (mRelativeMouseMode)
     {
         result = true;
     }
+    else
+    {
+        CGSetLocalEventsSuppressionInterval(0.0);
+        if (CGWarpMouseCursorPosition(newPosition) == kCGErrorSuccess)
+        {
+            result = true;
+        }
+    }
+//  CGSetLocalEventsSuppressionInterval(0.0);
+//  if(CGWarpMouseCursorPosition(newPosition) == kCGErrorSuccess)
+//  {
+//      result = true;
+//  }
+    // </FS:Luna Witch>
 
     // Under certain circumstances, this will trigger us to decouple the cursor.
     adjustCursorDecouple(true);
@@ -1848,6 +1880,47 @@ void LLWindowMacOSX::initCursors(bool useLegacyCursors)
     initPixmapCursor(UI_CURSOR_SIZEALL, 10, 10);
 
 }
+
+// <FS:Luna Witch> [LLBUG] While a drag holds the mouse (the cursor hidden: camera, grab, mouselook), the cursor is
+// decoupled from the mouse at once and every event's motion is summed, handed out a frame at a time through
+// getCursorDelta. The viewer used to take the difference of cursor positions after warping the cursor to the
+// centre each frame; decoupling came only after the first warp and only when the mouse was clipped, and then
+// only the last event's rounded delta of each frame counted. The camera swung wildly (FIRE-36380), jumped
+// (FIRE-36240) or drifted (FIRE-36407, HiDPI).
+bool LLWindowMacOSX::getCursorDelta(LLCoordCommon* delta) const
+{
+    if (!delta || !mRelativeMouseMode)
+    {
+        return false;
+    }
+    *delta = mMouseFrameDelta;
+    return true;
+}
+
+void LLWindowMacOSX::setRelativeMouseMode(bool enabled)
+{
+    if (enabled == mRelativeMouseMode)
+    {
+        return;
+    }
+    mRelativeMouseMode = enabled;
+    mRelativeMouseX = 0.f;
+    mRelativeMouseY = 0.f;
+    mMouseFrameDelta = LLCoordCommon(0, 0);
+    if (enabled && !mCursorDecoupled)
+    {
+        CGAssociateMouseAndMouseCursorPosition(false);
+        mCursorDecoupled = true;
+        // The first delta after decoupling isn't to be trusted (as adjustCursorDecouple has it)
+        mCursorIgnoreNextDelta = true;
+    }
+    else if (!enabled)
+    {
+        // Coupled again unless the mouse is still clipped and hidden
+        adjustCursorDecouple();
+    }
+}
+// </FS:Luna Witch>
 
 void LLWindowMacOSX::captureMouse()
 {
