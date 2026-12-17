@@ -36,6 +36,7 @@
 #include "llpluginmessage.h"
 #include "llpluginmessageclasses.h"
 #include "media_plugin_base.h"
+#include "cvstreamtitle.h" // <FS:Luna Witch/>
 
 #define G_DISABLE_CAST_CHECKS
 extern "C" {
@@ -73,6 +74,11 @@ public:
     gboolean processGSTEvents(GstBus *bus, GstMessage *message);
 
 private:
+    // <FS:Luna Witch> The stream's track title and artist, from its tags, for the viewer's stream title display
+    void processTags(GstMessage *message);
+    CVStreamTitle mStreamTitle;
+    // </FS:Luna Witch>
+
     std::string getVersion();
     bool navigateTo( const std::string urlIn );
     bool seek( double time_sec );
@@ -133,6 +139,44 @@ private:
 //static
 bool MediaPluginGStreamer10::mDoneInit = false;
 
+// <FS:Luna Witch> Stream titles without FMOD (see cvstreamtitle.h): internet radio sends the playing track as
+// the "title" tag ("Artist - Title" for Icecast and Shoutcast), files as "title" and "artist".
+// A string tag's last value, or empty
+static std::string getStringTag(const GstTagList *tags, const gchar *tag)
+{
+    std::string value;
+    guint count = llgst_tag_list_get_tag_size(tags, tag);
+    for (guint i = 0; i < count; ++i)
+    {
+        const GValue *gvalue = llgst_tag_list_get_value_index(tags, tag, i);
+        // Compared directly: G_VALUE_HOLDS_STRING() may call into GObject, which this plugin loads at run time
+        if (gvalue && G_VALUE_TYPE(gvalue) == G_TYPE_STRING)
+        {
+            const gchar *text = llg_value_get_string(gvalue);
+            value = text ? text : "";
+        }
+    }
+    return value;
+}
+
+void MediaPluginGStreamer10::processTags(GstMessage *message)
+{
+    GstTagList *tags = nullptr;
+    llgst_message_parse_tag(message, &tags);
+    if (!tags)
+    {
+        return;
+    }
+    const std::string title = getStringTag(tags, GST_TAG_TITLE);
+    const std::string artist = getStringTag(tags, GST_TAG_ARTIST);
+    llgst_mini_object_unref(GST_MINI_OBJECT_CAST(tags));
+    if (mStreamTitle.changed(title, artist))
+    {
+        sendMessage(CVStreamTitle::message(title, artist));
+    }
+}
+// </FS:Luna Witch>
+
 MediaPluginGStreamer10::MediaPluginGStreamer10( LLPluginInstance::sendMessageFunction host_send_func,
                                                 void *host_user_data )
     : MediaPluginBase(host_send_func, host_user_data)
@@ -163,6 +207,13 @@ gboolean MediaPluginGStreamer10::processGSTEvents(GstBus *bus, GstMessage *messa
             }
             break;
         }
+        // <FS:Luna Witch> Stream titles
+        case GST_MESSAGE_TAG:
+        {
+            processTags(message);
+            break;
+        }
+        // </FS:Luna Witch>
         case GST_MESSAGE_STATE_CHANGED:
         {
             GstState old_state;
@@ -292,6 +343,8 @@ bool MediaPluginGStreamer10::navigateTo ( const std::string urlIn )
     setStatus(STATUS_LOADING);
 
     mSeekWanted = false;
+
+    mStreamTitle.reset(); // <FS:Luna Witch/> a new stream: its first title is new
 
     if (nullptr == mPump ||  nullptr == mPlaybin)
     {
