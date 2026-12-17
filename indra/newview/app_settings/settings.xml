@@ -3807,6 +3807,17 @@
       <key>Value</key>
       <integer>1</integer>
     </map>
+    <key>CVAreaSearchDoubleClickZoom</key>
+    <map>
+      <key>Comment</key>
+      <string>Double-clicking an Area Search result zooms the camera to the object, as the context menu's Zoom does. Off: it sets a map marker on the object.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
     <key>CurrentlyUsingBakesOnMesh</key>
     <map>
       <key>Comment</key>

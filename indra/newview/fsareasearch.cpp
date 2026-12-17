@@ -29,6 +29,8 @@
 
 #include "fsareasearch.h"
 
+#include "cvareasearch.h" // <FS:Luna Witch/>
+
 #include "llavatarnamecache.h"
 #include "llscrolllistctrl.h"
 #include "lllineeditor.h"
@@ -224,8 +226,27 @@ void FSAreaSearch::onOpen(const LLSD& key)
         applySlappParams(key);
         return;
     }
+    // <FS:Luna Witch> Opened again: the last search is set up and run again, on the List tab
+    if (CVAreaSearch::hasKeptSearch())
+    {
+        applySlappParams(CVAreaSearch::keptSearch());
+        return;
+    }
+    // </FS:Luna Witch>
     mTab->selectTab(1);
 }
+
+// <FS:Luna Witch> Closing keeps the search for the rest of the session, with what was typed since it was run
+void FSAreaSearch::onClose(bool app_quitting)
+{
+    if (!app_quitting && CVAreaSearch::wasSearched())
+    {
+        onCommitLine();
+        CVAreaSearch::keepSearch(buildSlappLink());
+    }
+    LLFloater::onClose(app_quitting);
+}
+// </FS:Luna Witch>
 
 namespace
 {
@@ -1519,6 +1540,7 @@ void FSAreaSearch::onButtonClickedSearch()
     // calling this will make sure to update any blanked out lines.
     onCommitLine();
 
+    CVAreaSearch::searched(); // <FS:Luna Witch/>
     mTab->selectFirstTab();
     refreshList(false);
 }
@@ -1564,6 +1586,7 @@ bool FSPanelAreaSearchList::postBuild()
     mResultList = getChild<FSScrollListCtrl>("result_list");
     mResultList->setDoubleClickCallback(boost::bind(&FSPanelAreaSearchList::onDoubleClick, this));
     mResultList->sortByColumn("name", true);
+    mResultList->sortByColumn("distance", true); // <FS:Luna Witch/> nearest first; name breaks ties (the list keeps the previous sort for equal values)
     mResultList->setContextMenu(&gFSAreaSearchMenu);
 
     mCounterText = getChild<LLTextBox>("counter");
@@ -1699,7 +1722,17 @@ void FSPanelAreaSearchList::onDoubleClick()
     if (LLViewerObject* objectp = gObjectList.findObject(object_id); objectp)
     {
         FSObjectProperties& details = mFSAreaSearch->mObjectDetails[object_id];
-        LLTracker::trackLocation(objectp->getPositionGlobal(), details.name, "", LLTracker::LOCATION_ITEM);
+        // <FS:Luna Witch> Double-click zooms, as the context menu's Zoom does, unless CVAreaSearchDoubleClickZoom is off
+        //LLTracker::trackLocation(objectp->getPositionGlobal(), details.name, "", LLTracker::LOCATION_ITEM);
+        if (CVAreaSearch::doubleClickZooms() && mResultList->getNumSelected() == 1)
+        {
+            onContextMenuItemClick(LLSD("q_zoom"));
+        }
+        else
+        {
+            LLTracker::trackLocation(objectp->getPositionGlobal(), details.name, "", LLTracker::LOCATION_ITEM);
+        }
+        // </FS:Luna Witch>
 
         if (mFSAreaSearch->getPanelAdvanced()->mCheckboxClickBuy->get())
         {
@@ -2128,6 +2161,7 @@ bool FSPanelAreaSearchList::onContextMenuItemClick(const LLSD& userdata)
                     LLVector3d target_pos(center);
                     LLVector3d camera_dir(gAgentCamera.getCameraPositionGlobal() - target_pos);
                     camera_dir.normalize();
+                    camera_dir = CVAreaSearch::zoomSide(objectp, bbox, camera_dir); // <FS:Luna Witch/> not from behind a wall
 
                     // We need the aspect ratio, and the 3 components of the bbox as height, width, and depth.
                     F32 aspect_ratio(LLViewerMediaFocus::getBBoxAspectRatio(bbox, LLVector3(camera_dir), &height, &width, &depth));

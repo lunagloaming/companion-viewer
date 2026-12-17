@@ -110,6 +110,7 @@ public:
     bool postBuild() override;
     void draw() override;
     void onOpen(const LLSD& key) override;
+    void onClose(bool app_quitting) override; // <FS:Luna Witch/> the search is kept (cvareasearch.h)
 
     void avatarNameCacheCallback(const LLUUID& id, const LLAvatarName& av_name);
     void callbackLoadFullName(const LLUUID& id, const std::string& full_name);
