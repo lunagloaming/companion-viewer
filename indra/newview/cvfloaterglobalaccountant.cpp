@@ -65,6 +65,10 @@ namespace
     bool sPicturesLoaded = false;
     bool sLookingUp = false;
     std::set<LLUUID> sFailed;
+    // The pictures downloaded this session: image ID -> texture, built from the downloaded JPEG. Downloaded here
+    // rather than by the texture fetcher, which doesn't run at the login screen.
+    std::map<LLUUID, LLPointer<LLViewerFetchedTexture>> sTextures;
+    std::set<LLUUID> sImageFailed;
 
     std::string picturesFile()
     {
@@ -100,26 +104,29 @@ namespace
         return !sFailed.count(avatar_id) && (!known.has("checked") || LLDate::now().secondsSinceEpoch() - known["checked"].asDate().secondsSinceEpoch() >= PICTURE_SECONDS);
     }
 
-    // The texture showing an avatar's profile picture, loaded from Second Life's picture service (works at the login
-    // screen too); null when it has none or isn't looked up yet. The service stretches the square pictures to
-    // 256 x 192; the lists' square icons squeeze them back.
+    LLUUID pictureImage(const LLUUID& avatar_id)
+    {
+        return sPictures[avatar_id.asString()]["picture"].asUUID();
+    }
+
+    // A picture known but not downloaded yet this session
+    bool needsDownload(const LLUUID& avatar_id)
+    {
+        const LLUUID image = pictureImage(avatar_id);
+        return image.notNull() && !sTextures.count(image) && !sImageFailed.count(image);
+    }
+
+    // The texture showing an avatar's profile picture (icons show it by its ID); null when it has none or it isn't
+    // downloaded yet. The service stretches the square pictures to 256 x 192; the square icon squeezes them back.
     LLUUID pictureTexture(const LLUUID& avatar_id)
     {
         loadPictures();
-        const LLUUID image = sPictures[avatar_id.asString()]["picture"].asUUID();
-        if (image.isNull())
-        {
-            return LLUUID::null;
-        }
-        const std::string url = "https://picture-service.secondlife.com/" + image.asString() + "/256x192.jpg";
-        LLUUID texture_id;
-        texture_id.generate(url);
-        // Under its own ID, so the lists' icons can show it by ID
-        LLViewerTextureManager::getFetchedTextureFromUrl(url, FTT_MAP_TILE, false, LLGLTexture::BOOST_UI, LLViewerTexture::FETCHED_TEXTURE, 0, 0, texture_id);
-        return texture_id;
+        auto texture = sTextures.find(pictureImage(avatar_id));
+        return texture != sTextures.end() && texture->second.notNull() ? texture->second->getID() : LLUUID::null;
     }
 
-    // Looks up the profile pictures not checked for a week, one at a time, on the public resident pages
+    // Looks up the profile pictures not checked for a week, one at a time, on the public resident pages, then
+    // downloads the pictures not downloaded yet this session from Second Life's picture service
     void lookUpPicturesCoro(std::vector<LLUUID> avatar_ids)
     {
         LLCoreHttpUtil::HttpCoroutineAdapter::ptr_t adapter = std::make_shared<LLCoreHttpUtil::HttpCoroutineAdapter>("CVGlobalAccountantPictures", LLCore::HttpRequest::DEFAULT_POLICY_ID);
@@ -151,10 +158,33 @@ namespace
             known["checked"] = LLDate::now();
             found = true;
         }
-        sLookingUp = false;
         if (found)
         {
             savePictures();
+        }
+        for (const LLUUID& avatar_id : avatar_ids)
+        {
+            if (!needsDownload(avatar_id))
+            {
+                continue;
+            }
+            const LLUUID image = pictureImage(avatar_id);
+            const LLSD result = adapter->getRawAndSuspend(request, "https://picture-service.secondlife.com/" + image.asString() + "/256x192.jpg", options, headers);
+            const LLCore::HttpStatus status = LLCoreHttpUtil::HttpCoroutineAdapter::getStatusFromLLSD(result[LLCoreHttpUtil::HttpCoroutineAdapter::HTTP_RESULTS]);
+            const LLSD::Binary& raw = result[LLCoreHttpUtil::HttpCoroutineAdapter::HTTP_RESULTS_RAW].asBinary();
+            LLViewerFetchedTexture* texture = status && !raw.empty() ? LLViewerTextureManager::getFetchedTextureFromMemory(raw.data(), (U32)raw.size(), "image/jpeg") : nullptr;
+            if (!texture)
+            {
+                LL_WARNS("GlobalAccountant") << "No profile picture from the picture service: " << status.toString() << LL_ENDL;
+                sImageFailed.insert(image);
+                continue;
+            }
+            sTextures[image] = texture;
+            found = true;
+        }
+        sLookingUp = false;
+        if (found)
+        {
             if (CVFloaterGlobalAccountant* floater = LLFloaterReg::findTypedInstance<CVFloaterGlobalAccountant>("cv_global_accountant"))
             {
                 floater->redraw();
@@ -165,7 +195,8 @@ namespace
     void lookUpPictures(const std::vector<LLUUID>& avatar_ids)
     {
         loadPictures();
-        if (sLookingUp || std::none_of(avatar_ids.begin(), avatar_ids.end(), needsLookUp))
+        const auto wanted = [](const LLUUID& avatar_id) { return needsLookUp(avatar_id) || needsDownload(avatar_id); };
+        if (sLookingUp || std::none_of(avatar_ids.begin(), avatar_ids.end(), wanted))
         {
             return;
         }
