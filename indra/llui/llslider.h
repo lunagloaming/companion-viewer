@@ -30,6 +30,7 @@
 #include "llf32uictrl.h"
 #include "v4color.h"
 #include "lluiimage.h"
+#include "cvsliderstep.h" // <FS:Luna Witch/>
 
 class LLSlider : public LLF32UICtrl
 {
@@ -77,6 +78,8 @@ public:
     virtual bool    handleMouseDown(S32 x, S32 y, MASK mask);
     virtual bool    handleKeyHere(KEY key, MASK mask);
     virtual bool    handleScrollWheel(S32 x, S32 y, S32 clicks);
+
+    void            setStepPerPixel(bool enabled) { mStepPerPixel.setEnabled(enabled); } // <FS:Luna Witch/> cvsliderstep.h
     virtual void    draw();
 
 private:
@@ -85,6 +88,7 @@ private:
 
     bool            mVolumeSlider;
     S32             mMouseOffset;
+    CVSliderStep    mStepPerPixel; // <FS:Luna Witch/>
     LLRect          mDragStartThumbRect;
 
     LLPointer<LLUIImage>    mThumbImage;

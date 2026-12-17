@@ -125,6 +125,7 @@ set(llui_SOURCE_FILES
 set(llui_HEADER_FILES
     CMakeLists.txt
 
+    cvsliderstep.h # <FS:Luna Witch/>
     fsregistrarutils.h
 
     llaccordionctrl.h

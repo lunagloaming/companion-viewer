@@ -38,7 +38,7 @@ F32 CVQuickPrefsHover::step(F32 setting)
 {
     if (!std::isfinite(setting))
     {
-        return 0.2f;
+        return 0.02f;
     }
     return llclamp(setting, MIN_STEP, MAX_STEP);
 }
@@ -75,13 +75,14 @@ F32 CVQuickPrefsHover::snap(F32 value, F32 step, F32 min, F32 max)
 
 void CVQuickPrefsHover::setUp(LLSliderCtrl* slider, F32 server_min, F32 server_max)
 {
-    static LLCachedControl<F32> step_setting(gSavedSettings, "CVQuickPrefsHoverStep", 0.2f);
+    static LLCachedControl<F32> step_setting(gSavedSettings, "CVQuickPrefsHoverStep", 0.02f);
     const F32 the_step = step(step_setting);
     // The ends are whole steps, so LLSlider (which counts steps from its minimum) lands on the same values
     slider->setMinValue(snap(llmax(server_min, -LIMIT), the_step, server_min, server_max));
     slider->setMaxValue(snap(llmin(server_max, LIMIT), the_step, server_min, server_max));
     slider->setIncrement(the_step);
     slider->setPrecision(digits(the_step));
+    slider->setStepPerPixel(true); // one step per pixel dragged and per wheel tick, whatever the slider's width
 }
 
 F32 CVQuickPrefsHover::value(const LLSliderCtrl* slider)

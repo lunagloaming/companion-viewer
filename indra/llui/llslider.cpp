@@ -161,6 +161,13 @@ bool LLSlider::handleHover(S32 x, S32 y, MASK mask)
 {
     if( hasMouseCapture() )
     {
+        // <FS:Luna Witch> One increment per pixel dragged (cvsliderstep.h)
+        if (mStepPerPixel.enabled())
+        {
+            setValueAndCommit(mStepPerPixel.dragged(mOrientation == HORIZONTAL ? x : y, getIncrement()));
+        }
+        else
+        // </FS:Luna Witch>
         if ( mOrientation == HORIZONTAL )
         {
             S32 thumb_half_width = mThumbImage->getWidth()/2;
@@ -250,6 +257,7 @@ bool LLSlider::handleMouseDown(S32 x, S32 y, MASK mask)
         // No handler needed for focus lost since this class has no state that depends on it.
         gFocusMgr.setMouseCapture( this );
         mDragStartThumbRect = mThumbRect;
+        mStepPerPixel.start(mOrientation == HORIZONTAL ? x : y, getValueF32()); // <FS:Luna Witch/>
     }
     make_ui_sound("UISndClick");
 
@@ -279,6 +287,13 @@ bool LLSlider::handleKeyHere(KEY key, MASK mask)
 
 bool LLSlider::handleScrollWheel(S32 x, S32 y, S32 clicks)
 {
+    // <FS:Luna Witch> One increment per wheel tick, horizontal sliders too (cvsliderstep.h)
+    if (mStepPerPixel.enabled())
+    {
+        setValueAndCommit(CVSliderStep::wheeled(getValueF32(), clicks, getIncrement()));
+        return true;
+    }
+    // </FS:Luna Witch>
     if ( mOrientation == VERTICAL )
     {
         F32 new_val = getValueF32() - clicks * getIncrement();

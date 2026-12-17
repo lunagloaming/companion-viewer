@@ -102,6 +102,7 @@ public:
     /*virtual*/ void    setMinValue(F32 min_value)  { mSlider->setMinValue(min_value); updateText(); }
     /*virtual*/ void    setMaxValue(F32 max_value)  { mSlider->setMaxValue(max_value); updateText(); }
     /*virtual*/ void    setIncrement(F32 increment) { mSlider->setIncrement(increment);}
+    void                setStepPerPixel(bool enabled) { mSlider->setStepPerPixel(enabled); } // <FS:Luna Witch/> cvsliderstep.h
 
     F32             getMinValue() const { return mSlider->getMinValue(); }
     F32             getMaxValue() const { return mSlider->getMaxValue(); }

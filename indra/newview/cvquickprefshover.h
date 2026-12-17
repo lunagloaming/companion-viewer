@@ -34,10 +34,10 @@ class LLSliderCtrl;
 
 // The Quick Preferences hover height slider used the server's full range (-3 to +3) with a step of 0.001 over
 // about 90 pixels of travel, so each pixel dragged moved it by uneven amounts and it could not be brought back
-// to exactly 0. Snapping to 0.02 over -2 to +2 (the release's attempt) still left fewer pixels than steps, so a
-// pixel moved it by 0.04 or 0.06. Now the slider covers -2 to +2 in steps of CVQuickPrefsHoverStep (0.2): fewer
-// steps than pixels, so every step dragged is the same size, and the value is snapped to a whole number of steps.
-// The Hover Height floater and the chat command keep the full range and any value.
+// to exactly 0. Snapping to 0.02 over -2 to +2 (the release's attempt) still mapped 200 steps onto those pixels,
+// so a pixel moved it by 0.04 or 0.06. Now the slider covers -2 to +2 in steps of CVQuickPrefsHoverStep (0.02),
+// and moves one step per pixel dragged and per wheel tick (cvsliderstep.h), as the arrow keys do; the value is
+// snapped to a whole number of steps. The Hover Height floater and the chat command keep the full range.
 namespace CVQuickPrefsHover
 {
     constexpr F32 LIMIT = 2.f;          // the slider's range is -LIMIT to +LIMIT, within the server's
