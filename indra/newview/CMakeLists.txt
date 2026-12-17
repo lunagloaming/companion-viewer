@@ -3120,6 +3120,7 @@ if (LL_TESTS)
     cvchatnames.cpp # <FS:Luna Witch/>
     cvchatpatterns.cpp # <FS:Luna Witch/>
     cvfloatergreetingstabs.cpp # <FS:Luna Witch/>
+    cvradararrivals.cpp # <FS:Luna Witch/>
     cvradarchecks.cpp # <FS:Luna Witch/>
     cvradarhooks.cpp # <FS:Luna Witch/>
     cvradarlog.cpp # <FS:Luna Witch/>
@@ -3207,6 +3208,11 @@ if (LL_TESTS)
     LL_TEST_ADDITIONAL_SOURCE_FILES
     tests/llviewertexture_stub.cpp
   )
+  # <FS:Luna Witch> The arrivals ask the ticks, which register with the radar hooks
+  set_source_files_properties(cvradararrivals.cpp PROPERTIES
+    LL_TEST_ADDITIONAL_SOURCE_FILES "cvradarchecks.cpp;cvradarhooks.cpp")
+  # </FS:Luna Witch>
+
   # <FS:Luna Witch> The welcome is read with the chat name and pattern code
   set_source_files_properties(cvradarwelcomeline.cpp PROPERTIES
     LL_TEST_ADDITIONAL_SOURCE_FILES "cvchatnames.cpp;cvchatpatterns.cpp")
