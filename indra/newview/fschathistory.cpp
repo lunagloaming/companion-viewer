@@ -30,6 +30,8 @@
 
 #include "fschathistory.h"
 
+#include "cvchatnamezoom.h" // <FS:Luna Witch/>
+
 #include "llavatarnamecache.h"
 #include "llinstantmessage.h"
 
@@ -754,7 +756,16 @@ public:
 
     bool postBuild()
     {
-        setDoubleClickCallback(boost::bind(&FSChatHistoryHeader::showInspector, this));
+        // <FS:Luna Witch> Double-clicking another avatar's name zooms to them (cvchatnamezoom.h)
+        //setDoubleClickCallback(boost::bind(&FSChatHistoryHeader::showInspector, this));
+        setDoubleClickCallback([this](LLUICtrl*, S32, S32, MASK)
+        {
+            if (!CVChatNameZoom::doubleClicked(mAvatarID, mFrom, mShowInfoCtrl, mSourceType == CHAT_SOURCE_AGENT))
+            {
+                showInspector();
+            }
+        });
+        // </FS:Luna Witch>
 
         setMouseEnterCallback(boost::bind(&FSChatHistoryHeader::showInfoCtrl, this));
         setMouseLeaveCallback(boost::bind(&FSChatHistoryHeader::hideInfoCtrl, this));
