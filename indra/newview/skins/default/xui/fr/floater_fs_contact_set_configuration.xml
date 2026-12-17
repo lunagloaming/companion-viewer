@@ -23,8 +23,6 @@
 		<color_swatch label="" name="offline_swatch" tool_tip="Couleur utilisée pour les contacts hors ligne figurant dans les listes de cercles qui n'appartiennent à aucun cercle. Une couleur personnalisée pour le cercle a la priorité."/>
 		<check_box label="Couleur personnalisée pour les contacts hors ligne" name="FSContactSetsListColorizeOffline"/>
 		<text name="label_online">Notifications :</text>
-		<check_box label="Notification de tous mes cercles dans les notifications" name="ChatOnlineNotification"/>
-		<check_box label="Notification de tous les cercles dans le chat local" name="OnlineOfflinetoNearbyChat"/>
 		<check_box label="Notification des cercles paramétrés dans les notifications" name="FSContactSetsNotificationToast"/>
 		<check_box label="Notification des cercles paramétrés dans le chat local" name="FSContactSetsNotificationNearbyChat"/>
 		<text name="label_colors">Couleurs personnalisées :</text>

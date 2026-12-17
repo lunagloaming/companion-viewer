@@ -40,6 +40,7 @@
 #include "llnotificationmanager.h"
 #include "llpaneltiptoast.h"
 #include "lggcontactsets.h" // [FIRE-3522 : SJ]
+#include "cvfriendnotices.h" // <FS:Luna Witch/>
 
 using namespace LLNotificationsUI;
 
@@ -113,7 +114,10 @@ bool LLTipHandler::processNotification(const LLNotificationPtr& notification, bo
     }
 
     // [FIRE-3522 : SJ] Only show Online/Offline toast when ChatOnlineNotification is enabled or the Friend is one you want to have on/offline notices from
-    if (!gSavedSettings.getBOOL("ChatOnlineNotification") && "FriendOnlineOffline" == notification->getName())
+    // <FS:Luna Witch> Whether friends' log in and log out notices are toasts is decided where they're made (llcallingcard.cpp)
+    //if (!gSavedSettings.getBOOL("ChatOnlineNotification") && "FriendOnlineOffline" == notification->getName())
+    if (!notification->getPayload()[CVFriendNotices::TOAST_KEY].asBoolean() && "FriendOnlineOffline" == notification->getName())
+    // </FS:Luna Witch>
     {
         // [FIRE-3522 : SJ] Only show Online/Offline toast for groups which have enabled "Show notice for this set" and in the settingpage of CS is checked that the messages need to be in Toasts
         if (!(gSavedSettings.getBOOL("FSContactSetsNotificationToast") && LGGContactSets::getInstance()->notifyForFriend(agent_id)))

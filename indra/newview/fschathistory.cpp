@@ -30,6 +30,8 @@
 
 #include "fschathistory.h"
 
+#include "cvfriendnotices.h" // <FS:Luna Witch/>
+
 #include "llavatarnamecache.h"
 #include "llinstantmessage.h"
 
@@ -849,6 +851,7 @@ public:
         // and it's easier to store text directly than trying to get
         // it from a lltextsegment or chat's mEditor
         mText = chat.mText;
+        mHeaderStatus = CVFriendNotices::headerStatus(args[CVFriendNotices::HEADER_STATUS_KEY].asString()); // <FS:Luna Witch/> a friend's "is online"
         mTime = chat.mTime;
 
         //*TODO overly defensive thing, source type should be maintained out there
@@ -940,6 +943,7 @@ public:
                 // If the agent's chat was subject to @shownames=n we should display their anonimized name
                 mFrom = chat.mFromName;
                 mUserNameTextBox->setValue(mFrom);
+                CVFriendNotices::appendHeaderStatus(mUserNameTextBox, mHeaderStatus, mNameStyleParams); // <FS:Luna Witch/>
                 mUserNameTextBox->setToolTip(mFrom);
                 setToolTip(mFrom);
                 updateMinUserNameWidth();
@@ -1309,6 +1313,7 @@ private:
         mFrom = av_name.getDisplayName();
 
         mUserNameTextBox->setValue( LLSD(mFrom) );
+        CVFriendNotices::appendHeaderStatus(mUserNameTextBox, mHeaderStatus, mNameStyleParams); // <FS:Luna Witch/>
         mUserNameTextBox->setToolTip( av_name.getUserName() );
 
         if (gSavedSettings.getBOOL("NameTagShowUsernames") &&
@@ -1335,6 +1340,7 @@ protected:
     LLUICtrl*           mInfoCtrl;
 
     LLUUID              mAvatarID;
+    std::string         mHeaderStatus;  // <FS:Luna Witch/> a friend's "is online", shown after the name
     LLSD                mObjectData;
     EChatSourceType     mSourceType;
     EChatType           mType; // FS:LO FIRE-1439 - Clickable avatar names on local chat radar crossing reports
@@ -1739,6 +1745,9 @@ void FSChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
 
     bool prependNewLineState = !isEmpty();
 
+    // <FS:Luna Witch> With V2 headers, a friend's log in or log out line is only a header: "Name is online - username   time"
+    const bool status_in_header = !use_plain_text_chat_history && !teleport_separator && !args[CVFriendNotices::HEADER_STATUS_KEY].asString().empty();
+
     // compact mode: show a timestamp and name
     if (use_plain_text_chat_history)
     {
@@ -1887,7 +1896,11 @@ void FSChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
             && mLastFromID == chat.mFromID
             && mLastMessageTime.notNull()
             && (new_message_time.secondsSinceEpoch() - mLastMessageTime.secondsSinceEpoch()) < 60.0
-            && mIsLastMessageFromLog == message_from_log)  //distinguish between current and previous chat session's histories
+            // <FS:Luna Witch> A status line always has its own header
+            //&& mIsLastMessageFromLog == message_from_log)  //distinguish between current and previous chat session's histories
+            && mIsLastMessageFromLog == message_from_log  //distinguish between current and previous chat session's histories
+            && !status_in_header)
+            // </FS:Luna Witch>
         {
             view = getSeparator();
             p.top_pad = mTopSeparatorPad;
@@ -1939,6 +1952,12 @@ void FSChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
             {
                 widget_associated_text += chat.mFromName + delimiter;
             }
+            // <FS:Luna Witch> The status line's text, for TAB out of chat history
+            if (status_in_header)
+            {
+                widget_associated_text += chat.mText;
+            }
+            // </FS:Luna Witch>
         }
 
         appendWidget(p, widget_associated_text, false); // <FS:Zi> FIRE-8600: TAB out of chat history
@@ -1946,6 +1965,12 @@ void FSChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
         mLastFromName = chat.mFromName;
         mLastFromID = chat.mFromID;
         mLastMessageTime = new_message_time;
+        // <FS:Luna Witch> What the same person says next gets a header of its own, not this one's
+        if (status_in_header)
+        {
+            mLastMessageTime = LLDate();
+        }
+        // </FS:Luna Witch>
         mIsLastMessageFromLog = message_from_log;
     }
 
@@ -2004,7 +2029,8 @@ void FSChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
     }
 
     // usual messages showing
-    else if (!teleport_separator)
+    //else if (!teleport_separator)
+    else if (!teleport_separator && !status_in_header) // <FS:Luna Witch/> a status line has no body
     {
         std::string message = irc_me ? chat.mText.substr(3) : chat.mText;
 

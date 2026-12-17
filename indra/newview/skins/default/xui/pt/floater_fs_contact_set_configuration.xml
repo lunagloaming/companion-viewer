@@ -24,8 +24,6 @@
 		<text name="label_online">
 			Notificações de online:
 		</text>
-		<check_box label="Mostrar notificações de online de TODOS os amigos como toast" name="ChatOnlineNotification"/>
-		<check_box label="Mostrar notificações de online de TODOS os amigos no chat" name="OnlineOfflinetoNearbyChat"/>
 		<check_box label="Mostrar notificações de online de conjuntos específicos como toast" name="FSContactSetsNotificationToast"/>
 		<check_box label="Mostrar notificações de online de conjuntos específicos no chat" name="FSContactSetsNotificationNearbyChat"/>
 		<text name="label_colors">

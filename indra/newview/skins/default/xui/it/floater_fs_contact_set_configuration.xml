@@ -20,8 +20,6 @@
 		<text name="label_online">
 			Notifiche online:
 		</text>
-		<check_box label="Mostra notifiche per TUTTI gli amici come finestre" name="ChatOnlineNotification"/>
-		<check_box label="Mostra notifiche per TUTTI gli amici in chat locale" name="OnlineOfflinetoNearbyChat"/>
 		<check_box label="Mostra notifiche per alcuni set come finestre" name="FSContactSetsNotificationToast"/>
 		<check_box label="Mostra notifiche per alcuni set in chat locale" name="FSContactSetsNotificationNearbyChat"/>
 		<text name="label_colors">

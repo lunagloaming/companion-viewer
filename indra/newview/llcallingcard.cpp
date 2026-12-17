@@ -58,6 +58,7 @@
 #include "lggcontactsets.h"
 #include "llfloaterreg.h"
 #include "llnotificationmanager.h"
+#include "cvfriendnotices.h" // <FS:Luna Witch/>
 
 ///----------------------------------------------------------------------------
 /// Local function declarations, constants, enums, and typedefs
@@ -782,11 +783,13 @@ void LLAvatarTracker::processNotify(LLMessageSystem* msg, bool online)
     LL_PROFILE_ZONE_SCOPED;
     S32 count = msg->getNumberOfBlocksFast(_PREHASH_AgentBlock);
 
-    // <FS:PP> Attempt to speed up things a little
-    //  bool chat_notify = gSavedSettings.getBOOL("ChatOnlineNotification");
-    static LLCachedControl<bool> ChatOnlineNotification(gSavedSettings, "ChatOnlineNotification");
-    bool chat_notify = ChatOnlineNotification;
-    // </FS:PP>
+    // <FS:Luna Witch> ChatOnlineNotification is replaced by CVFriendLogInNotice, CVFriendLogOutNotice and CVFriendStatusNoticeWhere (cvfriendnotices.h)
+    //// <FS:PP> Attempt to speed up things a little
+    ////  bool chat_notify = gSavedSettings.getBOOL("ChatOnlineNotification");
+    //static LLCachedControl<bool> ChatOnlineNotification(gSavedSettings, "ChatOnlineNotification");
+    //bool chat_notify = ChatOnlineNotification;
+    //// </FS:PP>
+    // </FS:Luna Witch>
 
     LL_DEBUGS() << "Received " << count << " online notifications **** " << LL_ENDL;
     if(count > 0)
@@ -825,8 +828,11 @@ void LLAvatarTracker::processNotify(LLMessageSystem* msg, bool online)
             //[FIX FIRE-3522 : SJ] Notify Online/Offline to Nearby Chat even if chat_notify isnt true
             // <FS:PP> Attempt to speed up things a little
             // if(chat_notify||LGGContactSets::getInstance()->notifyForFriend(agent_id)||gSavedSettings.getBOOL("OnlineOfflinetoNearbyChat"))
-            static LLCachedControl<bool> OnlineOfflinetoNearbyChat(gSavedSettings, "OnlineOfflinetoNearbyChat");
-            if(chat_notify || LGGContactSets::getInstance()->notifyForFriend(agent_id) || OnlineOfflinetoNearbyChat)
+            // <FS:Luna Witch> Log in and log out notices are chosen apart; where they show is a separate setting
+            //static LLCachedControl<bool> OnlineOfflinetoNearbyChat(gSavedSettings, "OnlineOfflinetoNearbyChat");
+            //if(chat_notify || LGGContactSets::getInstance()->notifyForFriend(agent_id) || OnlineOfflinetoNearbyChat)
+            if (CVFriendNotices::wanted(online) || LGGContactSets::getInstance()->notifyForFriend(agent_id))
+            // </FS:Luna Witch>
             // </FS:PP>
             {
                 // Look up the name of this agent for the notification
@@ -864,6 +870,11 @@ static void on_avatar_name_cache_notify(const LLUUID& agent_id,
 
     LLNotificationPtr notification;
 
+    // <FS:Luna Witch> All friends' notices as toasts or in the console; the toast handler reads the payload
+    const bool notify_all_friends = CVFriendNotices::wanted(online);
+    payload[CVFriendNotices::TOAST_KEY] = CVFriendNotices::asToast(notify_all_friends, CVFriendNotices::where());
+    // </FS:Luna Witch>
+
     if (online)
     {
         make_ui_sound("UISndFriendOnline"); // <FS:PP> FIRE-2731: Online/offline sound alert for friends
@@ -889,27 +900,33 @@ static void on_avatar_name_cache_notify(const LLUUID& agent_id,
     // online/offline times to be referenced in chat & logged.
     // [FIRE-3522 : SJ] Only show Online/Offline toast for groups which have enabled "Show notice for this set" and in the settingpage of CS is checked that the messages need to be in Toasts
     //                  or for groups which have enabled "Show notice for this set" and in the settingpage of CS is checked that the messages need to be in Nearby Chat
-    static LLCachedControl<bool> OnlineOfflinetoNearbyChat(gSavedSettings, "OnlineOfflinetoNearbyChat");
+    // <FS:Luna Witch> In the console (and nearby chat) per CVFriendStatusNoticeWhere; "in nearby chat only" is gone
+    //static LLCachedControl<bool> OnlineOfflinetoNearbyChat(gSavedSettings, "OnlineOfflinetoNearbyChat");
     static LLCachedControl<bool> FSContactSetsNotificationNearbyChat(gSavedSettings, "FSContactSetsNotificationNearbyChat");
-    if ((OnlineOfflinetoNearbyChat) || (FSContactSetsNotificationNearbyChat && LGGContactSets::getInstance()->notifyForFriend(agent_id)))
+    //if ((OnlineOfflinetoNearbyChat) || (FSContactSetsNotificationNearbyChat && LGGContactSets::getInstance()->notifyForFriend(agent_id)))
+    if (CVFriendNotices::inConsole(notify_all_friends, CVFriendNotices::where()) || (FSContactSetsNotificationNearbyChat && LGGContactSets::getInstance()->notifyForFriend(agent_id)))
+    // </FS:Luna Witch>
     {
-        static LLCachedControl<bool> history_only(gSavedSettings, "OnlineOfflinetoNearbyChatHistory"); // LO - Adding a setting to show online/offline notices only in chat history. Helps prevent your screen from being filled with online notices on login.
+        //static LLCachedControl<bool> history_only(gSavedSettings, "OnlineOfflinetoNearbyChatHistory"); // LO - Adding a setting to show online/offline notices only in chat history. Helps prevent your screen from being filled with online notices on login. // <FS:Luna Witch/>
         LLChat chat;
         chat.mText = (online ? LLTrans::getString("FriendOnlineNotification") : LLTrans::getString("FriendOfflineNotification"));
         chat.mSourceType = CHAT_SOURCE_SYSTEM;
         chat.mChatType = CHAT_TYPE_RADAR;
         chat.mFromID = agent_id;
         chat.mFromName = used_name;
-        if (history_only)
-        {
-            FSFloaterNearbyChat* nearby_chat = LLFloaterReg::getTypedInstance<FSFloaterNearbyChat>("fs_nearby_chat", LLSD());
-            nearby_chat->addMessage(chat, true, LLSD());
-        }
-        else
+        // <FS:Luna Witch> Always the console too; with V2 headers the status goes in the header, with no line beneath
+        //if (history_only)
+        //{
+        //    FSFloaterNearbyChat* nearby_chat = LLFloaterReg::getTypedInstance<FSFloaterNearbyChat>("fs_nearby_chat", LLSD());
+        //    nearby_chat->addMessage(chat, true, LLSD());
+        //}
+        //else
         {
             args["ONLINE_STATUS"] = true;
+            args[CVFriendNotices::HEADER_STATUS_KEY] = chat.mText;
             LLNotificationsUI::LLNotificationManager::instance().onChat(chat, args);
         }
+        // </FS:Luna Witch>
 
         // <FS:PP> FIRE-10178: Keyword Alerts in group IM do not work unless the group is in the foreground (notification on receipt of IM)
         chat.mText = notify_msg;

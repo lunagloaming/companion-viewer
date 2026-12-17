@@ -32,8 +32,6 @@
 		<text name="label_online">
 			Online-Benachrichtigungen:
 		</text>
-		<check_box label="Online-Meldungen für ALLE Freunde als Toasts anzeigen" name="ChatOnlineNotification"/>
-		<check_box label="Online-Meldungen für ALLE Freunde im Chat anzeigen" name="OnlineOfflinetoNearbyChat"/>
 		<check_box label="Online-Meldungen für bestimmte Sets als Toasts anzeigen" name="FSContactSetsNotificationToast"/>
 		<check_box label="Online-Meldungen für bestimmte Sets im Chat anzeigen" name="FSContactSetsNotificationNearbyChat"/>
 		<text name="label_colors">

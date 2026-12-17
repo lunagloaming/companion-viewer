@@ -2716,7 +2716,7 @@ void LLFloaterPreference::setPersonalInfo(const std::string& visibility, bool im
     }
 
     getChild<LLUICtrl>("online_searchresults")->setEnabled(true);
-    getChildView("friends_online_notify_checkbox")->setEnabled(true);
+    //getChildView("friends_online_notify_checkbox")->setEnabled(true); // <FS:Luna Witch/> gone: replaced by CVFriendLogInNotice and friends, always enabled
     getChild<LLUICtrl>("online_visibility")->setValue(mOriginalHideOnlineStatus);
     getChild<LLUICtrl>("online_visibility")->setLabelArg("[DIR_VIS]", mDirectoryVisibility);
     getChildView("favorites_on_login_check")->setEnabled(true);

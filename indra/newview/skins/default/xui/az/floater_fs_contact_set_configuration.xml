@@ -21,8 +21,6 @@
 		<text name="label_online">
 			Status bildirişi:
 		</text>
-		<check_box label="BÜTÜN dostlar üçün daxil olma bildirişlərini tost kimi göstərin" name="ChatOnlineNotification" />
-		<check_box label="BÜTÜN dostlar üçün daxil olma bildirişlərini ümumi söhbətdə göstərin " name="OnlineOfflinetoNearbyChat" />
 		<check_box label="Müəyyən Dəstlər üçün daxil olma bildirişlərini tost kimi göstərin" name="FSContactSetsNotificationToast" />
 		<check_box label="Müəyyən Dəstlər üçün daxil olma bildirişlərini ümumi söhbətdə göstərin" name="FSContactSetsNotificationNearbyChat" />
 		<text name="label_colors">
