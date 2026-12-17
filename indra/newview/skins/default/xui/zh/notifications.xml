@@ -6122,4 +6122,10 @@ https://wiki.firestormviewer.org/fs_media#one_or_more_viewer_processes_are_curre
 	<notification name="ExternalEditorServerStopped">
 		外部編輯器伺服器已停止。
 	</notification>
+	<!-- <FS:Luna Witch> New release notice -->
+	<notification name="CVNewRelease">
+		有更新版本的 Companion Viewer 已發佈。
+		<usetemplate ignoretext="有更新版本的 Companion Viewer 發佈時（也會停止向 GitHub 查詢）" name="okignore" yestext="OK"/>
+	</notification>
+	<!-- </FS:Luna Witch> -->
 </notifications>

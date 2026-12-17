@@ -210,6 +210,7 @@
 #include "fsfloatergrouptitles.h"
 #include "fsfloaterimport.h"
 #include "fsfloaterim.h"
+#include "cvnewrelease.h" // <FS:Luna Witch/> New release notice
 #include "fsfloaterimcontainer.h"
 #include "fsfloaterpartialinventory.h"
 #include "fsfloaterplacedetails.h"
@@ -480,6 +481,7 @@ void LLViewerFloaterReg::registerFloaters()
     //LLFloaterReg::add("impanel", "floater_im_session.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterIMSession>);
     //LLFloaterReg::add("im_container", "floater_im_container.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterIMContainer>);
     LLFloaterReg::add("fs_impanel", "floater_fs_im_session.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterIM>);
+    LLFloaterReg::add("cv_new_release", "floater_cv_new_release.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<CVFloaterNewRelease>); // <FS:Luna Witch/>
     LLFloaterReg::add("fs_im_container", "floater_fs_im_container.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterIMContainer>);
     // <FS:Ansariel> [FS communication UI]
     LLFloaterReg::add("im_well_window", "floater_sys_well.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLIMWellWindow>);

@@ -97,6 +97,8 @@ set(viewer_SOURCE_FILES
     aoengine.cpp
     aoset.cpp
     chatbar_as_cmdline.cpp
+    cvnewrelease.cpp # <FS:Luna Witch/>
+    cvnewreleaseversion.cpp # <FS:Luna Witch/>
     daeexport.cpp
     dialogstack.cpp
     exoflickr.cpp
@@ -971,6 +973,7 @@ set(viewer_HEADER_FILES
     aoengine.h
     aoset.h
     chatbar_as_cmdline.h
+    cvnewrelease.h # <FS:Luna Witch/>
     daeexport.h
     dialogstack.h
     exoflickr.h
@@ -3096,6 +3099,7 @@ if (LL_TESTS)
   # This creates a separate test project per file listed.
   include(LLAddBuildTest)
   SET(viewer_TEST_SOURCE_FILES
+    cvnewreleaseversion.cpp # <FS:Luna Witch/>
     llagentaccess.cpp
     llchatservicehistorycore.cpp
     llconversationlog.cpp
