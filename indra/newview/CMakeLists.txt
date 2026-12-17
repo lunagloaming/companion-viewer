@@ -3106,6 +3106,7 @@ if (LL_TESTS)
   SET(viewer_TEST_SOURCE_FILES
     cvchatnames.cpp # <FS:Luna Witch/>
     cvchatpatterns.cpp # <FS:Luna Witch/>
+    cvfloatergreetingstabs.cpp # <FS:Luna Witch/>
     llagentaccess.cpp
     llchatservicehistorycore.cpp
     llconversationlog.cpp
@@ -3189,6 +3190,11 @@ if (LL_TESTS)
     LL_TEST_ADDITIONAL_SOURCE_FILES
     tests/llviewertexture_stub.cpp
   )
+
+  # <FS:Luna Witch> The tabs show names as the chat name code reads them
+  set_source_files_properties(cvfloatergreetingstabs.cpp PROPERTIES
+    LL_TEST_ADDITIONAL_SOURCE_FILES "cvchatnames.cpp")
+  # </FS:Luna Witch>
 
   set_source_files_properties(
     lllogininstance.cpp
