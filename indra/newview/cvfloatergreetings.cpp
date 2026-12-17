@@ -29,7 +29,6 @@
 
 #include "cvfloatergreetings.h"
 
-#include "cvchatnames.h"
 #include "cvchatpatterns.h"
 #include "lllineeditor.h"
 #include "llpanel.h"
@@ -37,77 +36,6 @@
 #include "lltextbox.h"
 #include "lluictrlfactory.h"
 #include "lltexteditor.h"
-
-#include <algorithm>
-
-namespace
-{
-    std::vector<CVGreetingsTab>& registered()
-    {
-        static std::vector<CVGreetingsTab> tabs;
-        return tabs;
-    }
-
-    std::vector<std::string> splitLines(const std::string& text)
-    {
-        std::vector<std::string> patterns;
-        std::string line;
-        for (char c : text)
-        {
-            if (c == '\n')
-            {
-                if (!line.empty())
-                {
-                    patterns.push_back(line);
-                }
-                line.clear();
-            }
-            else if (c != '\r')
-            {
-                line += c;
-            }
-        }
-        if (!line.empty())
-        {
-            patterns.push_back(line);
-        }
-        return patterns;
-    }
-
-    std::string joinLines(const std::vector<std::string>& lines)
-    {
-        std::string text;
-        for (const std::string& line : lines)
-        {
-            if (!text.empty())
-            {
-                text += '\n';
-            }
-            text += line;
-        }
-        return text;
-    }
-}
-
-void CVFloaterGreetings::addTab(CVGreetingsTab tab)
-{
-    auto& tabs = registered();
-    tabs.push_back(std::move(tab));
-    std::stable_sort(tabs.begin(), tabs.end(), [](const CVGreetingsTab& a, const CVGreetingsTab& b) { return a.mOrder < b.mOrder; });
-}
-
-std::string CVFloaterGreetings::nameWords(const std::string& text)
-{
-    std::string names;
-    for (const LLWString& word : CVChatNames::chatWords(text))
-    {
-        if (!CVChatNames::isFillerWord(word))
-        {
-            names += (names.empty() ? "" : ", ") + wstring_to_utf8str(word);
-        }
-    }
-    return names;
-}
 
 CVFloaterGreetings::CVFloaterGreetings(const LLSD& key)
     : LLFloater(key)
@@ -117,9 +45,9 @@ CVFloaterGreetings::CVFloaterGreetings(const LLSD& key)
 bool CVFloaterGreetings::postBuild()
 {
     LLTabContainer* container = getChild<LLTabContainer>("greetings_tabs");
-    const auto& tabs = registered();
-    mTabs.reserve(tabs.size()); // the callbacks hold indexes into it
-    for (const CVGreetingsTab& registered_tab : tabs)
+    const auto& registered_tabs = tabs();
+    mTabs.reserve(registered_tabs.size()); // the callbacks hold indexes into it
+    for (const CVGreetingsTab& registered_tab : registered_tabs)
     {
         LLPanel::Params params;
         LLPanel* panel = LLUICtrlFactory::create<LLPanel>(params);
