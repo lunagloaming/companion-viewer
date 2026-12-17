@@ -835,6 +835,44 @@ bool LLWindowSDL::setCursorPosition(const LLCoordWindow position)
     return true;
 }
 
+// <FS:Luna Witch> [LLBUG] While a drag holds the mouse (the cursor hidden: camera, grab, mouselook), SDL's
+// relative mode reports the device's own motion. The viewer used to take the difference of cursor positions and
+// warp the cursor back to the centre each frame; a position reported before the warp took effect (common under
+// XWayland, and at low frame rates) read as a jump across half the window. The warps still happen, but in
+// relative mode they only move SDL's own idea of the position (SDL_HINT_MOUSE_RELATIVE_WARP_MOTION is off).
+bool LLWindowSDL::getCursorDelta(LLCoordCommon* delta) const
+{
+    if (!delta || !mRelativeMouseMode)
+    {
+        return false;
+    }
+    *delta = mMouseFrameDelta;
+    return true;
+}
+
+void LLWindowSDL::setRelativeMouseMode(bool enabled)
+{
+    if (!mWindow || enabled == mRelativeMouseMode)
+    {
+        return;
+    }
+    if (!SDL_SetWindowRelativeMouseMode(mWindow, enabled))
+    {
+        LL_WARNS_ONCE("Window") << "Relative mouse mode " << (enabled ? "on" : "off") << " failed: " << SDL_GetError() << LL_ENDL;
+        if (enabled)
+        {
+            // Positions, as before
+            return;
+        }
+    }
+    LL_DEBUGS("Window") << "Relative mouse mode " << (enabled ? "on" : "off") << LL_ENDL;
+    mRelativeMouseMode = enabled;
+    mRelativeMouseX = 0.f;
+    mRelativeMouseY = 0.f;
+    mMouseFrameDelta = LLCoordCommon(0, 0);
+}
+// </FS:Luna Witch>
+
 bool LLWindowSDL::getCursorPosition(LLCoordWindow *position)
 {
     //Point cursor_point;
@@ -1250,6 +1288,19 @@ void LLWindowSDL::gatherInput(bool app_has_focus)
 
     updateCursor();
 
+    // <FS:Luna Witch> [LLBUG] This frame's share of the held mouse's motion, scaled to GL pixels and flipped as
+    // convertCoords does for positions; fractions of a pixel carry over to the next frame
+    if (mRelativeMouseMode)
+    {
+        const F32 pixel_scale = SDL_GetWindowPixelDensity(mWindow);
+        const S32 dx = lltrunc(mRelativeMouseX * pixel_scale);
+        const S32 dy = lltrunc(mRelativeMouseY * pixel_scale);
+        mRelativeMouseX -= (F32)dx / pixel_scale;
+        mRelativeMouseY -= (F32)dy / pixel_scale;
+        mMouseFrameDelta = LLCoordCommon(dx, -dy);
+    }
+    // </FS:Luna Witch>
+
     LLGameControl::processEvents(app_has_focus);
 
     // This is a good time to stop flashing the icon if our mFlashTimer has
@@ -1267,6 +1318,13 @@ SDL_AppResult LLWindowSDL::handleEvent(const SDL_Event& event, bool app_has_focu
     {
         case SDL_EVENT_MOUSE_MOTION:
         {
+            // <FS:Luna Witch> [LLBUG] While the mouse is held, its motion as SDL measures it (see getCursorDelta)
+            if (mRelativeMouseMode)
+            {
+                mRelativeMouseX += event.motion.xrel;
+                mRelativeMouseY += event.motion.yrel;
+            }
+            // </FS:Luna Witch>
             LLCoordWindow winCoord(llfloor(event.motion.x), llfloor(event.motion.y));
             LLCoordGL openGlCoord;
             convertCoords(winCoord, &openGlCoord);

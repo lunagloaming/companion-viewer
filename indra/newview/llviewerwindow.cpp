@@ -2882,6 +2882,7 @@ void LLViewerWindow::setCursor( ECursorType c )
 
 void LLViewerWindow::showCursor()
 {
+    mWindow->setRelativeMouseMode(false); // <FS:Luna Witch/> [LLBUG] the drag is over: the cursor's position counts again
     mWindow->showCursor();
 
     mCursorHidden = false;
@@ -2891,6 +2892,7 @@ void LLViewerWindow::hideCursor()
 {
     // And hide the cursor
     mWindow->hideCursor();
+    mWindow->setRelativeMouseMode(true); // <FS:Luna Witch/> [LLBUG] the cursor is hidden for a drag: its motion comes from the device
 
     mCursorHidden = true;
 }
@@ -4545,15 +4547,33 @@ void LLViewerWindow::updateLayout()
 
 void LLViewerWindow::updateMouseDelta()
 {
-#if LL_WINDOWS
+    // <FS:Luna Witch> [LLBUG] The window's own measure of the motion where it has one (Windows; Linux while the
+    // mouse is held), not the difference of positions: after moveCursorToCenter, a position reported before
+    // the warp took effect read as a jump of half the window, and the camera snapped (straight down, at the
+    // 1 degree limit of LLAgentCamera::cameraOrbitOver).
+//#if LL_WINDOWS
+//    LLCoordCommon delta;
+//    mWindow->getCursorDelta(&delta);
+//    S32 dx = delta.mX;
+//    S32 dy = delta.mY;
+//#else
+//    S32 dx = lltrunc((F32) (mCurrentMousePoint.mX - mLastMousePoint.mX) * LLUI::getScaleFactor().mV[VX]);
+//    S32 dy = lltrunc((F32) (mCurrentMousePoint.mY - mLastMousePoint.mY) * LLUI::getScaleFactor().mV[VY]);
+//#endif
+    S32 dx;
+    S32 dy;
     LLCoordCommon delta;
-    mWindow->getCursorDelta(&delta);
-    S32 dx = delta.mX;
-    S32 dy = delta.mY;
-#else
-    S32 dx = lltrunc((F32) (mCurrentMousePoint.mX - mLastMousePoint.mX) * LLUI::getScaleFactor().mV[VX]);
-    S32 dy = lltrunc((F32) (mCurrentMousePoint.mY - mLastMousePoint.mY) * LLUI::getScaleFactor().mV[VY]);
-#endif
+    if (mWindow->getCursorDelta(&delta))
+    {
+        dx = delta.mX;
+        dy = delta.mY;
+    }
+    else
+    {
+        dx = lltrunc((F32) (mCurrentMousePoint.mX - mLastMousePoint.mX) * LLUI::getScaleFactor().mV[VX]);
+        dy = lltrunc((F32) (mCurrentMousePoint.mY - mLastMousePoint.mY) * LLUI::getScaleFactor().mV[VY]);
+    }
+    // </FS:Luna Witch>
 
     //RN: fix for asynchronous notification of mouse leaving window not working
     LLCoordWindow mouse_pos;

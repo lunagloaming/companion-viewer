@@ -82,6 +82,10 @@ public:
     bool setCursorPosition(LLCoordWindow position) override;
 
     bool getCursorPosition(LLCoordWindow *position) override;
+    // <FS:Luna Witch> [LLBUG] While the mouse is held, SDL's relative mode: motion straight from the device
+    bool getCursorDelta(LLCoordCommon* delta) const override;
+    void setRelativeMouseMode(bool enabled) override;
+    // </FS:Luna Witch>
     bool isWrapMouse() const override { return true; }
     void showCursor() override;
     void hideCursor() override;
@@ -238,6 +242,13 @@ private:
     std::list<SDL_Window*> mDeadOSRWindows;
 
     bool mUseLegacyCursors; // <FS:LO> Legacy cursor setting from main program
+
+    // <FS:Luna Witch> [LLBUG] The held mouse's motion, summed from SDL's events and handed out a frame at a time
+    bool mRelativeMouseMode = false;
+    F32 mRelativeMouseX = 0.f;          // not handed out yet, in window units (y down)
+    F32 mRelativeMouseY = 0.f;
+    LLCoordCommon mMouseFrameDelta;     // the last frame's, in GL pixels as positions are (y up)
+    // </FS:Luna Witch>
 
     void tryFindFullscreenSize(int &aWidth, int &aHeight);
 

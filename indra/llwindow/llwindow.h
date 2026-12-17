@@ -104,9 +104,18 @@ public:
 
     virtual bool setCursorPosition(LLCoordWindow position) = 0;
     virtual bool getCursorPosition(LLCoordWindow *position) = 0;
-#if LL_WINDOWS && !LL_SDL_WINDOW
-    virtual bool getCursorDelta(LLCoordCommon* delta) const = 0;
-#endif
+    // <FS:Luna Witch> [LLBUG] A window may measure mouse motion itself (Windows always, SDL while the mouse is
+    // held), so the viewer doesn't have to work it out from cursor positions, where a warp to the centre that
+    // lands late reads as a jump across the window.
+//#if LL_WINDOWS && !LL_SDL_WINDOW
+//    virtual bool getCursorDelta(LLCoordCommon* delta) const = 0;
+//#endif
+    // How far the mouse moved in the last frame (y up), if the window measures it; false if it doesn't
+    virtual bool getCursorDelta(LLCoordCommon* delta) const { return false; }
+    // The mouse is held while the cursor is hidden for a drag (camera, grab, mouselook): report its motion
+    // straight from the device, wherever the cursor would be
+    virtual void setRelativeMouseMode(bool enabled) {}
+    // </FS:Luna Witch>
     virtual bool isWrapMouse() const = 0;
     virtual void showCursor() = 0;
     virtual void hideCursor() = 0;
