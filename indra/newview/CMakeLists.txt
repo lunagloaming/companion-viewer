@@ -163,6 +163,7 @@ set(viewer_SOURCE_FILES
     cvchatnames.cpp # <FS:Luna Witch/>
     cvchatpatterns.cpp # <FS:Luna Witch/>
     cvfloatergreetings.cpp # <FS:Luna Witch/>
+    cvfloatergreetingstabs.cpp # <FS:Luna Witch/>
     fslslbridge.cpp
     fslslbridgerequest.cpp
     fslslpreproc.cpp
@@ -3117,6 +3118,7 @@ if (LL_TESTS)
     cvradartipline.cpp # <FS:Luna Witch/>
     cvchatnames.cpp # <FS:Luna Witch/>
     cvchatpatterns.cpp # <FS:Luna Witch/>
+    cvfloatergreetingstabs.cpp # <FS:Luna Witch/>
     cvradarchecks.cpp # <FS:Luna Witch/>
     cvradarhooks.cpp # <FS:Luna Witch/>
     cvradarlog.cpp # <FS:Luna Witch/>
@@ -3207,6 +3209,11 @@ if (LL_TESTS)
   # <FS:Luna Witch> The ticks register with the radar hooks
   set_source_files_properties(cvradarchecks.cpp PROPERTIES
     LL_TEST_ADDITIONAL_SOURCE_FILES "cvradarhooks.cpp")
+  # </FS:Luna Witch>
+
+  # <FS:Luna Witch> The tabs show names as the chat name code reads them
+  set_source_files_properties(cvfloatergreetingstabs.cpp PROPERTIES
+    LL_TEST_ADDITIONAL_SOURCE_FILES "cvchatnames.cpp")
   # </FS:Luna Witch>
 
   set_source_files_properties(

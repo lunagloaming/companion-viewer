@@ -55,11 +55,20 @@ struct CVGreetingsTab
 class CVFloaterGreetings : public LLFloater
 {
 public:
+    // These, the tabs and the lines of a list, are in cvfloatergreetingstabs.cpp, which links without the
+    // viewer so it can be tested.
+
     // From a feature's own file, at startup
     static void addTab(CVGreetingsTab tab);
+    // In the order they are shown
+    static const std::vector<CVGreetingsTab>& tabs();
 
     // The words of a line that could be names, once filler words are left out, for the tabs' results
     static std::string nameWords(const std::string& text);
+
+    // A list's text, one pattern a line: the lines that aren't empty, and back
+    static std::vector<std::string> splitLines(const std::string& text);
+    static std::string joinLines(const std::vector<std::string>& lines);
 
     CVFloaterGreetings(const LLSD& key);
     bool postBuild() override;
