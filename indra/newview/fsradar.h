@@ -112,7 +112,7 @@ protected:
     void initSingleton() override;
 
 private:
-    friend class CVRadarRefresh; // <FS:Luna Witch/> our features rebuild the list at once after a change (cvradarhooks.cpp)
+    friend class CVRadarRefresh; // <FS:Luna Witch/> our features rebuild the list at once after a change (cvradarlist.cpp)
     void updateRadarList();
     void updateTracking();
     void checkTracking();

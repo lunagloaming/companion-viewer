@@ -29,11 +29,6 @@
 
 #include "cvradarhooks.h"
 
-#include "fsradar.h"
-#include "llcallbacklist.h"
-#include "llscrolllistctrl.h"
-#include "llscrolllistitem.h"
-
 #include <vector>
 
 namespace
@@ -63,7 +58,6 @@ namespace
         std::vector<CVRadarHooks::MenuCallback> mMenus;
         std::vector<std::function<void(const LLChat&, std::string_view)>> mNearbyChat;
         std::vector<std::function<void(std::string_view, std::string_view)>> mObjectIM;
-        bool mRefreshQueued = false;
     };
 
     Registry& registry()
@@ -84,27 +78,7 @@ namespace
         }
         return nullptr;
     }
-
-    S32 listGroup(const LLUUID& id)
-    {
-        LLColor4 colour;
-        const Highlight* highlight = highlightOf(id, colour);
-        return highlight ? highlight->mListGroup : CVRadarHooks::LIST_GROUP_NORMAL;
-    }
 }
-
-// FSRadar's friend: it may call FSRadar::updateRadarList
-class CVRadarRefresh
-{
-public:
-    static void refresh()
-    {
-        if (FSRadar::instanceExists())
-        {
-            FSRadar::getInstance()->updateRadarList();
-        }
-    }
-};
 
 void CVRadarHooks::onUpdateStarted(std::function<void(time_t)> callback) { registry().mUpdateStarted.push_back(std::move(callback)); }
 void CVRadarHooks::onAvatarSeen(std::function<void(const LLUUID&, F32, F32, time_t, time_t&)> callback) { registry().mAvatarSeen.push_back(std::move(callback)); }
@@ -116,18 +90,16 @@ void CVRadarHooks::onMenu(MenuCallback callback) { registry().mMenus.push_back(s
 void CVRadarHooks::onNearbyChat(std::function<void(const LLChat&, std::string_view)> callback) { registry().mNearbyChat.push_back(std::move(callback)); }
 void CVRadarHooks::onObjectIM(std::function<void(std::string_view, std::string_view)> callback) { registry().mObjectIM.push_back(std::move(callback)); }
 
-void CVRadarHooks::refreshSoon()
+bool CVRadarHooks::hasHighlights()
 {
-    if (registry().mRefreshQueued)
-    {
-        return;
-    }
-    registry().mRefreshQueued = true;
-    doOnIdleOneTime([]()
-    {
-        registry().mRefreshQueued = false;
-        CVRadarRefresh::refresh();
-    });
+    return !registry().mHighlights.empty();
+}
+
+S32 CVRadarHooks::listGroup(const LLUUID& id)
+{
+    LLColor4 colour;
+    const Highlight* highlight = highlightOf(id, colour);
+    return highlight ? highlight->mListGroup : LIST_GROUP_NORMAL;
 }
 
 void CVRadarHooks::updateStarted(time_t now)
@@ -170,27 +142,6 @@ void CVRadarHooks::addColumnBits(std::map<std::string, U32>& bits)
     {
         bits[column.mName] = column.mBit;
     }
-}
-
-void CVRadarHooks::setUpList(LLScrollListCtrl* list)
-{
-    if (registry().mHighlights.empty())
-    {
-        return;
-    }
-    // Groups first, whatever the column and in either direction; within a group, the column as Linden Lab's
-    // own sort compares it.
-    list->setSortCallback([list](S32 column, const LLScrollListItem* item1, const LLScrollListItem* item2) -> S32
-    {
-        const S32 group1 = listGroup(item1->getUUID());
-        const S32 group2 = listGroup(item2->getUUID());
-        if (group1 != group2)
-        {
-            // The list multiplies the result by -1 for a descending sort.
-            return list->getSortAscending() ? group1 - group2 : group2 - group1;
-        }
-        return LLStringUtil::compareDict(item1->getColumn(column)->getValue().asString(), item2->getColumn(column)->getValue().asString());
-    });
 }
 
 void CVRadarHooks::addCells(const LLUUID& id, LLSD& columns)

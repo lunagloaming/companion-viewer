@@ -99,6 +99,7 @@ set(viewer_SOURCE_FILES
     chatbar_as_cmdline.cpp
     cvradarchecks.cpp # <FS:Luna Witch/>
     cvradarhooks.cpp # <FS:Luna Witch/>
+    cvradarlist.cpp # <FS:Luna Witch/>
     cvradarlog.cpp # <FS:Luna Witch/>
     daeexport.cpp
     dialogstack.cpp
