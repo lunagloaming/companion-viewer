@@ -27,6 +27,8 @@
 #include "llviewerprecompiledheaders.h"
 #include "llinventorybridge.h"
 
+#include "cvaddnotwear.h" // <FS:Luna Witch/>
+
 // external projects
 #include "lltransfersourceasset.h"
 #include "llavatarnamecache.h"  // IDEVO
@@ -807,9 +809,10 @@ void disable_context_entries_if_present(LLMenuGL& menu,
     }
 }
 void hide_context_entries(LLMenuGL& menu,
-                          const menuentry_vec_t &entries_to_show,
+                          const menuentry_vec_t &entries_to_show_in, // <FS:Luna Witch/> was entries_to_show
                           const menuentry_vec_t &disabled_entries)
 {
+    const menuentry_vec_t entries_to_show = CVAddNotWear::itemEntries(entries_to_show_in); // <FS:Luna Witch/> Add, not Wear
     const LLView::child_list_t *list = menu.getChildList();
 
     // For removing double separators or leading separator.  Start at true so that
@@ -5432,6 +5435,7 @@ void LLFolderBridge::buildContextMenuFolderOptions(U32 flags,   menuentry_vec_t&
                 disabled_items.push_back(std::string("Replace Outfit"));
             }
         }
+        CVAddNotWear::folderEntries(items, type == LLFolderType::FT_OUTFIT); // <FS:Luna Witch/> Add To Outfit, not Replace Outfit
         if (is_agent_inventory)
         {
             items.push_back(std::string("Folder Wearables Separator"));

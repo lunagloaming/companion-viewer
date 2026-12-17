@@ -38,6 +38,7 @@
 #include "llfloaterworldmap.h"
 #include "llfriendcard.h"
 #include "llinventorybridge.h"
+#include "cvaddnotwear.h" // <FS:Luna Witch/>
 #include "llinventoryfunctions.h"
 #include "llinventorymodel.h"
 #include "lllandmarkactions.h"
@@ -699,6 +700,7 @@ void LLInventoryGalleryContextMenu::updateMenuItemsVisibility(LLContextMenu* men
                 {
                     disabled_items.push_back(std::string("Replace Outfit"));
                 }
+                CVAddNotWear::folderEntries(items, folder_type == LLFolderType::FT_OUTFIT); // <FS:Luna Witch/> Add To Outfit, not Replace Outfit
             }
             if (is_agent_inventory)
             {

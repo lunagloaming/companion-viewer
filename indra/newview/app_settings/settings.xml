@@ -3807,6 +3807,17 @@
       <key>Value</key>
       <integer>1</integer>
     </map>
+    <key>CVShowWearWhereAddExists</key>
+    <map>
+      <key>Comment</key>
+      <string>Show Wear (put on in place of what is worn there) beside Add in inventory, outfit, object and folder menus, and put things dropped onto the avatar on in place (Ctrl: add). Off: only Add is shown, and dropped things are added (Ctrl: in place). The pie menu's slice is Add either way.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
     <key>CurrentlyUsingBakesOnMesh</key>
     <map>
       <key>Comment</key>

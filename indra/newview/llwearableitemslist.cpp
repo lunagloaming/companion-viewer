@@ -28,6 +28,8 @@
 
 #include "llwearableitemslist.h"
 
+#include "cvaddnotwear.h" // <FS:Luna Witch/>
+
 #include "fsfloaterwearablefavorites.h"
 
 #include "lliconctrl.h"
@@ -1440,7 +1442,11 @@ void LLWearableItemsList::ContextMenu::updateItemsVisibility(LLContextMenu* menu
     bool show_create_new = mParent ? mParent->showCreateNew() : true; // <FS:Ansariel> Optional "Create new" menu item
 
     // *TODO: eliminate multiple traversals over the menu items
-    setMenuItemVisible(menu, "wear_wear",           n_already_worn == 0 && n_worn == 0 && can_be_worn);
+    // <FS:Luna Witch> Add rather than Wear (replace), where Add is offered
+    //setMenuItemVisible(menu, "wear_wear",           n_already_worn == 0 && n_worn == 0 && can_be_worn);
+    setMenuItemVisible(menu, "wear_wear",           n_already_worn == 0 && n_worn == 0 && can_be_worn
+                                                    && CVAddNotWear::showWear(wear_add_visible));
+    // </FS:Luna Witch>
 //  setMenuItemEnabled(menu, "wear_wear",           n_already_worn == 0 && n_worn == 0);
     setMenuItemVisible(menu, "wear_add",            wear_add_visible);
 //  setMenuItemEnabled(menu, "wear_add",            LLAppearanceMgr::instance().canAddWearables(ids));
