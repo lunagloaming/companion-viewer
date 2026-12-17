@@ -600,9 +600,17 @@ LLGLTFMaterial* LLTextureEntry::getGLTFRenderMaterial() const
         return mGLTFRenderMaterial;
     }
 
+    // <FS:Luna Witch> Log the object whose face has a PBR override but no render material
+    if (sRenderMaterialMissingCallback && getGLTFMaterialOverride() && !getGLTFMaterialOverride()->isClearedForBaseMaterial())
+    {
+        sRenderMaterialMissingCallback(this);
+    }
+    // </FS:Luna Witch>
     llassert(getGLTFMaterialOverride() == nullptr || getGLTFMaterialOverride()->isClearedForBaseMaterial());
     return getGLTFMaterial();
 }
+
+void (*LLTextureEntry::sRenderMaterialMissingCallback)(const LLTextureEntry* entry) = nullptr; // <FS:Luna Witch/>
 
 S32 LLTextureEntry::setGLTFRenderMaterial(LLGLTFMaterial* mat)
 {

@@ -51,6 +51,8 @@
 
 #include <unordered_set>
 
+#include "cvmissingasset.h" // <FS:Luna Witch/> Missing material placeholder
+
 LLGLTFMaterialList gGLTFMaterialList;
 
 LLGLTFMaterialList::modify_queue_t LLGLTFMaterialList::sModifyQueue;
@@ -526,6 +528,15 @@ void LLGLTFMaterialList::onAssetLoadComplete(const LLUUID& id, LLAssetType::ETyp
     if (status != LL_ERR_NOERR)
     {
         LL_WARNS("GLTF") << "Error getting material asset data: " << LLAssetStorage::getErrorString(status) << " (" << status << ") for asset " << id << LL_ENDL;
+        // <FS:Luna Witch> Missing material placeholder: a plain grey material, treated as loaded
+        if (CVMissingAsset::materialGivenUp(id, asset_data->mMaterial,
+                llformat("asset request failed: %s (%d)", LLAssetStorage::getErrorString(status), status)))
+        {
+            asset_data->mMaterial->materialComplete(true);
+            delete asset_data;
+            return;
+        }
+        // </FS:Luna Witch>
         asset_data->mMaterial->materialComplete(false);
         delete asset_data;
     }
@@ -608,6 +619,7 @@ void LLGLTFMaterialList::onAssetLoadComplete(const LLUUID& id, LLAssetType::ETyp
             else
             {
                 LL_DEBUGS("GLTF") << "Failed to get material " << id << LL_ENDL;
+                CVMissingAsset::materialGivenUp(id, asset_data->mMaterial, "the asset could not be read or decoded"); // <FS:Luna Witch/> a plain grey material
             }
 
             asset_data->mMaterial->materialComplete(true);

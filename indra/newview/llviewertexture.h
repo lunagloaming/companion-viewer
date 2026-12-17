@@ -38,6 +38,7 @@
 #include "httpcommon.h"
 #include "workqueue.h"
 #include "gltf/common.h"
+#include "cvmissingasset.h" // <FS:Luna Witch/>
 
 #include <map>
 #include <list>
@@ -363,7 +364,14 @@ public:
     // to the specified text
     void setDebugText(const std::string& text);
 
-    void setIsMissingAsset(bool is_missing = true);
+    // <FS:Luna Witch> Missing texture placeholder (cvmissingasset.h): reason is why the texture is given up on, for the log
+    //void setIsMissingAsset(bool is_missing = true);
+    void setIsMissingAsset(bool is_missing = true, const std::string& reason = std::string());
+    // True while the texture shows the missing texture placeholder instead of its own image
+    bool usesMissingTexturePlaceholder() const { return mUsesPlaceholder || mPlaceholderPending; }
+    // Drops the placeholder and fetches the real texture again (rebake, texture refresh)
+    void retryAfterPlaceholder();
+    // </FS:Luna Witch>
     /*virtual*/ bool isMissingAsset() const override { return mIsMissingAsset; }
 
     // returns dimensions of original image for local files (before power of two scaling)
@@ -484,6 +492,24 @@ protected:
 
     FTType mFTType; // What category of image is this - map tile, server bake, etc?
     mutable bool mIsMissingAsset;       // True if we know that there is no image asset with this image id in the database.
+
+    // <FS:Luna Witch> Missing texture placeholder (cvmissingasset.h); these are defined in cvmissingassetplaceholder.cpp
+    bool canUsePlaceholder() const;
+    bool placeholderTakesMissing(bool is_missing, const std::string& reason); // true: setIsMissingAsset does no more
+    void retryFailedFetchOnce();
+    bool showsPlaceholder();                    // applies a pending placeholder; true while it is shown
+    bool noImageTimedOut(F32 decode_priority);  // true: given up on, no image after CVMissingTextureTimeout
+    bool fetchRetryWaiting() const;             // a failed fetch waits before it is tried again
+    void resetMissingTexturePlaceholder();
+    void applyMissingTexturePlaceholder();
+    bool mUsesPlaceholder = false;      // The placeholder is this texture's image.
+    bool mPlaceholderPending = false;   // Given up; the placeholder goes in at the next updateFetch().
+    bool mPlaceholderUnusable = false;  // The placeholder could not be used: mark the texture missing as before.
+    U32 mFetchFailures = 0;             // Failed fetches since the texture was last loaded or reset.
+    bool mFetchRetryPending = false;    // A failed fetch waits for mFetchRetryTimer before it is tried again.
+    LLFrameTimer mFetchRetryTimer;
+    CVMissingAsset::NoImageWait mNoImageWait;
+    // </FS:Luna Witch>
 
     typedef std::list<LLLoadedCallbackEntry*> callback_list_t;
     S8              mLoadedCallbackDesiredDiscardLevel;

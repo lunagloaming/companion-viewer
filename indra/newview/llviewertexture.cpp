@@ -1387,7 +1387,7 @@ void LLViewerFetchedTexture::loadFromFastCache()
             //discard all oversized textures.
             destroyRawImage();
             LL_WARNS() << "oversized, setting as missing" << LL_ENDL;
-            setIsMissingAsset();
+            setIsMissingAsset(true, "oversized image in the local fast cache"); // <FS:Luna Witch/> was setIsMissingAsset()
             mRawDiscardLevel = INVALID_DISCARD_LEVEL;
         }
         else
@@ -1674,7 +1674,7 @@ bool LLViewerFetchedTexture::preCreateTexture(S32 usename/*= 0*/)
         // We treat these images as missing assets which causes them to
         // be renderd as 'missing image' and to stop requesting data
         LL_WARNS() << "!size_ok, setting as missing" << LL_ENDL;
-        setIsMissingAsset();
+        setIsMissingAsset(true, llformat("unusable image size (%d x %d)", mRawImage->getWidth(), mRawImage->getHeight())); // <FS:Luna Witch/> was setIsMissingAsset()
         destroyRawImage();
         return false;
     }
@@ -1692,7 +1692,7 @@ bool LLViewerFetchedTexture::preCreateTexture(S32 usename/*= 0*/)
             // if we change format. Texture might be corrupted server side, so just set as
             // missing and clear cashed texture (do not cause reload loop, will retry&recover
             // during new session)
-            setIsMissingAsset();
+            setIsMissingAsset(true, "image has too few colour channels for its format"); // <FS:Luna Witch/> was setIsMissingAsset()
             destroyRawImage();
             LLAppViewer::getTextureCache()->removeFromCache(mID);
             return false;
@@ -2032,7 +2032,7 @@ bool LLViewerFetchedTexture::processFetchResults(S32& desired_discard, S32 curre
                 //discard all oversized textures.
                 destroyRawImage();
                 LL_WARNS() << "oversize, setting as missing" << LL_ENDL;
-                setIsMissingAsset();
+                setIsMissingAsset(true, llformat("image too large (%d x %d)", mFullWidth, mFullHeight)); // <FS:Luna Witch/> was setIsMissingAsset()
                 mRawDiscardLevel = INVALID_DISCARD_LEVEL;
                 mIsFetching = false;
                 mLastPacketTimer.reset();
@@ -2100,8 +2100,16 @@ bool LLViewerFetchedTexture::processFetchResults(S32& desired_discard, S32 curre
             && mFetchState > 1) // 1 - initial, make sure fetcher did at least something
         {
             // We finished but received no data
-            if (getDiscardLevel() < 0)
+            // <FS:Luna Witch> Missing texture placeholder: a failed fetch is tried once more before giving up
+            //if (getDiscardLevel() < 0)
+            if (getDiscardLevel() < 0 && CVMissingAsset::retryOnce(canUsePlaceholder(), mFetchFailures))
             {
+                retryFailedFetchOnce();
+            }
+            else if (getDiscardLevel() < 0)
+            // </FS:Luna Witch>
+            {
+                ++mFetchFailures; // <FS:Luna Witch/>
                 if (getFTType() != FTT_MAP_TILE)
                 {
                     LL_WARNS() << mID
@@ -2112,7 +2120,11 @@ bool LLViewerFetchedTexture::processFetchResults(S32& desired_discard, S32 curre
                         << " worker state " << mFetchState
                         << LL_ENDL;
                 }
-                setIsMissingAsset();
+                // <FS:Luna Witch> Why, for the log
+                //setIsMissingAsset();
+                setIsMissingAsset(true, llformat("fetch failed %u time(s), last status %s, worker state %d",
+                    mFetchFailures, mLastHttpGetStatus.toTerseString().c_str(), mFetchState));
+                // </FS:Luna Witch>
                 desired_discard = -1;
             }
             else
@@ -2173,6 +2185,10 @@ bool LLViewerFetchedTexture::updateFetch()
         LL_PROFILE_ZONE_NAMED_CATEGORY_TEXTURE("vftuf - needs create");
         // We may be fetching still (e.g. waiting on write)
         // but don't check until we've processed the raw data we have
+        return false;
+    }
+    if (showsPlaceholder()) // <FS:Luna Witch/> Missing texture placeholder: no fetching while it is shown
+    {
         return false;
     }
     if (mIsMissingAsset)
@@ -2246,6 +2262,13 @@ bool LLViewerFetchedTexture::updateFetch()
         }
     }
 
+    // <FS:Luna Witch> Missing texture placeholder: give up on a texture wanted for CVMissingTextureTimeout seconds without any image
+    if (noImageTimedOut(decode_priority))
+    {
+        return false;
+    }
+    // </FS:Luna Witch>
+
     desired_discard = llmin(desired_discard, getMaxDiscardLevel());
 
     bool make_request = true;
@@ -2267,6 +2290,10 @@ bool LLViewerFetchedTexture::updateFetch()
     else if (current_discard >= 0 && current_discard <= mMinDiscardLevel)
     {
         LL_PROFILE_ZONE_NAMED_CATEGORY_TEXTURE("vftuf - current < min");
+        make_request = false;
+    }
+    else if (fetchRetryWaiting()) // <FS:Luna Witch/> wait before trying a failed fetch again
+    {
         make_request = false;
     }
 
@@ -2322,6 +2349,7 @@ bool LLViewerFetchedTexture::updateFetch()
         if (fetch_request_response >= 0) // positive values and 0 are discard values
         {
             LL_PROFILE_ZONE_NAMED_CATEGORY_TEXTURE("vftuf - request created");
+            mFetchRetryPending = false; // <FS:Luna Witch/> Missing texture placeholder
             mHasFetcher = true;
             mIsFetching = true;
             mLastWorkerDiscardLevel = worker_discard;
@@ -2386,6 +2414,7 @@ void LLViewerFetchedTexture::clearFetchedResults()
 {
     // <FS:Ansariel> For texture refresh
     mIsMissingAsset = false;
+    resetMissingTexturePlaceholder(); // <FS:Luna Witch/> fetch the real texture again
 
     if(mNeedsCreateTexture || mIsFetching)
     {
@@ -2414,8 +2443,17 @@ void LLViewerFetchedTexture::forceToDeleteRequest()
     mDesiredDiscardLevel = getMaxDiscardLevel() + 1;
 }
 
-void LLViewerFetchedTexture::setIsMissingAsset(bool is_missing)
+// <FS:Luna Witch> Missing texture placeholder: why, for the log
+//void LLViewerFetchedTexture::setIsMissingAsset(bool is_missing)
+void LLViewerFetchedTexture::setIsMissingAsset(bool is_missing, const std::string& reason)
+// </FS:Luna Witch>
 {
+    // <FS:Luna Witch> Missing texture placeholder: shown instead of marking the texture missing; dropped when it no longer is
+    if (placeholderTakesMissing(is_missing, reason))
+    {
+        return;
+    }
+    // </FS:Luna Witch>
     if (is_missing == mIsMissingAsset)
     {
         return;

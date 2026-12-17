@@ -3807,6 +3807,50 @@
       <key>Value</key>
       <integer>1</integer>
     </map>
+    <key>CVDebugMissingAssetChatWarning</key>
+    <map>
+      <key>Comment</key>
+      <string>Debug builds only: a texture or PBR material that fails to load and gets a placeholder (CVMissingTexturePlaceholder, CVMissingMaterialPlaceholder) is also reported in local chat, seen by this viewer alone, up to 25 a session. Release builds only write it to the log.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
+    <key>CVMissingMaterialPlaceholder</key>
+    <map>
+      <key>Comment</key>
+      <string>A PBR material asset that fails to load becomes a plain matte grey material instead, and the log lists the objects using it (tag MissingMaterial).</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
+    <key>CVMissingTexturePlaceholder</key>
+    <map>
+      <key>Comment</key>
+      <string>A texture that fails to load (a failed fetch tried once more, or no image after CVMissingTextureTimeout seconds) shows a placeholder image instead of staying blank, and the log lists the objects using it (tag MissingTexture). A rebake or texture refresh fetches it again. Map tiles are left out.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
+    <key>CVMissingTextureTimeout</key>
+    <map>
+      <key>Comment</key>
+      <string>Seconds a wanted texture may wait for its first image before it is given up on and shows the missing texture placeholder (CVMissingTexturePlaceholder). 0 waits forever.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>240.0</real>
+    </map>
     <key>CurrentlyUsingBakesOnMesh</key>
     <map>
       <key>Comment</key>
