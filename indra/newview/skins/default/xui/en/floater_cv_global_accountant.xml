@@ -51,7 +51,6 @@
 			 bottom="-24"
 			 multi_select="false"
 			 column_padding="4">
-				<scroll_list.columns name="picture" label="" width="20" />
 				<scroll_list.columns name="name" label="Avatar" relative_width="0.5" />
 				<scroll_list.columns name="balance" label="Balance" width="110" sort_column="balance_sort" />
 				<scroll_list.columns name="changed" label="Last change" width="140" sort_column="changed_sort" />

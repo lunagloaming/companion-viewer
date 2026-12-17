@@ -396,7 +396,6 @@ void CVFloaterGlobalAccountant::drawAccounts()
     {
         LLScrollListItem::Params item;
         item.value(r.folder);
-        addCell(item, "picture", pictureValue(r.avatar_id), "icon");
         addCell(item, "name", r.name);
         addCell(item, "balance", amountText(r.currency, r.has_balance, r.balance));
         addCell(item, "changed", r.has_balance ? dateText(r.as_of) + " " + timeText(r.as_of) : std::string());
