@@ -15,11 +15,19 @@ RUN_PATH=`dirname "$0" || echo .`
 #cd "${RUN_PATH}/.."
 ch "${RUN_PATH}"
 
-#exec ./firestorm -url \'"${URL}"\'
-if [ `pidof do-not-directly-run-firestorm-bin` ]; then
+# <FS:Luna Witch> Companion branding: our start script and binary names
+##exec ./firestorm -url \'"${URL}"\'
+#if [ `pidof do-not-directly-run-firestorm-bin` ]; then
+#	exec dbus-send --type=method_call --dest=com.secondlife.ViewerAppAPIService /com/secondlife/ViewerAppAPI com.secondlife.ViewerAppAPI.GoSLURL string:"$1"
+#else
+#	exec ../firestorm -url \'"${URL}"\'
+#fi
+#exec ./companionviewer -url \'"${URL}"\'
+if [ `pidof do-not-directly-run-companionviewer-bin` ]; then
 	exec dbus-send --type=method_call --dest=com.secondlife.ViewerAppAPIService /com/secondlife/ViewerAppAPI com.secondlife.ViewerAppAPI.GoSLURL string:"$1"
 else
-	exec ../firestorm -url \'"${URL}"\'
+	exec ../companionviewer -url \'"${URL}"\'
 fi
+# </FS:Luna Witch>
 `
 

@@ -18,8 +18,12 @@ if(${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.31.0")
     cmake_policy(SET CMP0179 NEW)
 endif()
 
-set(ROOT_PROJECT_NAME "Firestorm" CACHE STRING
-    "The root project/makefile/solution name. Defaults to Firestorm.")
+# <FS:Luna Witch> Companion branding: our project name
+#set(ROOT_PROJECT_NAME "Firestorm" CACHE STRING
+#    "The root project/makefile/solution name. Defaults to Firestorm.")
+set(ROOT_PROJECT_NAME "CompanionViewer" CACHE STRING
+    "The root project/makefile/solution name. Defaults to CompanionViewer.")
+# </FS:Luna Witch>
 project(${ROOT_PROJECT_NAME})
 
 set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake"  "${CMAKE_CURRENT_BINARY_DIR}")
@@ -200,6 +204,7 @@ endif (NOT USE_BUGSPLAT)
 
 if( LINUX )
     add_subdirectory(${VIEWER_PREFIX}linux_crash_logger)
+    add_subdirectory(${VIEWER_PREFIX}splash_screen) # <FS:Luna Witch/> splash screen
 endif()
 
 add_subdirectory(${LIBS_OPEN_PREFIX}llplugin)

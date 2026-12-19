@@ -234,7 +234,8 @@ DesktopNotifierLinux::DesktopNotifierLinux()
     m_pLibNotify = new NDLibnotifyWrapper();
     m_pNotification = 0;
 
-    if ( m_pLibNotify->init() && m_pLibNotify->mInit( "Firestorm Viewer" ) )
+    //if ( m_pLibNotify->init() && m_pLibNotify->mInit( "Firestorm Viewer" ) )
+    if ( m_pLibNotify->init() && m_pLibNotify->mInit( "Companion Viewer" ) ) // <FS:Luna Witch/> Companion branding
     {
 
         LL_INFOS( "DesktopNotifierLinux" ) << "Linux desktop notifications initialized." << LL_ENDL;
@@ -264,7 +265,8 @@ DesktopNotifierLinux::DesktopNotifierLinux()
 
         LL_INFOS( "DesktopNotifierLinux" ) << "Linux desktop notification icon: " << m_strIcon << LL_ENDL;
 
-        m_pNotification = m_pLibNotify->mNotificationNew( "Firestorm", "Intializing", m_strIcon.c_str(), 0 );
+        //m_pNotification = m_pLibNotify->mNotificationNew( "Firestorm", "Intializing", m_strIcon.c_str(), 0 );
+        m_pNotification = m_pLibNotify->mNotificationNew( "Companion", "Intializing", m_strIcon.c_str(), 0 ); // <FS:Luna Witch/> Companion branding
     }
     else
     {

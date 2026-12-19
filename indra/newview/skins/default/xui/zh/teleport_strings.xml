@@ -3,11 +3,9 @@
 	<message_set name="errors">
 		<message name="invalid_tport">
 			處理你瞬間傳送要求時發生問題。 如果想要瞬間傳送，你可能需要重新登入。
-如果你持續得到此訊息，請查閱 [SUPPORT_SITE]。
 		</message>
 		<message name="invalid_region_handoff">
 			處理你跨越區域操作時發生問題。 如果想要跨越區域，你可能需要重新登入。
-如果你持續得到此訊息，請查閱 [SUPPORT_SITE]。
 		</message>
 		<message name="blocked_tport">
 			抱歉，當前禁止瞬間傳送。 請稍後再試。
@@ -22,7 +20,6 @@
 		</message>
 		<message name="NoHelpIslandTP">
 			你無法瞬間傳送回「新手導引島」。
-前往[http://maps.secondlife.com/secondlife/Firestorm%20Social%20Island/8/6/2701 Firestorm教學]重新學習教程。
 		</message>
 		<message name="noaccess_tport">
 			抱歉，你並沒有權限進入要瞬間傳送的目的地。
