@@ -32,8 +32,7 @@
 class LLUUID;
 
 // <FS:Ansariel> Centralize definition of application name
-//const std::string APP_NAME = "Firestorm";
-const std::string APP_NAME = "CompanionViewer"; // <FS:Luna Witch/> Companion branding: our program name and data folders
+const std::string APP_NAME = "Firestorm";
 
 static constexpr F32 REGION_WIDTH_METERS = 256.f;
 static constexpr S32 REGION_WIDTH_UNITS = 256;

@@ -64,10 +64,7 @@ LLDir_Mac::LLDir_Mac()
 {
     mDirDelimiter = "/";
 
-    // <FS:Luna Witch> Companion branding: our program name and data folders
-    //const std::string     secondLifeString = "Firestorm";
-    const std::string     secondLifeString = "CompanionViewer";
-    // </FS:Luna Witch>
+    const std::string     secondLifeString = "Firestorm";
 
     std::string executablepathstr = getSystemExecutableFolder();
 

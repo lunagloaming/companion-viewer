@@ -814,13 +814,11 @@ LLAppViewer::LLAppViewer()
 
     // <FS:ND> Init our custom directories, not from SecondLife
     // gDirUtilp->initAppDirs("SecondLife");
-    // <FS:Luna Witch> Companion branding: no "_x64" suffix, so the user-data folder is ~/.companionviewer (Linux)
-    //#if ADDRESS_SIZE == 64
-    //gDirUtilp->initAppDirs(APP_NAME + "_x64");
-    //#else
+#if ADDRESS_SIZE == 64
+    gDirUtilp->initAppDirs(APP_NAME + "_x64");
+#else
     gDirUtilp->initAppDirs(APP_NAME);
-    //#endif
-    // </FS:Luna Witch>
+#endif
     // </FS:ND>
 
     //

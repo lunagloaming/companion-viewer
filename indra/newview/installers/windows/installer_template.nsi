@@ -1032,29 +1032,28 @@ Push $2
 # Required since ProfileImagePath is of type REG_EXPAND_SZ
     ExpandEnvStrings $2 $2
 
-# <FS:Luna Witch> Companion branding: our data and cache folder names, where Firestorm's say Firestorm
-# Delete files in \Users\<User>\AppData\Roaming\CompanionViewer
+# Delete files in \Users\<User>\AppData\Roaming\Firestorm
 # Remove all settings files but leave any other .txt files to preserve the chat logs
-    RMDir /r "$2\AppData\Roaming\CompanionViewer\logs"
-    RMDir /r "$2\AppData\Roaming\CompanionViewer\browser_profile"
-    RMDir /r "$2\AppData\Roaming\CompanionViewer\user_settings"
-    Delete  "$2\AppData\Roaming\CompanionViewer\*.xml"
-    Delete  "$2\AppData\Roaming\CompanionViewer\*.bmp"
-    Delete  "$2\AppData\Roaming\CompanionViewer\search_history.txt"
-    Delete  "$2\AppData\Roaming\CompanionViewer\plugin_cookies.txt"
-    Delete  "$2\AppData\Roaming\CompanionViewer\typed_locations.txt"
-# Delete files in \Users\<User>\AppData\Local\CompanionViewer
+    RMDir /r "$2\AppData\Roaming\Firestorm\logs"
+    RMDir /r "$2\AppData\Roaming\Firestorm\browser_profile"
+    RMDir /r "$2\AppData\Roaming\Firestorm\user_settings"
+    Delete  "$2\AppData\Roaming\Firestorm\*.xml"
+    Delete  "$2\AppData\Roaming\Firestorm\*.bmp"
+    Delete  "$2\AppData\Roaming\Firestorm\search_history.txt"
+    Delete  "$2\AppData\Roaming\Firestorm\plugin_cookies.txt"
+    Delete  "$2\AppData\Roaming\Firestorm\typed_locations.txt"
+# Delete files in \Users\<User>\AppData\Local\Firestorm
     ${If} ${ISOPENSIM} == "0"
         ${If} ${IS64BIT} == "0"
-            RMDir /r "$2\AppData\Local\CompanionViewer"				#Delete the Havok cache folder
+            RMDir /r "$2\AppData\Local\Firestorm"				#Delete the Havok cache folder
         ${Else}
-            RMDir /r "$2\AppData\Local\CompanionViewer_x64"			#Delete the OpenSim cache folder
+            RMDir /r "$2\AppData\Local\Firestorm_x64"			#Delete the OpenSim cache folder
         ${EndIf}
     ${Else}
         ${If} ${IS64BIT} == "0"
-            RMDir /r "$2\AppData\Local\CompanionViewerOS"			#Delete the Havok cache folder
+            RMDir /r "$2\AppData\Local\FirestormOS"			#Delete the Havok cache folder
         ${Else}
-            RMDir /r "$2\AppData\Local\CompanionViewerOS_x64"		#Delete the OpenSim cache folder
+            RMDir /r "$2\AppData\Local\FirestormOS_x64"		#Delete the OpenSim cache folder
         ${EndIf}
     ${EndIf}
 
@@ -1067,13 +1066,12 @@ Pop $2
 Pop $1
 Pop $0
 
-# Delete files in ProgramData\CompanionViewer
+# Delete files in ProgramData\Firestorm
 Push $0
   ReadRegStr $0 SHELL_CONTEXT "${MSCURRVER_KEY}\Explorer\Shell Folders" "Common AppData"
   StrCmp $0 "" +2
-  RMDir /r "$0\CompanionViewer"
+  RMDir /r "$0\Firestorm"
 Pop $0
-# </FS:Luna Witch>
 
 Keep:
 
